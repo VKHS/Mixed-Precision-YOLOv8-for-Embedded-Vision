@@ -1,0 +1,59 @@
+# Trains networks on the processors of GitHub's runners. The list of jobs is train/jobs.json: a push that changes it, or "Run workflow", starts all of them side by
+# side. Every job keeps its checkpoints and the course of its training as an artifact. A job may continue from the artifact of an earlier run ("from").
+name: training
+on:
+  workflow_dispatch:
+  push:
+    paths: [train/jobs.json]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    outputs:
+      jobs: ${{ steps.read.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: read
+        run: echo "jobs=$(jq -c . train/jobs.json)" >> "$GITHUB_OUTPUT"
+  train:
+    name: ${{ matrix.job.name }}
+    needs: list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.list.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install PyTorch and the Python packages
+        run: |
+          pip install -r requirements.txt opencv-python-headless
+          pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          lscpu | head -20
+      - name: Keep the pictures between runs
+        uses: actions/cache@v5
+        with:
+          path: data
+          key: pictures-${{ matrix.job.task }}-1
+      - name: Pictures
+        run: python -m y8mix.data ${{ matrix.job.task }}
+      - name: Checkpoint of an earlier run
+        if: matrix.job.from
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download ${{ matrix.job.from.run }} --name trained-${{ matrix.job.from.name }} --dir build/train
+      - name: Train
+        run: python ${{ matrix.job.run }} --threads $(nproc)
+      - uses: actions/upload-artifact@v6
+        with:
+          name: trained-${{ matrix.job.name }}
+          path: |
+            build/train/*.pt
+            weights/*.npz
+            results/*.json
