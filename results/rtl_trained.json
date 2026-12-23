@@ -3,56 +3,56 @@
   "array": "packed",
   "network": "mnist_w8a8",
   "precision": "8/8 8/8 8/8 8/8",
-  "words": 16896,
+  "words": 8448,
   "wrong": 0
  },
  {
   "array": "packed",
   "network": "mnist_w4a4",
   "precision": "4/4 4/4 4/4 4/4",
-  "words": 8448,
+  "words": 4224,
   "wrong": 0
  },
  {
   "array": "packed",
   "network": "fashion_w4a8",
   "precision": "4/8 4/8 4/8 4/8",
-  "words": 8448,
+  "words": 4224,
   "wrong": 0
  },
  {
   "array": "packed",
   "network": "fashion_packed",
   "precision": "4/8 4/4 4/4 4/4",
-  "words": 4736,
+  "words": 2368,
   "wrong": 0
  },
  {
   "array": "planes",
   "network": "mnist_w8a8",
   "precision": "8/8 8/8 8/8 8/8",
-  "words": 16896,
+  "words": 8448,
   "wrong": 0
  },
  {
   "array": "planes",
   "network": "mnist_w4a4",
   "precision": "4/4 4/4 4/4 4/4",
-  "words": 8448,
+  "words": 4224,
   "wrong": 0
  },
  {
   "array": "planes",
   "network": "fashion_w4a8",
   "precision": "4/8 4/8 4/8 4/8",
-  "words": 8448,
+  "words": 4224,
   "wrong": 0
  },
  {
   "array": "planes",
   "network": "fashion_packed",
   "precision": "4/8 4/4 4/4 4/4",
-  "words": 4736,
+  "words": 2368,
   "wrong": 0
  }
 ]

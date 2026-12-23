@@ -394,26 +394,32 @@ def trials():
     a.set_xlabel("pass of the router")
     title(a, "wires that two nets of `planes` claim".replace("`", ""))
     a.legend(loc="upper right", bbox_to_anchor=(1.0, 1.0), handlelength=1.6, labelspacing=0.45)
-    # b: one dot per run
-    versions = ("before", "after")
-    for i, d in enumerate(("fixed", "packed", "planes")):
+    # b: one dot per run; the refinement of `planes` was warm from the beginning
+    designs = {"fixed": ("before", "copies", "after"), "packed": ("before", "copies", "after"), "planes": ("before", "after")}
+    names = {"before": "before", "copies": "copies", "after": "warm"}
+    at, ticks, x0 = {}, [], 0.0
+    for d, versions in designs.items():
         for k, v in enumerate(versions):
             y = sorted(t["mhz"] for t in r if t["version"] == v and t["design"] == d and t["mhz"])
-            x0 = i * 1.0 + (k - 0.5) * 0.42
-            off = {}
+            off, last = {}, v == "after"
             for q in y:                                                      # runs of nearly the same clock rate stand side by side
-                n = sum(abs(q - w) < 1.6 for w in off)
-                off[q] = (n + 1) // 2 * 0.055 * (-1) ** n
-                b.plot(x0 + off[q], q, MARK[d], color=ARRAY[d] if k else PAPER, markeredgecolor=PAPER if k else ARRAY[d], markeredgewidth=0.9 if k else 1.4, markersize=7 if d != "packed" else 6, zorder=4)
-            if y and k:
+                n = sum(abs(q - w) < 2.6 for w in off)
+                off[q] = (n + 1) // 2 * 0.2 * (-1) ** n
+                b.plot(x0 + off[q], q, MARK[d], color=PAPER if v == "before" else ARRAY[d], markeredgecolor=ARRAY[d] if v == "before" else PAPER, markeredgewidth=1.4 if v == "before" else 0.9,
+                       markersize=7 if d != "packed" else 6, zorder=4, alpha=0.45 if v == "copies" else 1)
+            if y and last:
                 b.plot(x0 + off[y[-1]], y[-1], "o", color="none", markeredgecolor=INK, markeredgewidth=1.2, markersize=13, zorder=5)
                 b.annotate(f"{y[-1]:.0f}", (x0 + off[y[-1]], y[-1]), textcoords="offset points", xytext=(0, 9), ha="center", fontsize=TICK)
+            ticks.append((x0, names[v] if d != "planes" or v == "before" else "copies"))
+            at.setdefault(d, []).append(x0)
+            x0 += 1
+        x0 += 0.45
     b.axhline(100, color=FAINT, lw=1.2, zorder=2)
-    b.text(2.62, 99.2, "clock of\nthe overlays", fontsize=TICK, color=SOFT, ha="right", va="top")
-    b.set_xticks([i + (k - 0.5) * 0.42 for i in range(3) for k in range(2)], ["before", "after"] * 3)
-    for i, d in enumerate(("fixed", "packed", "planes")):
-        b.text(i, -0.155, d, transform=b.get_xaxis_transform(), ha="center", va="top", fontsize=NOTE, fontweight="bold", color=DARK[d])
-    b.set_xlim(-0.55, 2.65), b.set_ylim(75, 138)
+    b.text(2.0, 99.0, "clock of\nthe overlays", fontsize=TICK, color=SOFT, ha="center", va="top")
+    b.set_xticks([x for x, _ in ticks], [n for _, n in ticks])
+    for d, x in at.items():
+        b.text(sum(x) / len(x), -0.155, d, transform=b.get_xaxis_transform(), ha="center", va="top", fontsize=NOTE, fontweight="bold", color=DARK[d])
+    b.set_xlim(-0.6, x0 - 0.9), b.set_ylim(75, 167)
     b.set_ylabel("possible clock rate, MHz")
     title(b, "every run of place and route, one dot each")
     letter(a, "a", dx=-0.09), letter(b, "b", dx=-0.09)

@@ -14,7 +14,7 @@ each part of it gets.
 | 7 | [The precision map](07-precision-map.md) | which section of the backbone needs how many bits? |
 | 8 | [Strategies for the logic](08-strategies.md) | what is each kind of parallelism worth, from one multiplier to 1,024 products per clock? |
 | 9 | [Making bits pay](09-arithmetic.md) | three arrays that turn fewer bits into fewer clocks, or do not |
-| 10 | [The engine](10-engine.md) | how does one circuit compute every layer? |
+| 10 | [The engine](10-engine.md) | how does one circuit compute every layer, and how fast may its clock run? |
 | 11 | [Processor and logic together](11-system.md) | how do Python, a DMA and the engine work together, and where is the best cut? |
 | 12 | [Verification](12-verification.md) | how do we know that the bits in the file compute the network? |
 | 13 | [Results](13-results.md) | accuracy, speed, memory, resources, from MNIST to photographs |

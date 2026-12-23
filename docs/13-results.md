@@ -112,20 +112,21 @@ Halving the bits halves the weights. For the CIFAR-10 network this is the step f
 <!-- table:resources2 -->
 | overlay with DMA | look-up tables | flip-flops | DSP slices | block memories | largest clock rate |
 |---|---:|---:|---:|---:|---:|
-| `fixed` | 8,872 (17 %) | 9,506 (9 %) | 144 (65 %) | 107 (76 %) | 111 MHz |
-| `packed` | 10,647 (20 %) | 11,618 (11 %) | 144 (65 %) | 107 (76 %) | 108 MHz |
+| `fixed` | 8,895 (17 %) | 9,928 (9 %) | 144 (65 %) | 107 (76 %) | 158 MHz |
+| `packed` | 10,752 (20 %) | 12,075 (11 %) | 144 (65 %) | 107 (76 %) | 150 MHz |
+| `planes` | 25,858 (49 %) | 27,506 (26 %) | 16 (7 %) | 107 (76 %) | 134 MHz |
 
-| places for look-up tables, half a LUT each | `fixed` | `packed` |
-|---|---:|---:|
-| DMA and registers | 1,700 | 1,711 |
-| control and loops | 2,459 | 2,455 |
-| memory of maps | 0, 32 BRAM | 0, 32 BRAM |
-| window | 1,239 | 1,236 |
-| array and weights | 4,409, 128 DSP, 64 BRAM | 8,119, 128 DSP, 64 BRAM |
-| lanes and tables | 3,667, 16 DSP, 11 BRAM | 3,666, 16 DSP, 11 BRAM |
+| places for look-up tables, half a LUT each | `fixed` | `packed` | `planes` |
+|---|---:|---:|---:|
+| DMA and registers | 1,786 | 1,792 | 1,779 |
+| control and loops | 2,455 | 2,445 | 2,573 |
+| memory of maps | 0, 32 BRAM | 0, 32 BRAM | 0, 32 BRAM |
+| window | 1,176 | 1,245 | 1,179 |
+| array and weights | 4,417, 128 DSP, 64 BRAM | 8,144, 128 DSP, 64 BRAM | 42,645, 64 BRAM |
+| lanes and tables | 3,608, 16 DSP, 11 BRAM | 3,607, 16 DSP, 11 BRAM | 3,615, 16 DSP, 11 BRAM |
 <!-- end -->
 
-Each design was built with open-source tools from the Verilog in this repository, on GitHub's processors. The picture shows every placed cell. The memories of the weights and the DSP slices of the array form columns, because the chip offers them in columns; the logic gathers around them. In the third design the adder trees fill the space in
+Each design is built with open-source tools from the Verilog in this repository; GitHub's processors do it in five to fifteen minutes. The picture shows every placed cell. The memories of the weights and the DSP slices of the array form columns, because the chip offers them in columns; the logic gathers around them. In the third design the adder trees fill the space in
 between.
 
 ## 13.7 What the bits have bought

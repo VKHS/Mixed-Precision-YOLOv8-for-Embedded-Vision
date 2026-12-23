@@ -107,7 +107,7 @@ to reach.
 
 <p align="center"><img src="../figures/results/trials.png" width="100%"></p>
 
-For `fixed` and `packed` the first good placement was enough for 100 MHz. The third array fills half of the chip with adders and needed three steps.
+For `fixed` and `packed` the first good placement was enough for 100 MHz. The third array fills half of the chip with adders and needed four steps. The last three of them then helped the other two arrays as well.
 
 **Fewer wires.** From the beginning there were enough look-up tables for the adder trees, but not enough wires. The router works in passes: whenever two nets claim the same wire it moves one of them, until no wire is claimed twice. With 21,751 look-up tables in the array it stopped at about 2,000 such places (red line in part a). Most of them were not
 in the trees at all. They were in the window and in the control, which the trees had squeezed together. Three changes solved this. The accumulators became as narrow as their weights allow, 25, 22 and 20 bits instead of 25 everywhere. The parts around the trees got more than twice the room per cell. And the router may lead a net ten tiles around a crowded place instead of three.
@@ -123,5 +123,8 @@ There is a trap in it. The synthesis finds registers that are always equal and m
 
 **Registers at the border.** The processing system gives its signals one and a half nanoseconds after the edge of the clock. They used to travel on through the DMA. Now they end in a register slice beside the port.
 
-Part b shows what the copies and the slice have brought. Every dot is a complete run of placement and routing. A run begins with random numbers, so the same Verilog ends at another clock rate each time. The runs of `planes` ended at <!-- v:trials.before.planes -->82 to 104<!-- /v --> MHz before and at <!-- v:trials.after.planes -->125 to 128<!-- /v --> MHz afterwards.
-The overlays in this repository are the best run of each array, and they are used at 100 MHz.
+**A warm refinement.** The placer first spreads the cells over the chip, and then every cell moves to a legal place. If its own place is taken, it may end up eighty rows away. The refinement that follows exchanges cells, but it usually starts cold: it takes only short steps, and only those that are an improvement at once. A cell far away does not come back in
+this way. With a little temperature, and with steps of up to 30 tiles, it does.
+
+Part b shows what these steps have brought; `copies` stands for the copies and the register slice together. Every dot is a complete run of placement and routing. A run begins with random numbers, so the same Verilog ends at another clock rate each time. The runs of `packed` ended at <!-- v:trials.before.packed -->93 to 108<!-- /v --> MHz at first and at <!-- v:trials.after.packed -->130 to 150<!-- /v --> MHz in the end, those of
+`planes` at <!-- v:trials.before.planes -->82 to 104<!-- /v --> and at <!-- v:trials.after.planes -->117 to 134<!-- /v -->. The overlays in this repository are the best run of each array, and they are used at 100 MHz.

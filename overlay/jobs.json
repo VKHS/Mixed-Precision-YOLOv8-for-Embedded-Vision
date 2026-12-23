@@ -1,14 +1,5 @@
 [
-  {"design": "fixed", "mhz": 125, "seed": 1, "tag": "_v5"},
-  {"design": "packed", "mhz": 125, "seed": 1, "tag": "_v5"},
-  {"design": "fixed", "mhz": 125, "seed": 2, "tag": "_v5"},
-  {"design": "packed", "mhz": 125, "seed": 2, "tag": "_v5"},
-  {"design": "fixed", "mhz": 125, "seed": 3, "tag": "_v5"},
-  {"design": "packed", "mhz": 125, "seed": 3, "tag": "_v5"},
-  {"design": "fixed", "mhz": 125, "seed": 4, "tag": "_v5"},
-  {"design": "packed", "mhz": 125, "seed": 4, "tag": "_v5"},
-  {"design": "fixed", "mhz": 125, "seed": 5, "tag": "_v5"},
-  {"design": "packed", "mhz": 125, "seed": 5, "tag": "_v5"},
-  {"design": "fixed", "mhz": 125, "seed": 6, "tag": "_v5"},
-  {"design": "packed", "mhz": 125, "seed": 6, "tag": "_v5"}
+  {"design": "fixed", "mhz": 125, "seed": 2},
+  {"design": "packed", "mhz": 125, "seed": 3},
+  {"design": "planes", "mhz": 125, "seed": 4}
 ]

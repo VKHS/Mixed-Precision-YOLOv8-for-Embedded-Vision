@@ -6,7 +6,7 @@ on:
   push:
     paths: [overlay/jobs.json]
 permissions:
-  contents: write
+  contents: read
 jobs:
   tools:
     name: place-and-route tool
@@ -40,7 +40,7 @@ jobs:
           cmake --build build
           cmake --install build
   build:
-    name: ${{ matrix.job.design }}, ${{ matrix.job.mhz }} MHz, seed ${{ matrix.job.seed }}, spread ${{ matrix.job.spread }}${{ matrix.job.tag }}
+    name: ${{ matrix.job.design }}, ${{ matrix.job.mhz }} MHz, seed ${{ matrix.job.seed }}
     needs: tools
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -48,8 +48,6 @@ jobs:
       fail-fast: false
       matrix:
         job: ${{ fromJson(needs.tools.outputs.jobs) }}
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -73,12 +71,6 @@ jobs:
       - name: Verilog to bitstream
         env:
           NEXTPNR: /home/runner/nextpnr/bin/nextpnr-himbaechel
-          SPREAD: ${{ matrix.job.spread }}
-          PLAN: ${{ matrix.job.plan }}
-          ANNEAL: ${{ matrix.job.anneal }}
-          ESTIMATE: ${{ matrix.job.estimate }}
-          LOOSE: ${{ matrix.job.loose }}
-          MARGIN: ${{ matrix.job.margin }}
         run: PRJXRAY_DB=$PWD/prjxray-db overlay/build.sh ${{ matrix.job.design }} ${{ matrix.job.mhz }} ${{ matrix.job.seed }}
       - name: Reports
         if: always()
@@ -88,7 +80,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: overlay-${{ matrix.job.design }}-${{ matrix.job.mhz }}-${{ matrix.job.seed }}-${{ matrix.job.spread }}${{ matrix.job.tag }}
+          name: overlay-${{ matrix.job.design }}-${{ matrix.job.mhz }}-${{ matrix.job.seed }}
           path: |
             build/overlay/*/*.bit
             build/overlay/*/*.hwh
@@ -96,10 +88,3 @@ jobs:
             build/overlay/*/stat.txt
             build/overlay/*/report.json
             build/overlay/*/placed.json.gz
-      - name: Results into the branch "runs"
-        if: always()
-        run: |
-          cd build/overlay
-          for d in */; do
-            ../../.github/keep.sh overlay_${{ matrix.job.design }}_${{ matrix.job.mhz }}_${{ matrix.job.seed }}_${{ matrix.job.spread }}${{ matrix.job.tag }} $d/*.bit $d/*.hwh $d/pnr.log $d/stat.txt $d/report.json $d/placed.json.gz
-          done

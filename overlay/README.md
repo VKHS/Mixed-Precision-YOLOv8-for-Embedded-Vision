@@ -12,15 +12,16 @@ All three run every network of the repository and answer with the same integers.
 <!-- table:overlays -->
 | file | look-up tables | flip-flops | DSP slices | block memories | possible clock | clock used |
 |---|---:|---:|---:|---:|---:|---:|
-| `y8mix_fixed.bit` | 8,872 (17 %) | 9,506 (9 %) | 144 (65 %) | 107 (76 %) | 111 MHz | 100 MHz |
-| `y8mix_packed.bit` | 10,647 (20 %) | 11,618 (11 %) | 144 (65 %) | 107 (76 %) | 108 MHz | 100 MHz |
+| `y8mix_fixed.bit` | 8,895 (17 %) | 9,928 (9 %) | 144 (65 %) | 107 (76 %) | 158 MHz | 100 MHz |
+| `y8mix_packed.bit` | 10,752 (20 %) | 12,075 (11 %) | 144 (65 %) | 107 (76 %) | 150 MHz | 100 MHz |
+| `y8mix_planes.bit` | 25,858 (49 %) | 27,506 (26 %) | 16 (7 %) | 107 (76 %) | 134 MHz | 100 MHz |
 <!-- end -->
 
 | file | content |
 |---|---|
 | `rtl/` | the overlay around the engine: `mx_overlay.v` (processing system, clock, reset), `mx_pl.v` (everything between the ports), `mx_regs.v` (register port), `mx_dma.v` (two DMA channels with the registers of AMD's AXI DMA) |
 | `pynq_z2.xdc` | the LEDs, the only pins |
-| `build.sh`, `floorplan_*.txt`, `nextpnr.patch` | Verilog to bitstream with open-source tools |
+| `build.sh`, `nextpnr.patch` | Verilog to bitstream with open-source tools |
 | `jobs.json` | what [GitHub's processors](../.github/workflows/overlay.yml) build, side by side |
 | `bitstream.py` | features of the routed design ↔ configuration frames ↔ `.bit` file |
 | `hwh.py` | writes the `.hwh` |
@@ -32,8 +33,8 @@ All three run every network of the repository and answer with the same integers.
 
 ```bash
 export NEXTPNR=/path/to/nextpnr-himbaechel PRJXRAY_DB=/path/to/prjxray-db
-overlay/build.sh packed 125                # target in MHz; also: fixed, planes
-python sim/test_bitstream.py build/overlay/packed/y8mix_packed.bit --database $PRJXRAY_DB       # simulate what is in the file
+overlay/build.sh packed 125 3              # design, target in MHz, seed; also: fixed, planes
+python sim/test_bitstream.py build/overlay/packed_s3/y8mix_packed.bit --database $PRJXRAY_DB    # simulate what is in the file
 ```
 
 | tool | version | what for |
@@ -53,13 +54,14 @@ The patch adds the timing of the processing system's ports GP0 and HP0, taken fr
 
 | option | what it does | used for |
 |---|---|---|
-| `floorplan=file` | regions of the chip for parts of the design | `fixed`, `packed` |
 | `spread=2.0` | room per cell in the global placement, as a multiple of its size | all |
 | `dense=name`, `loose=3.0` | `spread` holds only for cells with this name, `loose` for all others | `planes`: tight trees, loose surroundings |
-| `anneal=0.0000015` | the refinement of the legal placement starts warm and with moves of up to 30 tiles | `planes`: brings short carry chains back to where they belong |
+| `anneal=0.000002` | the refinement of the legal placement starts warm and with moves of up to 30 tiles, so cells come back that ended far away because their place was taken | all |
 | `margin=10` | tiles by which the router may lead a net around the box of its pins; without the option 3 | all |
 | `estimate=2` | how strongly the router follows its estimate of the remaining way; larger is faster | `planes` |
 
-A run begins with random numbers, and the clock rate differs by some percent from seed to seed. `jobs.json` contains the seeds of the files in this folder. `bitstream.py` is written from the description of the file format in AMD's configuration guide [UG470](https://docs.amd.com/r/en-US/ug470_7Series_Config).
+A run begins with random numbers, and the clock rate depends on the seed: `packed` ends at <!-- v:trials.after.packed -->130 to 150<!-- /v --> MHz. `jobs.json` contains the seeds of the files in this folder. The same seed gives the same placement again; the router works with several threads, so its last passes, and with them the clock rate, may differ by a percent.
+
+`bitstream.py` is written from the description of the file format in AMD's configuration guide [UG470](https://docs.amd.com/r/en-US/ug470_7Series_Config).
 
 The same engine for Vivado, with AMD's own DMA in a block design: [`vivado/`](../vivado/README.md).

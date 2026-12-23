@@ -68,8 +68,9 @@ The price is space. The array needs <!-- v:cost.planes.lut -->19,956<!-- /v --> 
 <!-- table:resources -->
 | overlay with DMA | look-up tables | flip-flops | DSP slices | block memories | largest clock rate |
 |---|---:|---:|---:|---:|---:|
-| `fixed` | 8,872 (17 %) | 9,506 (9 %) | 144 (65 %) | 107 (76 %) | 111 MHz |
-| `packed` | 10,647 (20 %) | 11,618 (11 %) | 144 (65 %) | 107 (76 %) | 108 MHz |
+| `fixed` | 8,895 (17 %) | 9,928 (9 %) | 144 (65 %) | 107 (76 %) | 158 MHz |
+| `packed` | 10,752 (20 %) | 12,075 (11 %) | 144 (65 %) | 107 (76 %) | 150 MHz |
+| `planes` | 25,858 (49 %) | 27,506 (26 %) | 16 (7 %) | 107 (76 %) | 134 MHz |
 <!-- end -->
 
 A bit is saved three times: in the memory, on the bus and in the arithmetic. The first two savings are the same for all three arrays. They already matter: with four-bit weights the CIFAR-10 network fits into the chip and the transfer per picture shrinks from 435 to 31 KB. The third saving exists only where the arithmetic was built for it. `fixed` is

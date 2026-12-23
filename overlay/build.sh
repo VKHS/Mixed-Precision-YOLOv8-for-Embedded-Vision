@@ -30,7 +30,7 @@ if [ ! -s "$net/top.json" ] || [ -z "${KEEP:-}" ]; then
       setattr -mod -set keep_hierarchy 1 *mx_control* *mx_issue* *mx_features* *mx_window* *mx_array* *mx_back* *mx_dma* *mx_tree*;
       synth_xilinx -family xc7 -top mx_overlay -flatten; tee -o $net/stat.txt stat; write_json $net/top.json" > "$net/yosys_messages.log" 2>&1
 fi
-options=(--vopt "spread=$spread" --vopt "anneal=${ANNEAL:-0.0000015}" --vopt "margin=${MARGIN:-10}")
+options=(--vopt "spread=$spread" --vopt "anneal=${ANNEAL:-0.000002}" --vopt "margin=${MARGIN:-10}")
 [ -n "${dense:-}" ] && options+=(--vopt "dense=$dense" --vopt "loose=$loose")
 [ -n "${estimate:-}" ] && options+=(--vopt "estimate=$estimate")
 begin=$SECONDS
