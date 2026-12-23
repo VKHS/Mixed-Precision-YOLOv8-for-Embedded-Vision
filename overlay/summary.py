@@ -1,11 +1,12 @@
 """Numbers and cell positions of finished runs of overlay/build.sh, for the documents and the pictures of the chip.
 
-    python overlay/summary.py multi=build/overlay/multi serial=build/overlay/serial --database prjxray-db
+    python overlay/summary.py fixed=build/overlay/fixed packed=build/overlay/packed planes=build/overlay/planes --database prjxray-db
 
 Writes results/overlay_build.json and results/overlay_cells_<design>.npz. The large blocks keep their borders in synthesis, so the name of
 a cell, or of the wire that it drives, says to which part of the design it belongs. Cells without a name go with their neighbours.
 """
 import argparse
+import gzip
 import json
 import re
 from collections import Counter, defaultdict
@@ -14,18 +15,17 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-PARTS = dict(
-    multi=[("DMA and registers", r"^u_pl\.(?!u_core)"), ("control", r"u_core\.u_control|u_core\.(?!u_)"), ("feature memory", r"u_core\.u_feature"), ("front end", r"u_core\.u_front"), ("back end", r"u_core\.u_back")],
-    serial=[("DMA and registers", r"^u_pl\.(?!u_core)"), ("accelerator", r"u_core")],
-    stream=[("DMA and registers", r"^u_pl\.(?!u_core)"), ("protocol", r"u_core\.(?!u_net)"), *[(f"layer {n + 1}", rf"u_(?:window|depth|point){n}\b") for n in range(6)], ("classes", r"u_classes|flattenu_cla")])
-PARTS["stream_fashion"] = PARTS["stream"]
+PARTS = [("DMA and registers", r"^u_pl\.(?!u_core)"), ("control and loops", r"u_core\.(?:u_control|u_issue|(?!u_|lut|dsp))"), ("memory of maps", r"u_core\.u_features"), ("window", r"u_core\.u_window"),
+         ("array and weights", r"u_core\..*u_array"), ("lanes and tables", r"u_core\.u_back")]
 KINDS = {"SLICE_LUTX": 0, "SLICE_FFX": 1, "CARRY4": 2, "DSP48E1_DSP48E1": 3, "RAMB36E1_RAMB36E1": 4, "SELMUX2_1": 5, "RAMB18E1_RAMB18E1": 6}
 LUTRAM = {"RAM32X1D": 2, "RAM64X1D": 2, "RAM128X1D": 4, "RAM32M": 4, "RAM64M": 4}
 
 
 def cells(placed, parts):
     """Every placed cell as (column, row, kind, part)."""
-    m = next(iter(json.loads(Path(placed).read_text())["modules"].values()))
+    placed = Path(placed)
+    text = placed.read_text() if placed.exists() else gzip.open(f"{placed}.gz", "rt").read()
+    m = next(iter(json.loads(text)["modules"].values()))
     part_of = lambda name: None if name.startswith("$PACKER") else next((i for i, (_, r) in enumerate(parts) if re.search(r, name.replace("\\", ""))), None)
     net = {}
     for name, v in m["netnames"].items():
@@ -92,13 +92,13 @@ def summary(design, run, database):
     use = {k: (int(u), int(n)) for k, u, n in re.findall(r"Info:\s+([A-Z0-9_]+):\s+(\d+)/\s*(\d+)\s+\d+%", log)}
     clocks = re.findall(r"Max frequency for clock '(\S+)': ([\d.]+) MHz", log)
     last = {n: float(f) for n, f in clocks}                     # the report after routing comes last
-    c = cells(run / "placed.json", PARTS[design])
-    d = dict(mhz=min(last.values()), **primitives(run / "stat.txt"), lut_places=use["SLICE_LUTX"], ff_of=use["SLICE_FFX"][1],
+    c = cells(run / "placed.json", PARTS)
+    d = dict(mhz=min(last.values()), **primitives(run / "stat.txt"), lut_places=use["SLICE_LUTX"][0], lut_places_of=use["SLICE_LUTX"][1],
              wires=int(re.findall(r"iter=\d+ wires=(\d+) overused=0 ", log)[-1]), rounds=len(re.findall(r"iter=\d+ wires", log)),
-             features=sum(1 for line in open(run / "top.fasm") if line.strip() and line[0] != "#"), seconds=int(m[1]) if (m := re.search(r"place and route: (\d+) s", log)) else None)
+             seconds=int(m[1]) if (m := re.search(r"place and route: (\d+) s", log)) else None)
     count = lambda part, kind: int(((c[:, 3] == part) & (c[:, 2] == kind)).sum())
-    d["parts"] = {n: dict(lut_places=count(i, 0), ff=count(i, 1), carry4=count(i, 2), dsp=count(i, 3), bram36=count(i, 4) + count(i, 6) / 2) for i, (n, _) in enumerate(PARTS[design])}
-    np.savez_compressed(ROOT / "results" / f"overlay_cells_{design}.npz", cells=c, chip=chip(database), parts=[n for n, _ in PARTS[design]])
+    d["parts"] = {n: dict(lut_places=count(i, 0), ff=count(i, 1), carry4=count(i, 2), dsp=count(i, 3), bram36=count(i, 4) + count(i, 6) / 2) for i, (n, _) in enumerate(PARTS)}
+    np.savez_compressed(ROOT / "results" / f"overlay_cells_{design}.npz", cells=c, chip=chip(database), parts=[n for n, _ in PARTS])
     return d
 
 
