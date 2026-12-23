@@ -1,17 +1,10 @@
 [
-  {"design": "fixed", "mhz": 120, "seed": 1, "spread": 2.0, "plan": "overlay/plans/a.txt", "tag": "_a"},
-  {"design": "fixed", "mhz": 120, "seed": 1, "spread": 3.0, "plan": "overlay/plans/a.txt", "tag": "_a"},
-  {"design": "fixed", "mhz": 120, "seed": 1, "spread": 2.0, "plan": "overlay/plans/b.txt", "tag": "_b"},
-  {"design": "fixed", "mhz": 120, "seed": 1, "spread": 3.0, "plan": "overlay/plans/b.txt", "tag": "_b"},
-  {"design": "fixed", "mhz": 120, "seed": 1, "spread": 2.0, "plan": "overlay/plans/c.txt", "tag": "_c"},
-  {"design": "fixed", "mhz": 120, "seed": 1, "spread": 3.0, "plan": "overlay/plans/c.txt", "tag": "_c"},
-  {"design": "packed", "mhz": 120, "seed": 1, "spread": 2.0, "plan": "overlay/plans/a.txt", "tag": "_a"},
-  {"design": "packed", "mhz": 120, "seed": 1, "spread": 3.0, "plan": "overlay/plans/a.txt", "tag": "_a"},
-  {"design": "packed", "mhz": 120, "seed": 1, "spread": 2.0, "plan": "overlay/plans/b.txt", "tag": "_b"},
-  {"design": "packed", "mhz": 120, "seed": 1, "spread": 3.0, "plan": "overlay/plans/b.txt", "tag": "_b"},
-  {"design": "packed", "mhz": 120, "seed": 1, "spread": 2.0, "plan": "overlay/plans/c.txt", "tag": "_c"},
-  {"design": "packed", "mhz": 120, "seed": 1, "spread": 3.0, "plan": "overlay/plans/c.txt", "tag": "_c"},
-  {"design": "planes", "mhz": 110, "seed": 1, "spread": 1.2, "plan": "", "tag": ""},
-  {"design": "planes", "mhz": 110, "seed": 1, "spread": 1.6, "plan": "", "tag": ""},
-  {"design": "planes", "mhz": 110, "seed": 1, "spread": 2.2, "plan": "", "tag": ""}
+  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.3, "plan": "overlay/plans/a.txt", "tag": "_a"},
+  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.7, "plan": "overlay/plans/a.txt", "tag": "_a"},
+  {"design": "planes", "mhz": 120, "seed": 1, "spread": 2.2, "plan": "overlay/plans/a.txt", "tag": "_a"},
+  {"design": "planes", "mhz": 120, "seed": 1, "spread": 2.8, "plan": "overlay/plans/a.txt", "tag": "_a"},
+  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.3, "plan": "", "tag": "_n"},
+  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.7, "plan": "", "tag": "_n"},
+  {"design": "planes", "mhz": 120, "seed": 1, "spread": 2.2, "plan": "", "tag": "_n"},
+  {"design": "planes", "mhz": 120, "seed": 1, "spread": 2.8, "plan": "", "tag": "_n"}
 ]

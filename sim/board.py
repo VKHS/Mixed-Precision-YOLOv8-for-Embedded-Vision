@@ -50,6 +50,7 @@ class Board:
     simulated, mhz, patience = True, 100, 600.0                          # the gates of a bitstream need seconds for a picture
 
     def __init__(self, array="packed", megabytes=64, exe=None, **options):
+        self.array = array
         file = ROOT / "build" / f"dram_{os.getpid()}_{id(self):x}.bin"
         file.parent.mkdir(exist_ok=True)
         file.write_bytes(b"")

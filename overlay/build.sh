@@ -13,9 +13,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 design=${1:?which design: fixed, packed or planes}; freq=${2:-115}; seed=${3:-1}
 case $design in
-  fixed)  array=0; spread=${SPREAD:-3.0} ;;
+  fixed)  array=0; spread=${SPREAD:-2.0} ;;
   packed) array=1; spread=${SPREAD:-3.0} ;;
-  planes) array=2; spread=${SPREAD:-1.5} ;;
+  planes) array=2; spread=${SPREAD:-1.7} ;;
   *) echo "unknown design $design"; exit 1 ;;
 esac
 name=y8mix_$design
@@ -28,7 +28,7 @@ if [ ! -s "$net/top.json" ] || [ -z "${KEEP:-}" ]; then
       setattr -mod -set keep_hierarchy 1 *mx_control* *mx_issue* *mx_features* *mx_window* *mx_array* *mx_back* *mx_dma* *mx_tree*;
       synth_xilinx -family xc7 -top mx_overlay -flatten; tee -o $net/stat.txt stat; write_json $net/top.json" > "$net/yosys_messages.log" 2>&1
 fi
-plan=${PLAN:-overlay/floorplan_$design.txt}
+plan=${PLAN-overlay/floorplan_$design.txt}
 begin=$SECONDS
 # shellcheck disable=SC2046
 "${NEXTPNR:-nextpnr-himbaechel}" --device xc7z020clg400-1 -o xdc=overlay/pynq_z2.xdc --json "$net/top.json" --router router2 --freq "$freq" --seed "$seed" \

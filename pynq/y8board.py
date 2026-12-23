@@ -53,6 +53,7 @@ class Board:
         except ImportError as e:
             raise ImportError("This Python does not have the pynq package. On the board: sudo -i, then source /etc/profile.d/pynq_venv.sh, or use a "
                               "terminal of Jupyter. On a PC: set Y8MIX_SIMULATE=1.") from e
+        self.array = array
         self.overlay = Overlay(str(bitfile or ROOT / "overlay" / f"y8mix_{array}.bit"))
         if mhz:
             Clocks.fclk0_mhz = mhz
@@ -101,9 +102,9 @@ class Accelerator:
     def __init__(self, board, net, sections=None):
         self.board, self.mmio, self.mhz, self.net = board, board.mmio, board.mhz, net
         ident = self.mmio.read(0x60)
-        if ident >> 8 != 0x4D5838:
+        if ident and ident >> 8 != 0x4D5838:
             raise RuntimeError(f"no backbone accelerator at the registers (identification {ident:#x})")
-        self.array = ARRAYS[(ident & 255) - 1]
+        self.array = ARRAYS[(ident & 255) - 1] if ident else board.array       # AMD's DMA has no such register and answers 0
         self.send, self.receive = (Channel(self.mmio, base, board.patience) for base in (0x00, 0x30))
         p = self.program = Program(net, self.array, sections)
         self.reset()

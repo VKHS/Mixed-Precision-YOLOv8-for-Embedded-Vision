@@ -83,7 +83,7 @@ def engine():
     # lanes
     c.arrow([(7.55, 3.55), (8.2, 3.55)], color=INK, lw=2.4, label="16 × 25", off=(0, 0.14))
     b(8.22, 2.95, 1.53, 1.2, "16 lanes", "+ b, × m, >> s:\nposition 0 … 1,023,\n16 DSP slices")
-    b(8.22, 1.25, 1.53, 0.95, "SiLU tables", "8 memories, two\nreads each", "bits")
+    b(8.22, 1.25, 1.53, 0.95, "SiLU tables", "16 memories,\none per lane", "bits")
     c.arrow([(8.98, 2.95), (8.98, 2.2)], color=INK, lw=2.0)
     c.text(9.07, 2.57, "16 × 10", size=TICK, color=SOFT, ha="left")
     b(5.8, 1.25, 1.75, 0.95, "Bottleneck", "adds the input of the\nblock, 0 … 255 or 15")

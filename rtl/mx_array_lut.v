@@ -2,8 +2,10 @@
 //
 //     sum of w x  =  - 2^(W-1) (sum of the x whose weight has bit W-1)  + ... +  2 (... bit 1)  +  (... bit 0)
 //
-// A row of the weights has 64 bits per input. Each of the 64 columns of bits selects, for each of the four pixels, among eight inputs, and a tree of seven
-// adders sums them up. Behind the trees two, four or eight neighbouring columns are put together, so the same 64 columns are
+// A row of the weights has 64 bits per input. Each of the 64 columns of bits selects, for each of the four pixels, among eight inputs, and a tree of adders sums
+// them up. The inputs go to the trees in pairs, together with the sum of the pair: two bits of the weights then choose 0, a, b or a + b, and the first of the
+// three rows of adders exists once per pixel instead of 64 times. Behind the trees two, four or eight neighbouring columns are put together, so the same 64
+// columns are
 //
 //     mode 0: 8 weights of eight bits    mode 2: 16 of four bits    mode 3: 32 of two bits
 //
@@ -58,18 +60,22 @@ module mx_array_lut #(parameter WA = 12) (
     wire [4*64*11-1:0] t;
     generate
         for (j = 0; j < 4; j = j + 1) begin : pixel
-            for (s = 0; s < 4; s = s + 1) begin : block                    // a copy of the pixel for sixteen columns
+            for (s = 0; s < 4; s = s + 1) begin : block                    // a copy of the pixel and of its four sums of pairs for sixteen columns
                 (* keep *) reg [63:0] c;
-                always @(posedge clk) c <= x[64*j +: 64];
+                (* keep *) reg [35:0] p;
+                always @(posedge clk) begin
+                    c <= x[64*j +: 64];
+                    for (k = 0; k < 4; k = k + 1) p[9*k +: 9] <= x[64*j + 16*k +: 8] + x[64*j + 16*k + 8 +: 8];
+                end
                 for (n = 16 * s; n < 16 * s + 16; n = n + 1) begin : column
-                    mx_tree u_tree (.clk(clk), .x(c), .w(w[8*n +: 8]), .y(t[(64*j + n)*11 +: 11]));
+                    mx_tree u_tree (.clk(clk), .x(c), .p(p), .w(w[8*n +: 8]), .y(t[(64*j + n)*11 +: 11]));
                 end
             end
         end
     endgenerate
 
     // ------------------------------------------------------------------ columns put together. Byte o of a row holds output o and, in its upper bits, o + 8 ...
-    // valid x | copy 1 | tree 2, 3, 4 | pairs 5 | nibbles 6 | bytes 7
+    // valid x | copy 1 | tree 2, 3 | pairs 4 | nibbles 5 | bytes 6
     reg [10:1] v, f, e;
     always @(posedge clk) begin
         v <= {v[9:1], valid};
@@ -94,8 +100,8 @@ module mx_array_lut #(parameter WA = 12) (
                     reg  signed [24:0] acc;
                     (* keep *) reg add, load;
                     always @(posedge clk) begin
-                        add  <= mode == 2'd3 ? v[4] : mode == 2'd2 ? v[5] : v[6];
-                        load <= mode == 2'd3 ? f[4] : mode == 2'd2 ? f[5] : f[6];
+                        add  <= mode == 2'd3 ? v[3] : mode == 2'd2 ? v[4] : v[5];
+                        load <= mode == 2'd3 ? f[3] : mode == 2'd2 ? f[4] : f[5];
                         if (add) acc <= add_ + (load ? 25'sd0 : acc);
                     end
                     assign sums[(32*j + 8*s + n)*22 +: 22] = acc[21:0];
@@ -113,7 +119,7 @@ module mx_array_lut #(parameter WA = 12) (
     endgenerate
 
     // ------------------------------------------------------------------ four outputs per clock; the first four leave at once, the others wait
-    assign pre = mode == 2'd3 ? e[5] : mode == 2'd2 ? e[6] : e[7];
+    assign pre = mode == 2'd3 ? e[4] : mode == 2'd2 ? e[5] : e[6];
     wire [2:0] top = mode == 2'd3 ? 3'd7 : mode == 2'd2 ? 3'd3 : 3'd1;
     reg  [4*32*22-1:0] hold;
     reg  [4*8*3-1:0]   hover;
@@ -152,22 +158,22 @@ module mx_array_lut #(parameter WA = 12) (
     endgenerate
 endmodule
 
-// The sum of the x[i] with w[i] = 1. Three clocks.
+// The sum of the x[i] with w[i] = 1. p[k] = x[2 k] + x[2 k + 1]. Two clocks.
 module mx_tree (
     input  wire        clk,
     input  wire [63:0] x,
+    input  wire [35:0] p,
     input  wire [7:0]  w,
     output reg  [10:0] y
 );
-    reg [8:0] a, b, c, d;
+    // two bits of the weights choose from three numbers: one look-up table per bit
+    function [8:0] pick(input [7:0] a, input [7:0] b, input [8:0] both, input [1:0] s);
+        pick = s == 2'd3 ? both : s == 2'd2 ? {1'b0, b} : s == 2'd1 ? {1'b0, a} : 9'd0;
+    endfunction
     reg [9:0] e, f;
     always @(posedge clk) begin
-        a <= (x[7:0]   & {8{w[0]}}) + (x[15:8]  & {8{w[1]}});
-        b <= (x[23:16] & {8{w[2]}}) + (x[31:24] & {8{w[3]}});
-        c <= (x[39:32] & {8{w[4]}}) + (x[47:40] & {8{w[5]}});
-        d <= (x[55:48] & {8{w[6]}}) + (x[63:56] & {8{w[7]}});
-        e <= a + b;
-        f <= c + d;
+        e <= pick(x[7:0],   x[15:8],  p[8:0],   w[1:0]) + pick(x[23:16], x[31:24], p[17:9],  w[3:2]);
+        f <= pick(x[39:32], x[47:40], p[26:18], w[5:4]) + pick(x[55:48], x[63:56], p[35:27], w[7:6]);
         y <= e + f;
     end
 endmodule

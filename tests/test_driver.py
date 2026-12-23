@@ -1,0 +1,69 @@
+"""The program of the board on the simulated overlay: registers, errors, sections, batches."""
+import shutil
+
+import numpy as np
+import pytest
+
+import vectors
+from y8mix.integers import classify, run
+
+pytestmark = pytest.mark.skipif(not shutil.which("verilator"), reason="needs Verilator")
+
+
+@pytest.fixture(scope="module")
+def board():
+    from board import Board
+
+    return Board("packed")
+
+
+@pytest.fixture(scope="module")
+def net():
+    return vectors.network("mnist", "4/8 4/4 4/4 8/8", seed=8)
+
+
+def test_identification(board):
+    assert board.read(0x60) == 0x4D583802
+    a, b = board.read(0x64), board.read(0x64)
+    assert b > a
+
+
+def test_whole_backbone_and_its_parts(board, net):
+    from y8board import Classifier
+
+    x = vectors.pictures(net, 2)
+    want = classify(net, run(net, x))
+    for sections in (None, 1, 3):
+        c = Classifier(board, net, sections)
+        assert (np.stack([c.run(p) for p in x]) == want).all(), sections
+
+
+def test_batch_and_processor(board, net):
+    from y8board import Classifier
+
+    x = vectors.pictures(net, 5, seed=2)
+    assert (Classifier(board, net).run_batch(x) == Classifier(None, net).run_batch(x)).all()
+
+
+def test_answer(board, net):
+    from y8board import Classifier
+
+    c = Classifier(board, net)
+    photo = np.random.default_rng(1).integers(0, 256, (70, 100, 3)).astype(np.uint8)
+    a = c(photo)
+    assert a.name in c.names and abs(a.probabilities.sum() - 1) < 1e-6 and a.clocks > 0
+    assert len(a.top) == 5 and a.top[0][0] == a.name
+
+
+def test_a_transfer_that_hangs_and_the_way_back(board, net):
+    from y8board import Accelerator
+
+    logic = Accelerator(board, net)
+    x = vectors.pictures(net, 1, seed=3)[0]
+    want = logic(x).copy()
+    with pytest.raises(TimeoutError):                                     # an answer is expected, but nothing was sent
+        logic.receive.start(logic.answer, len(logic.answer))
+        logic.receive.wait(0.2)
+    logic.reset()
+    assert (logic(x) == want).all()
+    assert logic.status()["state"] == "ready"
