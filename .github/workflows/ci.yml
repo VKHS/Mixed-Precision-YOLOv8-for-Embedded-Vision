@@ -267,10 +267,10 @@ jobs:
         with:
           path: data
           key: test-pictures-1
-      - name: Install the fonts and the Python packages
+      - name: Install the fonts, Verilator and the Python packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-liberation
+          sudo apt-get install -y fonts-liberation verilator
           pip install -r requirements.txt
       - name: Do the tables in the documents agree with the results?
         run: python scripts/tables.py --check
