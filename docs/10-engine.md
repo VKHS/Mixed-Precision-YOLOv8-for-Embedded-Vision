@@ -96,7 +96,7 @@ It is the better start for changes. A new kind of layer or another width is a fe
 | | Verilog, `rtl/` | HLS C++, `hls/` |
 |---|---|---|
 | written | clock by clock | loop by loop |
-| lines | <!-- v:lines.rtl -->1,258<!-- /v --> | <!-- v:lines.hls -->458<!-- /v --> |
+| lines | <!-- v:lines.rtl -->1,259<!-- /v --> | <!-- v:lines.hls -->458<!-- /v --> |
 | checked by | simulation of every clock | the same streams in C++, every declared width supervised |
 | used for | the overlays in `overlay/` | Vitis HLS, `hls/run_hls.tcl` |
 
