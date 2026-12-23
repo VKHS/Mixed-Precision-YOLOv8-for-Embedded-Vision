@@ -1,0 +1,202 @@
+{
+ "settings": {
+  "task": "mnist",
+  "epochs": 0,
+  "quantised": 6,
+  "precisions": [
+   "8/8",
+   "4/8",
+   "4/4",
+   "2/8",
+   "2/4"
+  ],
+  "published": false,
+  "batch": 128,
+  "lr": 0.1,
+  "lr_quantised": 0.01,
+  "decay": 0.0005,
+  "smooth": 0.1,
+  "seed": 1,
+  "tag": ""
+ },
+ "log": [
+  {
+   "phase": "float",
+   "epoch": 1,
+   "loss": 1.0875621796487929,
+   "train": 0.7460300116550117,
+   "seconds": 16.881834506988525
+  },
+  {
+   "phase": "float",
+   "epoch": 2,
+   "loss": 0.579248562976197,
+   "train": 0.9768902972027972,
+   "seconds": 16.91268515586853
+  },
+  {
+   "phase": "float",
+   "epoch": 3,
+   "loss": 0.5581056818817601,
+   "train": 0.982298951048951,
+   "seconds": 17.567118883132935
+  },
+  {
+   "phase": "float",
+   "epoch": 4,
+   "loss": 0.5498431391649313,
+   "train": 0.9840836247086248,
+   "seconds": 21.376786470413208,
+   "held_out": 0.9826
+  },
+  {
+   "phase": "float",
+   "epoch": 5,
+   "loss": 0.5470015494139878,
+   "train": 0.9849577505827506,
+   "seconds": 27.127185106277466
+  },
+  {
+   "phase": "float",
+   "epoch": 6,
+   "loss": 0.5428935003169488,
+   "train": 0.9862689393939394,
+   "seconds": 22.537548542022705
+  },
+  {
+   "phase": "float",
+   "epoch": 7,
+   "loss": 0.5375648225659813,
+   "train": 0.9874708624708625,
+   "seconds": 16.062397241592407
+  },
+  {
+   "phase": "float",
+   "epoch": 8,
+   "loss": 0.5351413314714855,
+   "train": 0.9883267773892774,
+   "seconds": 16.84696316719055,
+   "held_out": 0.983
+  },
+  {
+   "phase": "float",
+   "epoch": 9,
+   "loss": 0.5324889350604344,
+   "train": 0.9896015442890443,
+   "seconds": 16.331237316131592
+  },
+  {
+   "phase": "float",
+   "epoch": 10,
+   "loss": 0.5275180624637292,
+   "train": 0.9904574592074592,
+   "seconds": 16.639009475708008
+  },
+  {
+   "phase": "float",
+   "epoch": 11,
+   "loss": 0.5246230263810058,
+   "train": 0.9916229603729604,
+   "seconds": 15.685571908950806
+  },
+  {
+   "phase": "float",
+   "epoch": 12,
+   "loss": 0.5202187795739074,
+   "train": 0.993407634032634,
+   "seconds": 16.962625741958618,
+   "held_out": 0.9928
+  },
+  {
+   "phase": "float",
+   "epoch": 13,
+   "loss": 0.5171174444518722,
+   "train": 0.9945002913752914,
+   "seconds": 17.321920156478882
+  },
+  {
+   "phase": "float",
+   "epoch": 14,
+   "loss": 0.514570737635339,
+   "train": 0.9951194638694638,
+   "seconds": 16.23502492904663
+  },
+  {
+   "phase": "float",
+   "epoch": 15,
+   "loss": 0.5121922704167577,
+   "train": 0.9962303321678322,
+   "seconds": 16.43134617805481
+  },
+  {
+   "phase": "float",
+   "epoch": 16,
+   "loss": 0.5118726301582265,
+   "train": 0.9964306526806527,
+   "seconds": 16.962995052337646,
+   "held_out": 0.995
+  },
+  {
+   "phase": "float, statistics settled",
+   "precision": "float",
+   "held_out": 0.995,
+   "test": 0.9957
+  },
+  {
+   "phase": "rounded, not trained",
+   "precision": "2/4 2/4 2/4 2/4",
+   "held_out": 0.1176,
+   "test": 0.1135
+  },
+  {
+   "phase": "integers",
+   "epoch": 1,
+   "loss": 0.5404463297837264,
+   "train": 0.9880171911421911,
+   "seconds": 13.9621262550354
+  },
+  {
+   "phase": "integers",
+   "epoch": 2,
+   "loss": 0.5337802077228928,
+   "train": 0.9890370046620046,
+   "seconds": 14.075081825256348
+  },
+  {
+   "phase": "integers",
+   "epoch": 3,
+   "loss": 0.5296420831502456,
+   "train": 0.9898929195804196,
+   "seconds": 13.998733758926392
+  },
+  {
+   "phase": "integers",
+   "epoch": 4,
+   "loss": 0.5265587666929463,
+   "train": 0.990967365967366,
+   "seconds": 13.863459348678589,
+   "held_out": 0.9892
+  },
+  {
+   "phase": "integers",
+   "epoch": 5,
+   "loss": 0.5232756918682641,
+   "train": 0.9920053904428905,
+   "seconds": 13.88260269165039
+  },
+  {
+   "phase": "integers",
+   "epoch": 6,
+   "loss": 0.5204576270563619,
+   "train": 0.9933165792540792,
+   "seconds": 13.977208852767944,
+   "held_out": 0.9932
+  },
+  {
+   "phase": "integers, statistics settled",
+   "precision": "2/4 2/4 2/4 2/4",
+   "held_out": 0.9932,
+   "test": 0.9935
+  }
+ ]
+}

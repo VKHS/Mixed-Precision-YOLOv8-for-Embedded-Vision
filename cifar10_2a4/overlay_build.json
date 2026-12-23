@@ -1,0 +1,122 @@
+{
+ "fixed": {
+  "mhz": 111.46,
+  "lut": 8872,
+  "lut_logic": 8248,
+  "lut_memory": 392,
+  "lut_shift": 232,
+  "ff": 9506,
+  "carry4": 723,
+  "dsp": 144,
+  "bram36": 107.0,
+  "lut_places": 13474,
+  "lut_places_of": 106400,
+  "wires": 597252,
+  "rounds": 15,
+  "seconds": 299,
+  "parts": {
+   "DMA and registers": {
+    "lut_places": 1700,
+    "ff": 1313,
+    "carry4": 106,
+    "dsp": 0,
+    "bram36": 0.0
+   },
+   "control and loops": {
+    "lut_places": 2459,
+    "ff": 1632,
+    "carry4": 146,
+    "dsp": 0,
+    "bram36": 0.0
+   },
+   "memory of maps": {
+    "lut_places": 0,
+    "ff": 0,
+    "carry4": 0,
+    "dsp": 0,
+    "bram36": 32.0
+   },
+   "window": {
+    "lut_places": 1239,
+    "ff": 781,
+    "carry4": 2,
+    "dsp": 0,
+    "bram36": 0.0
+   },
+   "array and weights": {
+    "lut_places": 4409,
+    "ff": 3642,
+    "carry4": 321,
+    "dsp": 128,
+    "bram36": 64.0
+   },
+   "lanes and tables": {
+    "lut_places": 3667,
+    "ff": 2138,
+    "carry4": 187,
+    "dsp": 16,
+    "bram36": 11.0
+   }
+  }
+ },
+ "packed": {
+  "mhz": 108.91,
+  "lut": 10647,
+  "lut_logic": 10027,
+  "lut_memory": 392,
+  "lut_shift": 228,
+  "ff": 11618,
+  "carry4": 1059,
+  "dsp": 144,
+  "bram36": 107.0,
+  "lut_places": 17187,
+  "lut_places_of": 106400,
+  "wires": 702496,
+  "rounds": 14,
+  "seconds": 377,
+  "parts": {
+   "DMA and registers": {
+    "lut_places": 1711,
+    "ff": 1313,
+    "carry4": 106,
+    "dsp": 0,
+    "bram36": 0.0
+   },
+   "control and loops": {
+    "lut_places": 2455,
+    "ff": 1632,
+    "carry4": 146,
+    "dsp": 0,
+    "bram36": 0.0
+   },
+   "memory of maps": {
+    "lut_places": 0,
+    "ff": 0,
+    "carry4": 0,
+    "dsp": 0,
+    "bram36": 32.0
+   },
+   "window": {
+    "lut_places": 1236,
+    "ff": 781,
+    "carry4": 2,
+    "dsp": 0,
+    "bram36": 0.0
+   },
+   "array and weights": {
+    "lut_places": 8119,
+    "ff": 5754,
+    "carry4": 657,
+    "dsp": 128,
+    "bram36": 64.0
+   },
+   "lanes and tables": {
+    "lut_places": 3666,
+    "ff": 2138,
+    "carry4": 187,
+    "dsp": 16,
+    "bram36": 11.0
+   }
+  }
+ }
+}
