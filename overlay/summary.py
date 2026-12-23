@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-PARTS = [("DMA and registers", r"^u_pl\.(?!u_core)"), ("control and loops", r"u_core\.(?:u_control|u_issue|(?!u_|lut|dsp))"), ("memory of maps", r"u_core\.u_features"), ("window", r"u_core\.u_window"),
+PARTS = [("DMA and registers", r"^u_pl\.(?!u_core)"), ("control and loops", r"u_core\.(?:u_control|u_issue|(?!u_|lut|dsp|own))"), ("memory of maps", r"u_core\.u_features"), ("window", r"u_core\.u_window"),
          ("array and weights", r"u_core\..*u_array"), ("lanes and tables", r"u_core\.u_back")]
 KINDS = {"SLICE_LUTX": 0, "SLICE_FFX": 1, "CARRY4": 2, "DSP48E1_DSP48E1": 3, "RAMB36E1_RAMB36E1": 4, "SELMUX2_1": 5, "RAMB18E1_RAMB18E1": 6}
 LUTRAM = {"RAM32X1D": 2, "RAM64X1D": 2, "RAM128X1D": 4, "RAM32M": 4, "RAM64M": 4}

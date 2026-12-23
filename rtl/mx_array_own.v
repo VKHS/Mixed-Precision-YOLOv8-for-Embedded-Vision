@@ -33,6 +33,7 @@ module mx_array_own #(parameter WA = 12) (
     reg  [63:0]   wd;
     reg  [WA-1:0] row [1:5];
     reg  [6:1]    odd;
+    reg           four;                          // mode 1. The mode rests while a layer runs, so a copy may come a clock later
     reg  [511:0]  w;                             // [8 (8 i + o) +: 8]
     wire [511:0]  q;
     integer       k;
@@ -51,9 +52,10 @@ module mx_array_own #(parameter WA = 12) (
         wd <= ld;
         row[1] <= wrow;
         for (k = 2; k <= 5; k = k + 1) row[k] <= row[k-1];
-        odd <= {odd[5:1], wodd};
+        odd  <= {odd[5:1], wodd};
+        four <= mode != 2'd0;
         for (k = 0; k < 64; k = k + 1)
-            w[8*k +: 8] <= mode == 2'd0 ? q[8*k +: 8] : odd[6] ? {{4{q[8*k + 7]}}, q[8*k + 4 +: 4]} : {{4{q[8*k + 3]}}, q[8*k +: 4]};
+            w[8*k +: 8] <= !four ? q[8*k +: 8] : odd[6] ? {{4{q[8*k + 7]}}, q[8*k + 4 +: 4]} : {{4{q[8*k + 3]}}, q[8*k +: 4]};
     end
 
     // ------------------------------------------------------------------ flags on their way beside the arithmetic

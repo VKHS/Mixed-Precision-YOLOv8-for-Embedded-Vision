@@ -26,8 +26,10 @@ net=build/overlay/$design
 out=$net$([ "$seed" = 1 ] || echo "_s$seed")${TAG:-}
 mkdir -p "$net" "$out"
 # the large blocks keep their borders, so their cells keep their names: "dense" and overlay/summary.py need them
+# the template only takes part in its own design: names and numbers of all other cells, and with them the placement, then stay what they were
 if [ ! -s "$net/top.json" ] || [ -z "${KEEP:-}" ]; then
-  yosys -q -l "$net/synth.log" -p "read_verilog rtl/mx_*.v overlay/rtl/*.v; hierarchy -top mx_overlay -chparam ARRAY $array;
+  sources=$(ls rtl/mx_*.v); [ "$design" = own ] || sources=$(grep -v mx_array_own <<< "$sources")
+  yosys -q -l "$net/synth.log" -p "read_verilog ${sources//$'\n'/ } overlay/rtl/*.v; hierarchy -top mx_overlay -chparam ARRAY $array;
       setattr -mod -set keep_hierarchy 1 *mx_control* *mx_issue* *mx_features* *mx_window* *mx_array* *mx_back* *mx_dma* *mx_tree*;
       synth_xilinx -family xc7 -top mx_overlay -flatten; tee -o $net/stat.txt stat; write_json $net/top.json" > "$net/yosys_messages.log" 2>&1
 fi
