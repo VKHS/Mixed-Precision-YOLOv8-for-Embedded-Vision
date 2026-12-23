@@ -1,0 +1,44 @@
+[
+ {
+  "array": "fixed",
+  "network": "imagenette",
+  "precision": "8/8 8/8 8/8 8/8 8/8 8/8",
+  "words": 106000,
+  "wrong": 0
+ },
+ {
+  "array": "fixed",
+  "network": "imagenette",
+  "precision": "8/8 4/8 4/4 4/4 4/4 8/8",
+  "words": 79400,
+  "wrong": 0
+ },
+ {
+  "array": "packed",
+  "network": "imagenette",
+  "precision": "8/8 8/8 8/8 8/8 8/8 8/8",
+  "words": 106000,
+  "wrong": 0
+ },
+ {
+  "array": "packed",
+  "network": "imagenette",
+  "precision": "8/8 4/8 4/4 4/4 4/4 8/8",
+  "words": 79400,
+  "wrong": 0
+ },
+ {
+  "array": "planes",
+  "network": "imagenette",
+  "precision": "8/8 8/8 8/8 8/8 8/8 8/8",
+  "words": 106000,
+  "wrong": 0
+ },
+ {
+  "array": "planes",
+  "network": "imagenette",
+  "precision": "8/8 4/8 4/4 4/4 4/4 8/8",
+  "words": 79400,
+  "wrong": 0
+ }
+]
