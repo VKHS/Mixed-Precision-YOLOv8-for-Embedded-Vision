@@ -60,7 +60,7 @@ A bitstream passes through synthesis, placement, routing and the translation int
 | `y8mix_packed.bit` | 271,444 | 12,791 | 11,618 | 0 | 61,500 | 0 | equal |
 <!-- end -->
 
-The values and the clocks are those of the original Verilog. What this test cannot show is the timing. For it there is the analysis of the place-and-route tool, which states for every path how long a signal takes. The three designs reach <!-- v:mhz.range -->108 to 111<!-- /v --> MHz and are used at 100.
+The values and the clocks are those of the original Verilog. The `.hwh` files next to the bitstreams are read with PYNQ's own parser, which has to find the registers at the right address ([`tests/test_overlay_files.py`](../tests/test_overlay_files.py)). What this test cannot show is the timing. For it there is the analysis of the place-and-route tool, which states for every path how long a signal takes. The three designs reach <!-- v:mhz.range -->108 to 111<!-- /v --> MHz and are used at 100.
 
 ## 12.6 Continuous integration
 

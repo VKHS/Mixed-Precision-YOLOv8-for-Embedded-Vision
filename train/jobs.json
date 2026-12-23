@@ -1,6 +1,3 @@
 [
-  {"name": "mnist_map2", "task": "mnist", "from": ["mnist_float"], "run": "python experiments/precision_map.py mnist build/train/mnist.pt --threads $THREADS"},
-  {"name": "fashion_map2", "task": "fashion", "from": ["fashion_float"], "run": "python experiments/precision_map.py fashion build/train/fashion.pt --threads $THREADS"},
-  {"name": "cifar10_map2", "task": "cifar10", "from": ["cifar10_map"], "run": "python experiments/precision_map.py cifar10 build/train/cifar10.pt --threads $THREADS"},
-  {"name": "imagenette_map2", "task": "imagenette", "from": ["imagenette_published"], "run": "python experiments/precision_map.py imagenette build/train/imagenette_published.pt --threads $THREADS --name imagenette_published"}
+  {"name": "cifar10_integers", "task": "cifar10", "from": ["cifar10_8a8", "cifar10_4a8", "cifar10_4a4", "cifar10_2a8", "cifar10_2a4", "cifar10_packed_b", "cifar10_planes"], "run": "for n in 8a8:w8a8 4a8:w4a8 4a4:w4a4 2a8:w2a8 2a4:w2a4 packed_b:packed planes:planes; do python train/export.py build/train/cifar10_w${n%%:*}.pt weights/cifar10_${n##*:}.npz; done && python experiments/accuracy.py --threads $THREADS $(cd weights && ls cifar10_*.npz | sed 's/.npz//')"}
 ]
