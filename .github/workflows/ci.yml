@@ -1,0 +1,284 @@
+# Everything that the documents say about the arithmetic, the accelerator and the board's programs, computed again on GitHub's processors: first small random
+# networks, then the simple datasets, then the average ones. Every job leaves its results as an artifact.
+name: verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pictures:
+    name: 0 · test pictures of the four datasets
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - uses: actions/setup-python@v6
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.12"
+      - name: Download, and compare the SHA-256 of the pixels
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          pip install -r requirements.txt
+          python -m y8mix.data --test mnist fashion cifar10 imagenette
+
+  unit:
+    name: 1 · arithmetic, commands, small networks on every engine
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Verilator and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator
+          pip install -r requirements.txt
+      - name: Lint the Verilog of the three accelerators
+        run: |
+          for array in 0 1 2; do
+            verilator --lint-only -Wall -Wno-fatal -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM -Wno-DECLFILENAME -Wno-PINCONNECTEMPTY -GARRAY=$array --top-module mx_core rtl/*.v
+          done
+      - name: Tests
+        run: python -m pytest -q tests
+
+  engines:
+    name: 2 · every word of every layer, random networks
+    runs-on: ubuntu-24.04
+    needs: unit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Verilator and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator
+          pip install -r requirements.txt
+      - name: Verilog, three arrays, three networks, eight to two bits
+        run: python sim/test_rtl.py
+      - name: HLS C++, native numbers and numbers that check their width
+        run: python sim/test_hls.py
+      - name: Is a single wrong bit seen?
+        run: python sim/test_negative.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: results-engines
+          path: results/*.json
+
+  simple:
+    name: 3 · simple datasets, MNIST and Fashion-MNIST
+    runs-on: ubuntu-24.04
+    needs: [unit, pictures]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - name: Install Verilator and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator
+          pip install -r requirements.txt
+      - name: Accuracy of every integer network, 10,000 pictures each
+        run: python experiments/accuracy.py $(cd weights && ls mnist_*.npz fashion_*.npz | sed 's/.npz//')
+      - name: Trained networks on the Verilog, every word of every layer
+        run: python sim/test_rtl.py --arrays packed planes --trained mnist_w8a8 mnist_w4a4 fashion_w4a8 fashion_packed --images 2
+      - name: Mixed precision with two-bit weights on the adder trees
+        run: python sim/test_rtl.py --arrays planes --trained mnist_planes fashion_planes --images 2
+      - uses: actions/upload-artifact@v6
+        with:
+          name: results-simple-datasets
+          path: results/*.json
+
+  average:
+    name: 4 · average datasets, CIFAR-10 and Imagenette
+    runs-on: ubuntu-24.04
+    needs: simple
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - name: Install Verilator and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator
+          pip install -r requirements.txt
+      - name: Accuracy of every integer network, all test pictures
+        run: python experiments/accuracy.py --threads $(nproc) $(cd weights && ls cifar10_*.npz imagenette_*.npz | sed 's/.npz//')
+      - name: Trained networks on the Verilog, every word of every layer
+        run: python sim/test_rtl.py --arrays packed planes --trained cifar10_w8a8 cifar10_w4a4 cifar10_packed imagenette_w8a8 imagenette_packed
+      - uses: actions/upload-artifact@v6
+        with:
+          name: results-average-datasets
+          path: results/*.json
+
+  processor:
+    name: 5 · the version for the processor, PC and ARM code
+    runs-on: ubuntu-24.04
+    needs: unit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install QEMU, the ARM compiler and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user g++-arm-linux-gnueabihf
+          pip install -r requirements.txt
+      - name: Plain loops, compiler and NEON against the reference
+        run: python sim/test_ps.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: results-processor
+          path: results/ps_random.json
+
+  board:
+    name: 6 · overlays, the board's programs and the notebooks, simulated
+    runs-on: ubuntu-24.04
+    needs: simple
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - name: Install Verilator and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator
+          pip install -r requirements.txt nbconvert ipykernel
+      - name: The set-up of the board
+        run: python pynq/setup_board.py
+      - name: Driver, DMA and three accelerators, quiet and busy memory
+        run: python sim/test_overlay.py
+      - name: The command line of the board
+        run: |
+          python pynq/run.py mnist_w8a8 mnist_w4a4 --simulate --compare --images 50
+          python pynq/run.py fashion_planes --array planes --simulate --images 20
+          python pynq/run.py cifar10_packed --simulate --images 5
+      - name: The notebooks
+        env:
+          Y8MIX_SIMULATE: "1"
+        run: jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=3000 --output-dir build/notebooks pynq/notebooks/*.ipynb
+      - uses: actions/upload-artifact@v6
+        with:
+          name: board-simulated
+          path: |
+            results/overlay.json
+            build/notebooks/*.ipynb
+
+  bitstream:
+    name: 7 · the gates in y8mix_${{ matrix.design }}.bit
+    runs-on: ubuntu-24.04
+    needs: simple
+    strategy:
+      fail-fast: false
+      matrix:
+        design: [fixed, packed, planes]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - uses: actions/checkout@v5
+        with:
+          repository: openXC7/prjxray-db
+          ref: 8d6875ce04dbc9917aae791811e2fa4a72217ab4
+          path: prjxray-db
+      - name: Install Verilator and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator
+          pip install -r requirements.txt
+      - name: Take the file apart and build it again
+        run: python overlay/bitstream.py same overlay/y8mix_${{ matrix.design }}.bit --database prjxray-db
+      - name: Bits to gates, and the board's driver on the gates
+        run: python sim/test_bitstream.py overlay/y8mix_${{ matrix.design }}.bit --database prjxray-db
+      - uses: actions/upload-artifact@v6
+        with:
+          name: bitstream-${{ matrix.design }}
+          path: |
+            overlay/y8mix_${{ matrix.design }}.bit
+            overlay/y8mix_${{ matrix.design }}.hwh
+            results/bitstream.json
+
+  strategies:
+    name: 8 · from one multiplier to 1,024 products per clock
+    runs-on: ubuntu-24.04
+    needs: unit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Yosys, Verilator and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y yosys verilator
+          pip install -r requirements.txt
+      - name: Clocks from simulation, cells from synthesis
+        run: python experiments/ladder.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: results-strategies
+          path: results/ladder.json
+
+  figures:
+    name: 9 · tables and figures
+    runs-on: ubuntu-24.04
+    needs: [simple, average]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - name: Install the fonts and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-liberation
+          pip install -r requirements.txt
+      - name: Do the tables in the documents agree with the results?
+        run: python scripts/tables.py --check
+      - name: What it costs to move the maps
+        run: python experiments/transfers.py
+      - name: Draw everything from the results
+        run: for f in figures/scripts/diagrams_*.py figures/scripts/results.py; do python $f; done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: figures
+          path: figures/*/*.png
