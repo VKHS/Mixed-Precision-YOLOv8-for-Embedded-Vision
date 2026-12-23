@@ -1,6 +1,6 @@
 # Trains networks and asks how many bits they need, on the processors of GitHub's runners. The list of jobs is train/jobs.json: a push that changes it, or "Run
 # workflow", starts all of them side by side. Every job keeps its checkpoints and results as an artifact and in the branch "runs". A job may continue from
-# the artifacts of earlier runs ("from").
+# what earlier jobs have left there ("from").
 name: training
 on:
   workflow_dispatch:
@@ -51,10 +51,10 @@ jobs:
       - name: Checkpoints of earlier runs
         if: matrix.job.from
         run: |
-          echo '${{ toJson(matrix.job.from) }}' | jq -r '.[] | [.run, .name] | @tsv' | while read -r run name; do
-            gh run download "$run" --name "$name" --dir "/tmp/from/$name" && cp -rf "/tmp/from/$name/." .
-          done
-          find build weights -name "*.pt" -o -name "*.npz" | head -50
+          mkdir -p build/train weights results /tmp/from
+          git fetch -q --depth 1 origin runs
+          for n in ${{ join(matrix.job.from, ' ') }}; do git archive FETCH_HEAD "$n" | tar x --strip-components=1 -C /tmp/from; done
+          cd /tmp/from && { cp -f ./*.pt "$GITHUB_WORKSPACE/build/train/" || true; } ; { cp -f ./*.npz "$GITHUB_WORKSPACE/weights/" || true; } ; { cp -f ./*.json "$GITHUB_WORKSPACE/results/" || true; } ; ls -la
       - name: Run
         run: |
           mkdir -p results
