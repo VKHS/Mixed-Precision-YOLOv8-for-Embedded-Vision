@@ -5,6 +5,8 @@
     python train/train.py cifar10 --resume build/train/cifar10.pt --precisions "8/8 4/8 4/4 4/4 8/8" --quantised 6 --tag mixed
     python train/train.py imagenette --published                                     # starts from the backbone of the published YOLOv8n
 
+For pictures of your own: train/own.py.
+
 A part of the training pictures is held out. Every decision about precision is made on these pictures; the test pictures only report.
 """
 import argparse
@@ -30,8 +32,8 @@ HELD_OUT = dict(mnist=5000, fashion=5000, cifar10=5000, imagenette=1000)
 def split(task, seed=1):
     """Training pictures, held-out pictures: always the same division."""
     d = data.load(task)
-    order = np.random.default_rng(seed).permutation(len(d.x_train))
-    h, t = np.sort(order[:HELD_OUT[task]]), np.sort(order[HELD_OUT[task]:])
+    order, n = np.random.default_rng(seed).permutation(len(d.x_train)), HELD_OUT.get(task, min(1000, len(d.x_train) // 8))
+    h, t = np.sort(order[:n]), np.sort(order[n:])
     x = d.x_train[h]
     if x.shape[1] != data.SIZE[task]:                              # training photographs are larger: the middle, as in the test
         x = np.stack([_scale(p, data.SIZE[task]) for p in x])
@@ -41,7 +43,8 @@ def split(task, seed=1):
 def _scale(x, size):
     import cv2
 
-    return cv2.resize(x, (size, size), interpolation=cv2.INTER_AREA)
+    y = cv2.resize(x, (size, size), interpolation=cv2.INTER_AREA)
+    return y if y.ndim == 3 else y[..., None]                      # OpenCV drops the last axis of grey pictures
 
 
 class Loader:
@@ -49,8 +52,9 @@ class Loader:
 
     def __init__(self, x, y, task, batch, seed):
         self.x, self.y, self.batch, self.task = x, torch.from_numpy(y), batch, task
-        self.mirror, self.shift = task != "mnist", dict(mnist=3, fashion=2, cifar10=4, imagenette=0)[task]
-        self.size = data.SIZE[task]
+        own, self.size = data.OWN.get(task), data.SIZE[task]
+        self.crops = task == "imagenette" or own is not None       # these pictures are stored larger than the network reads them
+        self.mirror, self.shift = own["mirror"] if own else task != "mnist", dict(mnist=3, fashion=2, cifar10=4).get(task, 0)
         self.hole = 0 if task == "mnist" else self.size // 4
         self.g = np.random.default_rng(seed)
         self.pool = ThreadPoolExecutor(4)
@@ -67,9 +71,9 @@ class Loader:
         for k in range(len(self)):
             i = order[k * self.batch:(k + 1) * self.batch]
             b = len(i)
-            if self.task == "imagenette":
+            if self.crops:
                 full = self.x.shape[1]
-                s = np.minimum(full, (full * np.sqrt(g.uniform(0.35, 1, b))).astype(int))
+                s = np.minimum(full, (full * np.sqrt(g.uniform(0.35 if self.task == "imagenette" else 0.5, 1, b))).astype(int))
                 at = [(j, t, g.integers(0, full - t + 1), g.integers(0, full - t + 1)) for j, t in zip(i, s)]
                 x = np.stack(list(self.pool.map(self._crop, at)))
             else:
@@ -94,7 +98,10 @@ def fill(net):
     published, state, n = load_yolov8n(ROOT / "data" / "yolov8n.pt")[0], net.state_dict(), 0
     for k in state:
         if k.startswith("model.") and k in published:
-            state[k].copy_(torch.from_numpy(np.asarray(published[k]).astype(np.float32)))
+            v = torch.from_numpy(np.asarray(published[k]).astype(np.float32))
+            if k == "model.0.conv.weight" and net.net.colours == 1:
+                v = v.sum(1, keepdim=True)                          # a grey picture is a colour picture with three equal colours
+            state[k].copy_(v)
             n += 1
     print(f"{n} tensors of the published YOLOv8n")
 
@@ -183,7 +190,7 @@ def run(a):
     start = {k: v.clone() for k, v in net.state_dict().items()}
     before = list(log)
     rng = np.random.default_rng(a.seed)
-    x = train[0][np.sort(rng.choice(len(train[0]), 1000, replace=False))]
+    x = train[0][np.sort(rng.choice(len(train[0]), min(1000, len(train[0])), replace=False))]
     if x.shape[1] != d.x_test.shape[1]:
         x = np.stack([_scale(p, d.x_test.shape[1]) for p in x])
     for p in a.precisions or ():

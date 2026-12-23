@@ -69,14 +69,20 @@ def load_checkpoint(path):
     return net, c
 
 
-if __name__ == "__main__":
-    net, c = load_checkpoint(sys.argv[1])
+def export(path, out):
+    """Writes the integer network of a checkpoint and returns it together with the checkpoint."""
+    net, c = load_checkpoint(path)
     assert net.text, "this checkpoint has no precision yet"
     n = integers(net)
     print(f"largest sum {n.check():,} of {1 << 24:,}")
     n.accuracy = {"training": {k: v for k, v in c["log"][-1].items() if k != "phase"}}
-    out = Path(sys.argv[2]) if len(sys.argv) > 2 else WEIGHTS / f"{Path(sys.argv[1]).stem}.npz"
     n.save(out)
     print(out, f"{out.stat().st_size / 1e3:.0f} KB")
+    return n, c
+
+
+if __name__ == "__main__":
+    out = Path(sys.argv[2]) if len(sys.argv) > 2 else WEIGHTS / f"{Path(sys.argv[1]).stem}.npz"
+    _, c = export(sys.argv[1], out)
     args = {k: v for k, v in c["args"].items() if k not in ("resume", "threads", "check", "limit")}
     (WEIGHTS.parent / "results" / f"training_{out.stem}.json").write_text(json.dumps(dict(settings=args, log=c["log"]), indent=1) + "\n")

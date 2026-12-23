@@ -91,7 +91,12 @@ class Network:
 
     # ------------------------------------------------------------------ file
     def save(self, path):
-        z = {"meta": np.frombuffer(json.dumps(dict(task=self.task, precision=self.precision, maps=self.maps, logit=self.logit, accuracy=self.accuracy)).encode(), np.uint8)}
+        from .data import OWN
+
+        meta = dict(task=self.task, precision=self.precision, maps=self.maps, logit=self.logit, accuracy=self.accuracy)
+        if self.task in OWN:                                        # not a dataset of this repository: size and classes travel with the network
+            meta["own"] = OWN[self.task]
+        z = {"meta": np.frombuffer(json.dumps(meta).encode(), np.uint8)}
         for n, c in self.conv.items():
             z[f"{n}/w"], z[f"{n}/b"], z[f"{n}/m"], z[f"{n}/s"] = c.w.astype(np.int8), c.b, c.m, c.s
         for n, t in self.tables.items():
@@ -107,6 +112,10 @@ class Network:
             path = WEIGHTS / f"{path}.npz"
         z = np.load(path)
         m = json.loads(bytes(z["meta"]))
+        if "own" in m:
+            from .data import register
+
+            register(m["task"], m["own"])
         conv = {k[:-2]: Constants(*(z[k[:-1] + p] for p in "wbms")) for k in z.files if k.endswith("/w")}
         return cls(m["task"], m["precision"], conv, {k: tuple(v) for k, v in m["maps"].items()}, {k[:-6]: z[k] for k in z.files if k.endswith("/table")}, z["fc"], z["bias"], m["logit"],
                    m["accuracy"])

@@ -10,6 +10,8 @@
 | cifar10    | 50,000 + 10,000, 32 x 32   | animals and vehicles, colour                     |
 | imagenette | 9,469 + 3,925, photographs | ten classes of ImageNet, the middle 160 x 160    |
 
+A folder with one subfolder of pictures per class becomes a set of your own with collect(); train/own.py does this and everything behind it.
+
 Files are downloaded on first use into data/ and unpacked into one .npz per set; load(name, "test") fetches and stores the test pictures alone, which
 is enough for the board. Every source (the official server, a mirror on GitHub) has to give the same bytes: the SHA-256 of the arrays is checked. The
 two grey sets get a black border of two pixels and become 32 x 32.
@@ -19,6 +21,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import io
+import json
 import pickle
 import shutil
 import struct
@@ -58,6 +61,7 @@ TEST_DIGEST = {                                                    # the same fo
     "imagenette": "4598c4dd6561a548eb6ebbb53ae21b798d285a1fcbf8cd0dd1aa362e566fe0c8",
 }
 TRAIN_SIZE = 192                                                   # training photographs are kept a little larger, so that crops can move and zoom
+OWN = {}                                                           # sets that do not belong to this repository: size, colours, classes, shape, mirror
 
 
 @dataclass
@@ -170,7 +174,7 @@ def _imagenette(test_only):
     return out
 
 
-# ------------------------------------------------------------------ interface
+# ------------------------------------------------------------------ from the sources into data/
 SOURCES = {"mnist": lambda t: _grey("mnist", t), "fashion": lambda t: _grey("fashion", t), "cifar10": _cifar10, "imagenette": _imagenette}
 
 
@@ -190,6 +194,8 @@ def fetch(name, test_only=False):
         path = small
         if path.exists():
             return path
+    if name not in SOURCES:
+        raise FileNotFoundError(f"no pictures of '{name}': data/{name}.npz or, for the test alone, data/{name}_test.npz (train/own.py writes both)")
     DATA.mkdir(exist_ok=True)
     arrays = SOURCES[name](test_only)
     if name != "imagenette" and digest(arrays) != (TEST_DIGEST if test_only else DIGEST)[name]:
@@ -198,8 +204,73 @@ def fetch(name, test_only=False):
     return path
 
 
+# ------------------------------------------------------------------ sets of your own
+def register(name, own):
+    """own: dict(size, colours, classes, shape, mirror). It travels in the files, so whoever loads the pictures or the network knows it."""
+    from .nets import register as task
+
+    if name in SOURCES:
+        raise ValueError(f"'{name}' is a dataset of this repository, choose another name")
+    OWN[name], CLASSES[name], TITLES[name], SIZE[name] = own, own["classes"], name, own["size"]
+    task(name, own["size"], own["colours"], len(own["classes"]), own["shape"])
+
+
+def collect(folder, name, size=160, colours=3, shape="whole", mirror=True):
+    """folder/<class>/*.jpg, or folder/train/<class> and folder/test/<class> -> data/<name>.npz and, for the board, data/<name>_test.npz.
+
+    Without a test folder every fifth picture is set aside. Every picture becomes its middle square; those for the training stay a fifth larger.
+    """
+    folder = Path(folder)
+    part = lambda *names: next((folder / n for n in names if (folder / n).is_dir()), None)
+    train, test = part("train", "training"), part("test", "val", "valid", "validation")
+    pictures = lambda d: sorted(p for p in d.rglob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".bmp", ".webp"))
+    classes = sorted(d.name for d in (train or folder).iterdir() if d.is_dir() and pictures(d))
+    if len(classes) < 2:
+        raise ValueError(f"{folder}: expected one subfolder of pictures for each of at least two classes")
+    files = {"train": [], "test": []}
+    for i, c in enumerate(classes):
+        found = pictures((train or folder) / c)
+        if test:
+            files["train"] += [(p, i) for p in found]
+            files["test"] += [(p, i) for p in pictures(test / c)]
+        else:
+            found.sort(key=lambda p: hashlib.sha256(p.name.encode()).digest())          # by chance, but the same on every machine
+            k = max(1, len(found) // 5)
+            files["test"] += [(p, i) for p in found[:k]]
+            files["train"] += [(p, i) for p in found[k:]]
+    arrays = {}
+    for split, side in (("train", round(1.2 * size)), ("test", size)):
+        x = np.stack([_square(p, side) for p, _ in files[split]])
+        arrays[f"x_{split}"] = _grey_of(x) if colours == 1 else x
+        arrays[f"y_{split}"] = np.array([i for _, i in files[split]], np.uint8 if len(classes) < 256 else np.uint16)
+    own = dict(size=size, colours=colours, classes=classes, shape=shape, mirror=mirror)
+    register(name, own)
+    DATA.mkdir(exist_ok=True)
+    text = np.array(json.dumps(own))
+    np.savez(DATA / f"{name}.npz", own=text, **arrays)
+    np.savez_compressed(DATA / f"{name}_test.npz", own=text, x_test=arrays["x_test"], y_test=arrays["y_test"])
+    return {split: np.bincount([i for _, i in files[split]], minlength=len(classes)) for split in files}
+
+
+def _square(path, side):
+    """A picture of any size -> its middle square with `side` pixels, turned as the camera has noted it."""
+    from PIL import Image, ImageOps
+
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    s = min(im.size)
+    x, y = (im.width - s) // 2, (im.height - s) // 2
+    return np.asarray(im.resize((side, side), Image.BOX if s >= side else Image.BICUBIC, (x, y, x + s, y + s)))
+
+
+def _grey_of(x):
+    return ((x.astype(np.uint16) * np.array([77, 150, 29], np.uint16)).sum(-1, dtype=np.uint16) >> 8).astype(np.uint8)[..., None]
+
+
+# ------------------------------------------------------------------ interface
 def load(name, split="both"):
     z = np.load(fetch(name, split == "test"))
+    if "own" in z.files:
+        register(name, json.loads(str(z["own"])))
     x = {}
     for part in ("train", "test"):
         if split in ("both", part):
@@ -232,7 +303,7 @@ def prepare(frame, size, colours):
     s = min(h, w)
     x = frame[(h - s) // 2:(h - s) // 2 + s, (w - s) // 2:(w - s) // 2 + s]
     if c > colours:
-        x = ((x.astype(np.uint16) * np.array([77, 150, 29], np.uint16)).sum(2, dtype=np.uint16) >> 8).astype(np.uint8)[..., None]
+        x = _grey_of(x)
     x = resize(x[None], size)[0]
     return np.repeat(x, 3, 2) if c < colours else x
 

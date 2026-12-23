@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 YOLOV8N = [("conv", 16, 2), ("conv", 32, 2), ("c2f", 32, 1), ("conv", 64, 2), ("c2f", 64, 2), ("conv", 128, 2), ("c2f", 128, 2), ("conv", 256, 2), ("c2f", 256, 1), ("sppf", 256, 5)]
 SMALL = YOLOV8N[:5] + [("sppf", 64, 5)]                                                     # up to P3, for pictures of 32 x 32 pixels in grey
 MIDDLE = [("conv", 16, 1), ("conv", 32, 1)] + YOLOV8N[2:7] + [("sppf", 128, 5)]             # up to P4, without the first two strides
+SHAPES = {"small": SMALL, "middle": MIDDLE, "whole": YOLOV8N}
 
 TASKS = {
     "mnist": dict(title="MNIST", size=32, colours=1, classes=10, blocks=SMALL),
@@ -21,6 +22,11 @@ TASKS = {
     "cifar10": dict(title="CIFAR-10", size=32, colours=3, classes=10, blocks=MIDDLE),
     "imagenette": dict(title="Imagenette", size=160, colours=3, classes=10, blocks=YOLOV8N),
 }
+
+
+def register(name, size, colours, classes, shape):
+    """A task of your own (train/own.py): from here on Net(name) knows it like the four above. shape: small, middle or whole."""
+    TASKS[name] = dict(title=name, size=size, colours=colours, classes=classes, blocks=SHAPES[shape])
 
 
 @dataclass(frozen=True)

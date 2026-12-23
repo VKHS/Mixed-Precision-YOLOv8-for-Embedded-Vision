@@ -1,0 +1,53 @@
+# From a folder of pictures to a network in the logic (train/own.py), twice: with drawn shapes and with a few hundred photographs.
+name: own pictures
+on:
+  workflow_dispatch:
+  push:
+    paths: [train/own.py, train/train.py, train/model.py, train/fused.c, .github/workflows/own.yml]
+permissions:
+  contents: read
+jobs:
+  try:
+    name: ${{ matrix.what }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [drawn shapes, photographs]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update && sudo apt-get install -y verilator
+          pip install -r requirements.txt opencv-python-headless
+          pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Four classes of shapes, drawn by the program
+        if: matrix.what == 'drawn shapes'
+        run: |
+          python train/own.py --demo
+          python pynq/run.py shapes_w8a8 shapes_w4a4 --images 100 --compare --simulate
+          python pynq/run.py shapes_w4a4 --images 100 --compare --simulate --array planes
+      - name: 150 photographs of each of three classes, beginning with the published weights
+        if: matrix.what == 'photographs'
+        run: |
+          curl -sSL https://s3.amazonaws.com/fast-ai-imageclas/imagenette2-160.tgz | tar xz
+          for c in n02102040:dog n03028079:church n03445777:golf_ball; do
+            mkdir -p photos/train/${c#*:} photos/test/${c#*:}
+            ls imagenette2-160/train/${c%:*}/*.JPEG | head -150 | while read f; do cp "$f" "photos/train/${c#*:}/$(basename "$f" .JPEG).jpg"; done
+            for f in imagenette2-160/val/${c%:*}/*.JPEG; do cp "$f" "photos/test/${c#*:}/$(basename "$f" .JPEG).jpg"; done
+          done
+          time python train/own.py photos --published
+          python pynq/run.py photos_w4a4 --images 20 --compare --simulate
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: own-${{ matrix.what }}
+          path: |
+            weights/shapes_*.npz
+            weights/photos_*.npz
+            data/shapes_test.npz
+            build/train/*.json
