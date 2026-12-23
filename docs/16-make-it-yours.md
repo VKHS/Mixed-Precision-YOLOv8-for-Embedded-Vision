@@ -6,7 +6,7 @@ A fork of this repository is a complete workshop. You change one thing, a comman
 |---|---|---|---|
 | [the pictures](#161-your-pictures) | a folder with one subfolder per class | the accuracy on pictures that the training has not seen; every sum of the logic against the processor | 2 to 10 minutes |
 | [the bits](#162-your-bits) | one line of numbers | the same | minutes |
-| [the arithmetic](#163-your-arithmetic) | one Verilog file with 130 lines | every word of every layer against the integer reference | 15 seconds to simulate, half an hour to a bitstream |
+| [the arithmetic](#163-your-arithmetic) | one Verilog file with 115 lines | every word of every layer against the integer reference | 15 seconds to simulate, half an hour to a bitstream |
 | [the board](#164-your-board) | seven pins | a report from the board itself | two minutes |
 
 **Begin like this.** Press *Fork* on GitHub. In your fork open *Actions* and press the green button: GitHub switches the workflows of a new fork off until you allow them. From then on every push checks everything ([`verification`](../.github/workflows/ci.yml)), and two more workflows wait for you under *Run workflow*: `own pictures` and `overlay`. What they make lies under *Artifacts*, at the end of the page of each run.

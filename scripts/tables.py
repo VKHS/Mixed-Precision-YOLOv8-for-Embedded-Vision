@@ -282,7 +282,9 @@ def t_short():
         ps, all8, mixed = processor(t), ms(t, "packed", "8/8"), ms(t, "planes", text)
         rows.append([f"**{TITLE[t]}**, {Net(t).size} × {Net(t).size}", f"{pc(n[base]['accuracy'])} → {pc(n[name]['accuracy'])} %", f"{span(*ps)} ms", f"{time_(all8)} ms", f"**{time_(mixed)} ms**", num(1e3 / mixed),
                      f"**{span(ps[0] / mixed, ps[1] / mixed, '{:.0f}')} ×**"])
-    return table(["dataset", "accuracy, 8 bits → 4 and 2 bits", "two ARM cores", "logic, 8 bits", "logic, 4 and 2 bits", "pictures per second", "faster than the ARM cores"], rows, ["---"] + ["---:"] * 6)
+    whole = lambda c: re.sub(r"(?<=[\d*]) (?=(?:ms|%|×|→))|(?<=[×→]) (?=\d)", "&nbsp;", c)              # numbers and their units stay on one line
+    return table(["dataset", "right, 8 bits → 4 and 2 bits", "two ARM cores", "logic, 8 bits", "logic, 4 and 2 bits", "pictures per second", "faster than the ARM cores"], [[whole(c) for c in r] for r in rows],
+                 ["---"] + ["---:"] * 6)
 
 
 def t_resources():

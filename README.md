@@ -1,6 +1,6 @@
 # Mixed-Precision YOLOv8 for Embedded Vision
 
-**The backbone of YOLOv8 on a PYNQ-Z2, with 8, 4 and 2 bits. First on the ARM cores, then in the logic: one picture in 0.8 ms instead of 17 ms, for half a point of accuracy.** Finished bitstreams, the Verilog and HLS behind them, notebooks, sixteen illustrated chapters, and every integer checked.
+**YOLOv8's backbone on the small FPGA of a PYNQ-Z2, quantised to 8, 4 and 2 bits. First on the ARM cores, then in the logic: one picture in 0.8 ms instead of 17 ms, for half a point of accuracy.** Image classification from MNIST to photographs, with finished bitstreams, the Verilog and HLS C++ behind them, notebooks, sixteen illustrated chapters, and every integer checked.
 
 [![verification](https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/actions/workflows/ci.yml/badge.svg)](https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/actions/workflows/ci.yml)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/blob/main/pynq/notebooks/0_try_it_in_the_browser.ipynb)
@@ -13,9 +13,9 @@
 | you want to | begin here |
 |---|---|
 | **try it now, without a board** | the [notebook in Colab](https://colab.research.google.com/github/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/blob/main/pynq/notebooks/0_try_it_in_the_browser.ipynb): ten pictures through the simulated chip in a minute, in your browser |
-| **run it on a PYNQ-Z2** | clone, then one command: [`.bit` and `.hwh` files](overlay/README.md) and the [program of the board](pynq/README.md) are finished |
+| **run it on a PYNQ-Z2** | clone, then one command: the [`.bit` and `.hwh` files](overlay/README.md) and the [program](pynq/README.md) are ready |
 | **train it on your own pictures** | [one folder per class](docs/16-make-it-yours.md#161-your-pictures): 150 photographs of each and ten minutes on GitHub's free processors gave 97 % |
-| **put your own arithmetic into the chip** | [edit one Verilog file](docs/16-make-it-yours.md#163-your-arithmetic): your fork tests it and builds the bitstream, without Vivado |
+| **put your own arithmetic into the chip** | [edit one Verilog file](docs/16-make-it-yours.md#163-your-arithmetic): GitHub's processors test it in your fork and build the bitstream with Yosys and nextpnr, without Vivado |
 | **understand how all this works** | [sixteen chapters](docs/README.md), from a loop in Python to 1,024 products per clock |
 
 ## How many bits does it need?
@@ -23,12 +23,12 @@
 Each section of the backbone gets its own bits, for the weights and for the maps between the layers. A [precision map](docs/07-precision-map.md) tells which sections can do with four or two, the network is trained once more with this rounding, and the logic turns the saved bits into speed:
 
 <!-- table:short -->
-| dataset | accuracy, 8 bits → 4 and 2 bits | two ARM cores | logic, 8 bits | logic, 4 and 2 bits | pictures per second | faster than the ARM cores |
+| dataset | right, 8 bits → 4 and 2 bits | two ARM cores | logic, 8 bits | logic, 4 and 2 bits | pictures per second | faster than the ARM cores |
 |---|---:|---:|---:|---:|---:|---:|
-| **MNIST**, 32 × 32 | 99.6 → 99.5 % | 0.82 to 0.90 ms | 0.11 ms | **0.059 ms** | 17,088 | **14 to 15 ×** |
-| **Fashion-MNIST**, 32 × 32 | 93.2 → 92.9 % | 0.82 to 0.90 ms | 0.11 ms | **0.059 ms** | 17,044 | **14 to 15 ×** |
-| **CIFAR-10**, 32 × 32 | 92.5 → 92.0 % | 15.8 to 17.8 ms | 2.15 ms | **0.76 ms** | 1,313 | **21 to 23 ×** |
-| **Imagenette**, 160 × 160 | 93.4 → 93.3 % | 33.6 to 41.0 ms | 5.50 ms | **2.08 ms** | 481 | **16 to 20 ×** |
+| **MNIST**, 32&nbsp;×&nbsp;32 | 99.6&nbsp;→&nbsp;99.5&nbsp;% | 0.82 to 0.90&nbsp;ms | 0.11&nbsp;ms | **0.059&nbsp;ms** | 17,088 | **14 to 15&nbsp;×** |
+| **Fashion-MNIST**, 32&nbsp;×&nbsp;32 | 93.2&nbsp;→&nbsp;92.9&nbsp;% | 0.82 to 0.90&nbsp;ms | 0.11&nbsp;ms | **0.059&nbsp;ms** | 17,044 | **14 to 15&nbsp;×** |
+| **CIFAR-10**, 32&nbsp;×&nbsp;32 | 92.5&nbsp;→&nbsp;92.0&nbsp;% | 15.8 to 17.8&nbsp;ms | 2.15&nbsp;ms | **0.76&nbsp;ms** | 1,313 | **21 to 23&nbsp;×** |
+| **Imagenette**, 160&nbsp;×&nbsp;160 | 93.4&nbsp;→&nbsp;93.3&nbsp;% | 33.6 to 41.0&nbsp;ms | 5.50&nbsp;ms | **2.08&nbsp;ms** | 481 | **16 to 20&nbsp;×** |
 <!-- end -->
 
 Two bits instead of eight are worth nothing by themselves. They pay because the array that computes with them has [no multiplier at all](docs/09-arithmetic.md#93-planes-no-multipliers): every bit of the weights has an adder tree of its own, and weights with fewer bits leave more trees for more outputs.
