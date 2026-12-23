@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from style import ALERT, ARRAY, BASE, BITS, DARK, EDGE, FAINT, INK, NOTE, ON_BITS, PAPER, PL, PS, ROOT, SOFT, TICK, TINT, W, Canvas
 
 from y8mix import data
+from y8mix.integers import Network, classify, run
 
 
 def slab(c, x, y, w, h, d, face="#d9e0e7", edge="#8296ab", zorder=3, lw=0.8):
@@ -39,6 +40,10 @@ def chip(c, x, y, bits, w=0.52, h=0.24, size=TICK):
 
 def overview():
     c = Canvas(W, 4.9)
+    net = Network.load("cifar10_packed")                               # its bits, and its answer for the third picture
+    z = classify(net, run(net, pictures()[2][None]))[0] * net.logit
+    p = np.exp(z - z.max()) / np.exp(z - z.max()).sum()
+    answer = [(data.CLASSES["cifar10"][k], p[k]) for k in np.argsort(-p)[:3]]
     # processor: picture
     c.frame(0.1, 1.55, 2.0, 3.2, "Processor", "ps", fill=TINT["ps"])
     for (x, y, n), p in zip(((0.28, 3.55, 0.75), (1.17, 3.55, 0.75), (0.62, 2.52, 0.95)), pictures()):
@@ -49,7 +54,7 @@ def overview():
     # logic: backbone
     c.frame(2.55, 1.55, 5.35, 3.2, "Programmable logic: the backbone of YOLOv8n", "pl", fill=TINT["pl"])
     names = [("Conv", 0.62, 1.45, 0.10), ("Conv\nC2f", 0.62, 1.2, 0.16), ("Conv\nC2f", 0.62, 0.95, 0.24), ("Conv\nC2f", 0.62, 0.7, 0.34), ("SPPF", 0.62, 0.7, 0.34)]
-    bits, x = [(8, 8), (4, 8), (4, 4), (4, 4), (8, 8)], 2.78
+    bits, x = net.net.precision(net.precision), 2.78
     for (n, w, h, d), b in zip(names, bits):
         y = 3.2 - h / 2
         ex, ey = slab(c, x, y, w, h, d, "#ffffff", EDGE["pl"])
@@ -63,11 +68,12 @@ def overview():
     # processor: classes
     c.frame(8.35, 1.55, 1.55, 3.2, "Processor", "ps", fill=TINT["ps"])
     c.block(8.52, 3.45, 1.21, 0.62, "average", "+ linear layer", kind="ps", fill=PAPER)
-    for i, (n, v) in enumerate((("ship", 0.94), ("airplane", 0.03), ("truck", 0.01))):
+    for i, (n, v) in enumerate(answer):
         y = 2.75 - 0.36 * i
         c.text(8.52, y + 0.14, n, size=TICK, ha="left", color=INK if i == 0 else SOFT)
         c.rect(8.52, y - 0.045, 1.2, 0.09, "#d8d0f5", zorder=4)
-        c.rect(8.52, y - 0.045, 1.2 * v, 0.09, PS, zorder=5)
+        c.rect(8.52, y - 0.045, 1.2 * max(v, 0.008), 0.09, PS, zorder=5)
+        c.text(9.72, y + 0.14, f"{100 * v:.0f} %" if v > 0.01 else f"{100 * v:.1f} %", size=TICK, ha="right", color=INK if i == 0 else SOFT)
     c.arrow([(2.1, 3.2), (2.74, 3.2)], color=INK, lw=1.8)
     c.arrow([(px, 3.2), (8.33, 3.2)], color=INK, lw=1.8)
     # arithmetic: three interchangeable arrays
