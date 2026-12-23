@@ -1,0 +1,12 @@
+{
+    "name": "Mixed-Precision YOLOv8 for Embedded Vision",
+    "image": "mcr.microsoft.com/devcontainers/python:3.12-bookworm",
+    "hostRequirements": { "cpus": 4 },
+    "onCreateCommand": "sudo apt-get update && sudo apt-get install -y g++ verilator yosys && pip install -r requirements.txt ipykernel",
+    "postAttachCommand": "python pynq/run.py cifar10_packed --photos pynq/pictures/*.png --simulate",
+    "customizations": {
+        "vscode": {
+            "extensions": ["ms-python.python", "ms-toolsai.jupyter", "mshr-h.veriloghdl"]
+        }
+    }
+}

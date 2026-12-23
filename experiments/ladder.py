@@ -33,7 +33,7 @@ def simulate(p, x, w, zero):
     exe, src = out / "tb", [ROOT / "strategies" / "ladder.v", ROOT / "strategies" / "tb_ladder.cpp"]
     if not exe.exists() or exe.stat().st_mtime < max(s.stat().st_mtime for s in src):
         out.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["verilator", "--cc", "--exe", "--build", "-O3", "-CFLAGS", "-O2 -std=c++17", "-Wno-fatal", "-Wno-WIDTHEXPAND", "-Wno-WIDTHTRUNC", "-Wno-UNSIGNED", "-Wno-CMPCONST",
+        subprocess.run(["verilator", "--cc", "--exe", "--build", "-O3", "-CFLAGS", "-O2 -std=c++17", "-Wno-fatal", "-Wno-WIDTH", "-Wno-UNSIGNED", "-Wno-CMPCONST",
                         "-Wno-SELRANGE", *(f"-G{k}={v}" for k, v in p.items()), "--top-module", "ladder", "--Mdir", str(out), *map(str, src), "-o", "tb"], check=True, capture_output=True)
     # map in banks, weights in rows: [output group, window, input group][output, input]
     banks = x.reshape(N, N // px, px, CI).transpose(2, 0, 1, 3)

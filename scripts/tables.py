@@ -92,7 +92,7 @@ def processor(task, text="8/8", cores=2):
 
 def assignment(task, array):
     """The mixed assignment that was trained for an array: (name of the network, precision), or None."""
-    for name in (f"{task}_{array}", f"{task}_published_{array}"):
+    for name in (f"{task}_published_{array}", f"{task}_{array}"):          # photographs: the same family of networks as in best_name()
         if name in networks():
             return name, networks()[name]["precision"]
 
@@ -272,6 +272,17 @@ def t_travelling():
     for r in load("transfers")["travelling"]:
         rows.append([TITLE[r["task"]], bits(r["precision"]), num(r["words_at_home"]), num(r["words"]), "2", r["transfers"], num(r["at_home"]), f"{r['clocks']:,} ({r['clocks'] / r['at_home']:.1f} ×)"])
     return table(["`packed`", "bits", "words, maps in the chip", "words, maps travel", "transfers", "transfers, maps travel", "clocks", "clocks, maps travel"], rows, ["---", "---"] + ["---:"] * 6)
+
+
+def t_short():
+    """One line per dataset: the processor, the logic with eight bits, and the logic with the bits of the precision map."""
+    n, rows = networks(), []
+    for t in TITLE:
+        base, (name, text) = best_name(t, "w8a8"), assignment(t, "planes")
+        ps, all8, mixed = processor(t), ms(t, "packed", "8/8"), ms(t, "planes", text)
+        rows.append([f"**{TITLE[t]}**, {Net(t).size} × {Net(t).size}", f"{pc(n[base]['accuracy'])} → {pc(n[name]['accuracy'])} %", f"{span(*ps)} ms", f"{time_(all8)} ms", f"**{time_(mixed)} ms**", num(1e3 / mixed),
+                     f"**{span(ps[0] / mixed, ps[1] / mixed, '{:.0f}')} ×**"])
+    return table(["dataset", "accuracy, 8 bits → 4 and 2 bits", "two ARM cores", "logic, 8 bits", "logic, 4 and 2 bits", "pictures per second", "faster than the ARM cores"], rows, ["---"] + ["---:"] * 6)
 
 
 def t_resources():
@@ -482,6 +493,10 @@ def value(name):
     if name == "mhz.range":
         v = [int(r["mhz"]) for r in load("overlay_build").values()]
         return span(min(v), max(v), "{:.0f}")
+    if k[0] == "checked":                                                    # how many numbers have been compared
+        r = dict(rtl=lambda: sum(x["words"] for x in load("rtl_random")), hls=lambda: sum(x["words"] for x in load("hls")), ps=lambda: sum(x["values"] for x in load("ps_random")["rows"]),
+                 bits=lambda: sum(x["values"] for b in load("bitstream").values() for x in b["rows"]))
+        return num(r[k[1]]())
     if k[0] == "trials":                                                     # trials.before.planes: clock rates of all complete runs of place and route
         v = [int(t["mhz"]) for t in load("overlay_trials") if t["version"] == k[1] and t["design"] == k[2] and t["mhz"]]
         return span(min(v), max(v), "{:.0f}")

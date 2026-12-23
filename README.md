@@ -32,8 +32,8 @@ right or wrong. It runs first **entirely on the processor**, then with the backb
 |  | `4/8 4/8 4/4 4/4 4/4` | 92.3 % |  | `packed` | **1.47 ms** | 681 | 11 to 12 × |
 |  | `4/8 4/8 2/8 2/8 2/8` | 92.0 % |  | `planes` | **0.76 ms** | 1,313 | 21 to 23 × |
 | Imagenette | 8 / 8 | 93.4 % | 33.6 to 41.0 ms | `packed` | **5.50 ms** | 182 | 6 to 7 × |
-|  | `8/8 4/4 4/4 4/4 4/4 4/4` | 88.2 % |  | `packed` | **3.12 ms** | 321 | 11 to 13 × |
-|  | `4/8 4/8 4/8 2/8 2/8 2/8` | 89.2 % |  | `planes` | **2.08 ms** | 481 | 16 to 20 × |
+|  | `8/8 4/4 4/4 4/4 4/4 4/4` | 92.8 % |  | `packed` | **3.12 ms** | 321 | 11 to 13 × |
+|  | `4/8 4/8 4/8 2/8 2/8 2/8` | 93.3 % |  | `planes` | **2.08 ms** | 481 | 16 to 20 × |
 <!-- end -->
 
 Accuracies are those of the integer networks on the complete test sets. The photographs belong to networks that begin with the published weights of YOLOv8n; the [stored ones](weights/README.md) begin with random numbers and reach 88 to 89 %. Clocks come from the cycle-accurate simulation of the Verilog, processor times from a model of the Cortex-A9 that executes the real machine code. No board was available: the bitstreams have been

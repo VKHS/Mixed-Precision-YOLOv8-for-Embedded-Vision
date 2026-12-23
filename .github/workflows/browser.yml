@@ -1,0 +1,54 @@
+# The two ways into this repository that need nothing but a browser: the notebook for Colab, which begins in an empty folder and fetches everything itself,
+# and the container for Codespaces.
+name: in the browser
+on:
+  workflow_dispatch:
+  push:
+    paths: [.devcontainer/**, pynq/**, sim/**, rtl/**, overlay/rtl/**, tb/**, .github/workflows/browser.yml]
+permissions:
+  contents: read
+jobs:
+  notebook:
+    name: notebook on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: What Colab has already
+        run: pip install nbconvert ipykernel numpy scipy matplotlib pillow
+      - name: From an empty folder to classified pictures
+        run: |
+          mkdir /tmp/colab && cp pynq/notebooks/0_try_it_in_the_browser.ipynb /tmp/colab && cd /tmp/colab
+          time jupyter nbconvert --to notebook --execute --output done.ipynb --ExecutePreprocessor.timeout=1200 0_try_it_in_the_browser.ipynb
+          verilator --version
+          python - <<'P'
+          import json
+          for c in json.load(open("done.ipynb"))["cells"]:
+              for o in c.get("outputs", []):
+                  print("".join(o.get("text", [])), end="")
+          P
+          python -c "import json; t = json.dumps(json.load(open('done.ipynb'))); assert 'equal: True' in t and '146,892 clocks' in t"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: notebook-${{ matrix.os }}
+          path: /tmp/colab/done.ipynb
+  container:
+    name: container for Codespaces
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: |
+            python pynq/run.py cifar10_packed --photos pynq/pictures/*.png --simulate
+            python -m pytest -q tests/test_engines.py tests/test_driver.py
