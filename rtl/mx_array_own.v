@@ -24,15 +24,16 @@ module mx_array_own #(parameter WA = 12) (
     output reg  [2:0]    phase,                  // 0: outputs 0 to 3; 1: outputs 4 to 7
     output wire [399:0]  a                       // [25 (4 j + c) +: 25]: pixel j, output 4 phase + c
 );
-    localparam STAGES = 4;                       // clocks from w and x to part. Other arithmetic, other number: sim/test_rtl.py then says what to write into y8mix/clocks.py
+    localparam STAGES = 5;                       // clocks from x to part. Other arithmetic, other number: sim/test_rtl.py then says what to write into y8mix/clocks.py
 
-    // ------------------------------------------------------------------ weights: a memory per input; w stands beside the pixels of its step
+    // ------------------------------------------------------------------ clock 1: the pixels in a register of the array, and beside them the weights, from a memory per input
+    reg  [255:0]  px;
     reg           we;                            // a register on the way in: the memories lie all over the chip
     reg  [2:0]    wb;
     reg  [WA-1:0] wt;
     reg  [63:0]   wd;
-    reg  [WA-1:0] row [1:5];
-    reg  [6:1]    odd;
+    reg  [WA-1:0] row [1:6];
+    reg  [7:1]    odd;
     reg           four;                          // mode 1. The mode rests while a layer runs, so a copy may come a clock later
     reg  [511:0]  w;                             // [8 (8 i + o) +: 8]
     wire [511:0]  q;
@@ -41,7 +42,7 @@ module mx_array_own #(parameter WA = 12) (
     generate
         for (n = 0; n < 8; n = n + 1) begin : in
             for (h = 0; h < 2; h = h + 1) begin : half
-                mx_weights #(WA) u_weights (.clk(clk), .we(we && wb == n), .wa(wt), .wd(wd[32*h +: 32]), .ra(row[5]), .q(q[64*n + 32*h +: 32]));
+                mx_weights #(WA) u_weights (.clk(clk), .we(we && wb == n), .wa(wt), .wd(wd[32*h +: 32]), .ra(row[6]), .q(q[64*n + 32*h +: 32]));
             end
         end
     endgenerate
@@ -50,12 +51,13 @@ module mx_array_own #(parameter WA = 12) (
         wb <= lbeat;
         wt <= lrow;
         wd <= ld;
+        px <= x;
         row[1] <= wrow;
-        for (k = 2; k <= 5; k = k + 1) row[k] <= row[k-1];
-        odd  <= {odd[5:1], wodd};
+        for (k = 2; k <= 6; k = k + 1) row[k] <= row[k-1];
+        odd  <= {odd[6:1], wodd};
         four <= mode != 2'd0;
         for (k = 0; k < 64; k = k + 1)
-            w[8*k +: 8] <= !four ? q[8*k +: 8] : odd[6] ? {{4{q[8*k + 7]}}, q[8*k + 4 +: 4]} : {{4{q[8*k + 3]}}, q[8*k +: 4]};
+            w[8*k +: 8] <= !four ? q[8*k +: 8] : odd[7] ? {{4{q[8*k + 7]}}, q[8*k + 4 +: 4]} : {{4{q[8*k + 3]}}, q[8*k +: 4]};
     end
 
     // ------------------------------------------------------------------ flags on their way beside the arithmetic
@@ -78,10 +80,10 @@ module mx_array_own #(parameter WA = 12) (
     generate
         for (j = 0; j < 4; j = j + 1) begin : pixel
             for (o = 0; o < 8; o = o + 1) begin : output_
-                wire [135:0]      p;             // clock 1: eight products
+                wire [135:0]      p;             // clock 2: eight products
                 for (i = 0; i < 8; i = i + 1) begin : product
                     wire signed [7:0]  b = w[8*(8*i + o) +: 8];
-                    wire        [7:0]  c = x[64*j + 8*i +: 8];
+                    wire        [7:0]  c = px[64*j + 8*i +: 8];
                     reg  signed [16:0] y;
                     if (j < 2) begin : slice
                         always @(posedge clk) y <= b * $signed({1'b0, c});
@@ -90,7 +92,7 @@ module mx_array_own #(parameter WA = 12) (
                     end
                     assign p[17*i +: 17] = y;
                 end
-                reg signed [17:0] a0, a1, a2, a3;                                // clocks 2, 3 and 4: their sum
+                reg signed [17:0] a0, a1, a2, a3;                                // clocks 3, 4 and 5: their sum
                 reg signed [18:0] b0, b1;
                 reg signed [19:0] part;
                 reg signed [24:0] sum;                                           // and the sum over all steps

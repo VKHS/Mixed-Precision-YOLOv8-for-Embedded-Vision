@@ -12,7 +12,7 @@
 
 | you want to | begin here |
 |---|---|
-| **try it now, without a board** | the [notebook in Colab](https://colab.research.google.com/github/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/blob/main/pynq/notebooks/0_try_it_in_the_browser.ipynb): ten pictures through the simulated chip in a minute, in your browser |
+| **try it now, without a board** | the [notebook in Colab](https://colab.research.google.com/github/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/blob/main/pynq/notebooks/0_try_it_in_the_browser.ipynb): ten pictures through the simulated chip, in your browser, about three minutes |
 | **run it on a PYNQ-Z2** | clone, then one command: the [`.bit` and `.hwh` files](overlay/README.md) and the [program](pynq/README.md) are ready |
 | **train it on your own pictures** | [one folder per class](docs/16-make-it-yours.md#161-your-pictures): 150 photographs of each and ten minutes on GitHub's free processors gave 97 % |
 | **put your own arithmetic into the chip** | [edit one Verilog file](docs/16-make-it-yours.md#163-your-arithmetic): GitHub's processors test it in your fork and build the bitstream with Yosys and nextpnr, without Vivado |
