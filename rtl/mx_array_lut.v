@@ -95,18 +95,21 @@ module mx_array_lut #(parameter WA = 12) (
                     wire [10:0] p0 = t[(64*j + 8*n + 2*s)*11 +: 11], p1 = t[(64*j + 8*n + 2*s + 1)*11 +: 11];
                     wire minus = mode == 2'd3 || (mode == 2'd2 && s % 2 == 1) || s == 3;   // the highest bit of a weight counts negative
                     always @(posedge clk) d[s] <= $signed({3'b0, p0}) + ($signed({2'b0, p1, 1'b0}) ^ {14{minus}}) + $signed({13'b0, minus});
-                    // the sum of this output: bytes in place 0, nibbles in places 0 and 1, pairs in all four
-                    wire signed [21:0] add_ = mode == 2'd3 ? {{8{d[s][13]}}, d[s]} : s < 2 && mode == 2'd2 ? {{6{h[s%2][15]}}, h[s%2]} : {{2{g[19]}}, g};
-                    reg  signed [24:0] acc;
+                    // the sum of this output: bytes in place 0, nibbles in places 0 and 1, pairs in all four. Places that a mode does not use may add what they like
+                    wire signed [19:0] pair = {{6{d[s][13]}}, d[s]}, nibble = {{4{h[s%2][15]}}, h[s%2]};
+                    wire signed [19:0] add_ = mode == 2'd3 || s > 1 ? pair : mode == 2'd2 || s > 0 ? nibble : g;
+                    localparam B = s == 0 ? 25 : s == 1 ? 22 : 20;     // 1,152 products with 127, 7 and 1
+                    reg  signed [B-1:0] acc;
                     (* keep *) reg add, load;
                     always @(posedge clk) begin
                         add  <= mode == 2'd3 ? v[3] : mode == 2'd2 ? v[4] : v[5];
                         load <= mode == 2'd3 ? f[3] : mode == 2'd2 ? f[4] : f[5];
-                        if (add) acc <= add_ + (load ? 25'sd0 : acc);
+                        if (add) acc <= $signed({{(B-19){add_[19]}}, add_[18:0]}) + $signed(acc & {B{!load}});
                     end
-                    assign sums[(32*j + 8*s + n)*22 +: 22] = acc[21:0];
+                    wire signed [24:0] wide = acc;
+                    assign sums[(32*j + 8*s + n)*22 +: 22] = wide[21:0];
                     if (s == 0) begin : tall
-                        assign over[(8*j + n)*3 +: 3] = acc[24:22];
+                        assign over[(8*j + n)*3 +: 3] = wide[24:22];
                     end
                 end
                 always @(posedge clk) begin
