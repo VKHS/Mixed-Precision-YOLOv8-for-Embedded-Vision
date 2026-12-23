@@ -1,0 +1,137 @@
+[
+ {
+  "array": "fixed",
+  "task": "mnist",
+  "precision": "8/8 8/8 8/8 8/8",
+  "words": 8448,
+  "wrong": 0,
+  "iterations": 11537,
+  "checked": true
+ },
+ {
+  "array": "fixed",
+  "task": "mnist",
+  "precision": "4/4 4/4 4/4 4/4",
+  "words": 4224,
+  "wrong": 0,
+  "iterations": 11473,
+  "checked": true
+ },
+ {
+  "array": "fixed",
+  "task": "mnist",
+  "precision": "4/8 4/4 8/4 4/4",
+  "words": 4736,
+  "wrong": 0,
+  "iterations": 11473,
+  "checked": true
+ },
+ {
+  "array": "fixed",
+  "task": "mnist",
+  "precision": "2/8 2/8 2/8 2/8",
+  "words": 8448,
+  "wrong": 0,
+  "iterations": 11537,
+  "checked": true
+ },
+ {
+  "array": "fixed",
+  "task": "mnist",
+  "precision": "2/4 4/4 8/8 2/4",
+  "words": 5376,
+  "wrong": 0,
+  "iterations": 11473,
+  "checked": true
+ },
+ {
+  "array": "packed",
+  "task": "mnist",
+  "precision": "8/8 8/8 8/8 8/8",
+  "words": 8448,
+  "wrong": 0,
+  "iterations": 11537,
+  "checked": true
+ },
+ {
+  "array": "packed",
+  "task": "mnist",
+  "precision": "4/4 4/4 4/4 4/4",
+  "words": 4224,
+  "wrong": 0,
+  "iterations": 7565,
+  "checked": true
+ },
+ {
+  "array": "packed",
+  "task": "mnist",
+  "precision": "4/8 4/4 8/4 4/4",
+  "words": 4736,
+  "wrong": 0,
+  "iterations": 10253,
+  "checked": true
+ },
+ {
+  "array": "packed",
+  "task": "mnist",
+  "precision": "2/8 2/8 2/8 2/8",
+  "words": 8448,
+  "wrong": 0,
+  "iterations": 11537,
+  "checked": true
+ },
+ {
+  "array": "packed",
+  "task": "mnist",
+  "precision": "2/4 4/4 8/8 2/4",
+  "words": 5376,
+  "wrong": 0,
+  "iterations": 9741,
+  "checked": true
+ },
+ {
+  "array": "planes",
+  "task": "mnist",
+  "precision": "8/8 8/8 8/8 8/8",
+  "words": 8448,
+  "wrong": 0,
+  "iterations": 11537,
+  "checked": true
+ },
+ {
+  "array": "planes",
+  "task": "mnist",
+  "precision": "4/4 4/4 4/4 4/4",
+  "words": 4224,
+  "wrong": 0,
+  "iterations": 7311,
+  "checked": true
+ },
+ {
+  "array": "planes",
+  "task": "mnist",
+  "precision": "4/8 4/4 8/4 4/4",
+  "words": 4736,
+  "wrong": 0,
+  "iterations": 9425,
+  "checked": true
+ },
+ {
+  "array": "planes",
+  "task": "mnist",
+  "precision": "2/8 2/8 2/8 2/8",
+  "words": 8448,
+  "wrong": 0,
+  "iterations": 6187,
+  "checked": true
+ },
+ {
+  "array": "planes",
+  "task": "mnist",
+  "precision": "2/4 4/4 8/8 2/4",
+  "words": 5376,
+  "wrong": 0,
+  "iterations": 9533,
+  "checked": true
+ }
+]
