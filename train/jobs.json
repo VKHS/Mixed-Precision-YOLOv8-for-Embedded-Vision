@@ -1,4 +1,5 @@
 [
-  {"name": "mnist_mixed", "task": "mnist", "from": ["mnist_float"], "run": "python train/train.py mnist --resume build/train/mnist.pt --quantised 8 --precisions '4/4 4/4 2/8 2/4' --tag planes --threads $THREADS"},
-  {"name": "fashion_mixed", "task": "fashion", "from": ["fashion_float"], "run": "python train/train.py fashion --resume build/train/fashion.pt --quantised 8 --precisions '4/8 4/4 4/4 4/4' --tag packed --threads $THREADS && python train/train.py fashion --resume build/train/fashion.pt --quantised 8 --precisions '4/8 4/8 2/8 2/4' --tag planes --threads $THREADS"}
+  {"name": "imagenette_published_map", "task": "imagenette", "from": ["imagenette_published"], "run": "python experiments/precision_map.py imagenette build/train/imagenette_published.pt --name imagenette_published --threads $THREADS"},
+  {"name": "imagenette_published_high", "task": "imagenette", "from": ["imagenette_published"], "run": "for p in 8/8 4/8 4/4; do python train/train.py imagenette --resume build/train/imagenette_published.pt --quantised 12 --lr-quantised 0.01 --precisions $p --tag published_$(echo $p | tr / a) --threads $THREADS; done"},
+  {"name": "imagenette_published_low", "task": "imagenette", "from": ["imagenette_published"], "run": "for p in 2/8 2/4; do python train/train.py imagenette --resume build/train/imagenette_published.pt --quantised 16 --lr-quantised 0.01 --precisions $p --tag published_$(echo $p | tr / a) --threads $THREADS; done"}
 ]
