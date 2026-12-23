@@ -22,7 +22,7 @@ All three run every network of the repository and answer with the same integers.
 | `rtl/` | the overlay around the engine: `mx_overlay.v` (processing system, clock, reset), `mx_pl.v` (everything between the ports), `mx_regs.v` (register port), `mx_dma.v` (two DMA channels with the registers of AMD's AXI DMA) |
 | `pynq_z2.xdc` | the LEDs, the only pins |
 | `build.sh`, `nextpnr.patch` | Verilog to bitstream with open-source tools |
-| `jobs.json` | what [GitHub's processors](../.github/workflows/overlay.yml) build, side by side |
+| `jobs.json` | what [GitHub's processors](../.github/workflows/overlay.yml) build, side by side, here and in [every fork](../docs/16-make-it-yours.md#163-your-arithmetic) |
 | `bitstream.py` | features of the routed design ↔ configuration frames ↔ `.bit` file |
 | `hwh.py` | writes the `.hwh` |
 | `readback.py` | `.bit` file → switches and cells → Verilog of gates, for `sim/test_bitstream.py` |
@@ -33,7 +33,7 @@ All three run every network of the repository and answer with the same integers.
 
 ```bash
 export NEXTPNR=/path/to/nextpnr-himbaechel PRJXRAY_DB=/path/to/prjxray-db
-overlay/build.sh packed 125 3              # design, target in MHz, seed; also: fixed, planes
+overlay/build.sh packed 125 3              # design, target in MHz, seed; also: fixed, planes, own
 python sim/test_bitstream.py build/overlay/packed_s3/y8mix_packed.bit --database $PRJXRAY_DB    # simulate what is in the file
 ```
 
@@ -60,7 +60,7 @@ The patch adds the timing of the processing system's ports GP0 and HP0, taken fr
 | `margin=10` | tiles by which the router may lead a net around the box of its pins; without the option 3 | all |
 | `estimate=2` | how strongly the router follows its estimate of the remaining way; larger is faster | `planes` |
 
-A run begins with random numbers, and the clock rate depends on the seed: `packed` ends at <!-- v:trials.after.packed -->130 to 150<!-- /v --> MHz. `jobs.json` contains the seeds of the files in this folder. The same seed gives the same placement again; the router works with several threads, so its last passes, and with them the clock rate, may differ by a percent.
+A run begins with random numbers, and the clock rate depends on the seed: `packed` ends at <!-- v:trials.after.packed -->130 to 150<!-- /v --> MHz. `jobs.json` contains the seeds of the files in this folder. The same seed gives the same placement again. The router works with several threads, so its last passes, and with them the clock rate, may differ by one or two percent. `fixed`, built again on another computer, was the same file to the last bit of the configuration; only the date in the header was new.
 
 `bitstream.py` is written from the description of the file format in AMD's configuration guide [UG470](https://docs.amd.com/r/en-US/ug470_7Series_Config).
 
