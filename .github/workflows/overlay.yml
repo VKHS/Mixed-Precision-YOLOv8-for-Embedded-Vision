@@ -75,6 +75,7 @@ jobs:
           NEXTPNR: /home/runner/nextpnr/bin/nextpnr-himbaechel
           SPREAD: ${{ matrix.job.spread }}
           PLAN: ${{ matrix.job.plan }}
+          ANNEAL: ${{ matrix.job.anneal }}
         run: PRJXRAY_DB=$PWD/prjxray-db overlay/build.sh ${{ matrix.job.design }} ${{ matrix.job.mhz }} ${{ matrix.job.seed }}
       - name: Reports
         if: always()

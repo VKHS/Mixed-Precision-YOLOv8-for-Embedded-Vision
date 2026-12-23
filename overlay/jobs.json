@@ -1,10 +1,10 @@
 [
-  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.3, "plan": "overlay/plans/a.txt", "tag": "_a"},
-  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.7, "plan": "overlay/plans/a.txt", "tag": "_a"},
-  {"design": "planes", "mhz": 120, "seed": 1, "spread": 2.2, "plan": "overlay/plans/a.txt", "tag": "_a"},
-  {"design": "planes", "mhz": 120, "seed": 1, "spread": 2.8, "plan": "overlay/plans/a.txt", "tag": "_a"},
-  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.3, "plan": "", "tag": "_n"},
-  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.7, "plan": "", "tag": "_n"},
-  {"design": "planes", "mhz": 120, "seed": 1, "spread": 2.2, "plan": "", "tag": "_n"},
-  {"design": "planes", "mhz": 120, "seed": 1, "spread": 2.8, "plan": "", "tag": "_n"}
+  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.3, "anneal": "0.000004", "plan": "", "tag": "_t4"},
+  {"design": "planes", "mhz": 120, "seed": 2, "spread": 1.3, "anneal": "0.000004", "plan": "", "tag": "_t4"},
+  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.5, "anneal": "0.000004", "plan": "", "tag": "_t4"},
+  {"design": "planes", "mhz": 120, "seed": 2, "spread": 1.5, "anneal": "0.000004", "plan": "", "tag": "_t4"},
+  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.3, "anneal": "0.000007", "plan": "", "tag": "_t7"},
+  {"design": "planes", "mhz": 120, "seed": 2, "spread": 1.3, "anneal": "0.000007", "plan": "", "tag": "_t7"},
+  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.5, "anneal": "0.000007", "plan": "", "tag": "_t7"},
+  {"design": "planes", "mhz": 120, "seed": 2, "spread": 1.5, "anneal": "0.000007", "plan": "", "tag": "_t7"}
 ]
