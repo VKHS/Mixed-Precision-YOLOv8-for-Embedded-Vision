@@ -131,9 +131,22 @@ module mx_array_lut #(parameter WA = 12) (
     generate
         for (j = 0; j < 4; j = j + 1) begin : away
             for (n = 0; n < 4; n = n + 1) begin : lane
-                wire [21:0] low = phase == 0 ? sums[(32*j + n)*22 +: 22] : hold[(32*j + 4*phase + n)*22 +: 22];
-                wire [2:0]  up  = phase == 0 ? over[(8*j + n)*3 +: 3] : phase == 1 ? hover[(8*j + 4 + n)*3 +: 3] : {3{low[21]}};
-                always @(*) a[25*(4*j + n) +: 25] = {up, low};
+                reg  [21:0] low;
+                reg  [2:0]  up;
+                always @(*) begin
+                    case (phase)
+                        3'd0:    low = sums[(32*j + n)*22 +: 22];
+                        3'd1:    low = hold[(32*j + 4 + n)*22 +: 22];
+                        3'd2:    low = hold[(32*j + 8 + n)*22 +: 22];
+                        3'd3:    low = hold[(32*j + 12 + n)*22 +: 22];
+                        3'd4:    low = hold[(32*j + 16 + n)*22 +: 22];
+                        3'd5:    low = hold[(32*j + 20 + n)*22 +: 22];
+                        3'd6:    low = hold[(32*j + 24 + n)*22 +: 22];
+                        default: low = hold[(32*j + 28 + n)*22 +: 22];
+                    endcase
+                    up = phase == 3'd0 ? over[(8*j + n)*3 +: 3] : phase == 3'd1 ? hover[(8*j + 4 + n)*3 +: 3] : {3{low[21]}};
+                    a[25*(4*j + n) +: 25] = {up, low};
+                end
             end
         end
     endgenerate
