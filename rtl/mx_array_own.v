@@ -27,6 +27,10 @@ module mx_array_own #(parameter WA = 12) (
     localparam STAGES = 4;                       // clocks from w and x to part. Other arithmetic, other number: sim/test_rtl.py then says what to write into y8mix/clocks.py
 
     // ------------------------------------------------------------------ weights: a memory per input; w stands beside the pixels of its step
+    reg           we;                            // a register on the way in: the memories lie all over the chip
+    reg  [2:0]    wb;
+    reg  [WA-1:0] wt;
+    reg  [63:0]   wd;
     reg  [WA-1:0] row [1:5];
     reg  [6:1]    odd;
     reg  [511:0]  w;                             // [8 (8 i + o) +: 8]
@@ -36,11 +40,15 @@ module mx_array_own #(parameter WA = 12) (
     generate
         for (n = 0; n < 8; n = n + 1) begin : in
             for (h = 0; h < 2; h = h + 1) begin : half
-                mx_weights #(WA) u_weights (.clk(clk), .we(lwe && !rst && lbeat == n), .wa(lrow), .wd(ld[32*h +: 32]), .ra(row[5]), .q(q[64*n + 32*h +: 32]));
+                mx_weights #(WA) u_weights (.clk(clk), .we(we && wb == n), .wa(wt), .wd(wd[32*h +: 32]), .ra(row[5]), .q(q[64*n + 32*h +: 32]));
             end
         end
     endgenerate
     always @(posedge clk) begin
+        we <= lwe && !rst;
+        wb <= lbeat;
+        wt <= lrow;
+        wd <= ld;
         row[1] <= wrow;
         for (k = 2; k <= 5; k = k + 1) row[k] <= row[k-1];
         odd <= {odd[5:1], wodd};
