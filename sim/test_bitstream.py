@@ -50,7 +50,8 @@ def main():
     bad += c["violations"]
     file = ROOT / "results" / "bitstream.json"
     old = json.loads(file.read_text()) if file.exists() else {}
-    file.write_text(json.dumps({**old, name: dict(errors=int(bad), rows=rows, **info, **c)}, indent=1) + "\n")
+    if "own" not in name:                                              # results of an array of your own are not kept there
+        file.write_text(json.dumps({**old, name: dict(errors=int(bad), rows=rows, **info, **c)}, indent=1) + "\n")
     print(f"{sum(r['values'] for r in rows):,} values, {bad} errors")
     return bad != 0
 

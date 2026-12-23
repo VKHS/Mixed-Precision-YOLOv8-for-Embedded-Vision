@@ -18,7 +18,7 @@ case $design in
   fixed)  array=0; spread=${SPREAD:-2.0} ;;
   packed) array=1; spread=${SPREAD:-3.0} ;;
   planes) array=2; spread=${SPREAD:-1.3}; dense=${DENSE-u_array}; loose=${LOOSE:-3.0}; estimate=${ESTIMATE:-2} ;;
-  own)    array=3; spread=${SPREAD:-1.2}; dense=${DENSE-u_array}; loose=${LOOSE:-2.0}; estimate=${ESTIMATE:-2} ;;
+  own)    array=3; spread=${SPREAD:-1.3}; dense=${DENSE-u_array}; loose=${LOOSE:-2.5}; estimate=${ESTIMATE:-2} ;;
   *) echo "unknown design $design"; exit 1 ;;
 esac
 name=y8mix_$design
@@ -35,7 +35,7 @@ if [ ! -s "$net/top.json" ] || [ -z "${KEEP:-}" ]; then
 fi
 if [ "$design" = own ] && [ -z "${SPREAD:-}" ]; then            # an array of your own: with little logic there is room around every cell, as in "fixed" and "packed"
   luts=$(awk '/design hierarchy/ {on = 1; n = 0} on && $1 ~ /^LUT[1-6]$/ {n += $2} END {print n}' "$net/stat.txt")
-  [ "$luts" -ge 18000 ] || { spread=2.5; dense=; estimate=; }
+  [ "$luts" -ge 14000 ] || { spread=2.5; dense=; estimate=; }
   echo "$luts look-up tables, spread $spread${dense:+ in the array, $loose around it}"
 fi
 options=(--vopt "spread=$spread" --vopt "anneal=${ANNEAL:-0.000002}" --vopt "margin=${MARGIN:-10}")

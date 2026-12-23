@@ -86,7 +86,7 @@ This is the heart of the accelerator, and a good place for an idea of your own. 
 | `fixed` | 256, 256, 256 | 8,895&nbsp;(17&nbsp;%) | 9,928 | 144 | 158&nbsp;MHz |
 | `packed` | 256, 512, 512 | 10,752&nbsp;(20&nbsp;%) | 12,075 | 144 | 150&nbsp;MHz |
 | `planes` | 256, 512, 1,024 | 25,858&nbsp;(49&nbsp;%) | 27,506 | 16 | 134&nbsp;MHz |
-| `own`, the template | 256, 256, 256 | 27,076&nbsp;(51&nbsp;%) | 13,120 | 144 | 88&nbsp;MHz |
+| `own`, the template | 256, 256, 256 | 18,279&nbsp;(34&nbsp;%) | 11,603 | 208 | 102&nbsp;MHz |
 <!-- end -->
 
 So the template fills nearly all DSP slices of the chip and computes no more than `fixed` does with two thirds of them. There is room for a better idea.
