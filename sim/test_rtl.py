@@ -26,11 +26,11 @@ ROOT = Path(__file__).resolve().parents[1]
 PRECISIONS = {"mnist": ["8/8", "4/4", "4/8 4/4 8/4 4/4", "2/8", "2/4 4/4 8/8 2/4"], "cifar10": ["8/8", "4/4", "8/8 4/8 4/4 4/4 8/8"], "imagenette": ["8/8", "8/8 4/8 4/4 4/4 4/4 8/8"]}
 
 
-def compare(net, array, picture, name="", **options):
-    """Returns the number of words compared, of wrong words, and the clocks."""
+def compare(net, array, picture, exe=None, **options):
+    """Returns the number of words compared, of wrong words, and the clocks. exe: another program with the same streams, for example the HLS version."""
     p, trace = Program(net, array), {}
     run(net, picture[None], trace)
-    answers, _ = rtl.run(np.concatenate([p.setup, p.frame(picture, read_all=True)]), exe=rtl.compile_core(array), **options)
+    answers, _ = rtl.run(np.concatenate([p.setup, p.frame(picture, read_all=True)]), exe=exe or rtl.compile_core(array), **options)
     a, at, words, wrong, first = answers[0], 0, 0, 0, None
     maps = {}
     for r in p.runs:
