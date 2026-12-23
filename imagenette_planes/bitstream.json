@@ -1,0 +1,170 @@
+{
+ "y8mix_fixed": {
+  "errors": 0,
+  "rows": [
+   {
+    "network": "mnist_w8a8",
+    "task": "mnist",
+    "precision": "8/8 8/8 8/8 8/8",
+    "array": "fixed",
+    "sections": 4,
+    "pictures": 2,
+    "clocks": 10812,
+    "setup": 11716,
+    "model": 10812,
+    "resident": true,
+    "values": 20500,
+    "different": 0,
+    "answer": "7 (91 %), 0.11 ms in the logic"
+   },
+   {
+    "network": "mnist_w4a4",
+    "task": "mnist",
+    "precision": "4/4 4/4 4/4 4/4",
+    "array": "fixed",
+    "sections": 4,
+    "pictures": 2,
+    "clocks": 10748,
+    "setup": 6084,
+    "model": 10748,
+    "resident": true,
+    "values": 20500,
+    "different": 0,
+    "answer": "7 (91 %), 0.11 ms in the logic"
+   },
+   {
+    "network": "fashion_w4a8",
+    "task": "fashion",
+    "precision": "4/8 4/8 4/8 4/8",
+    "array": "fixed",
+    "sections": 4,
+    "pictures": 2,
+    "clocks": 10812,
+    "setup": 6084,
+    "model": 10812,
+    "resident": true,
+    "values": 20500,
+    "different": 0,
+    "answer": "ankle boot (92 %), 0.11 ms in the logic"
+   }
+  ],
+  "bits_without_meaning": 0,
+  "switches": 230652,
+  "cells": {
+   "LUT": 10141,
+   "flip-flop": 9506,
+   "CARRY4": 761,
+   "MUXF7/F8": 57,
+   "LUT as memory": 392,
+   "LUT as shift register": 232,
+   "DSP48E1": 144,
+   "RAMB18": 214,
+   "clock buffer": 9
+  },
+  "processor_inputs": {
+   "constant 0": 1552,
+   "signal": 201,
+   "open": 21,
+   "high": {
+    "EMIOUART0RX": 1,
+    "EMIOUART1RX": 1,
+    "FPGAIDLEN": 1,
+    "SAXIHP0ARBURST": 1,
+    "SAXIHP0ARCACHE": 2,
+    "SAXIHP0ARSIZE": 2,
+    "SAXIHP0AWBURST": 1,
+    "SAXIHP0AWCACHE": 2,
+    "SAXIHP0AWSIZE": 2,
+    "SAXIHP0WSTRB": 8
+   }
+  },
+  "clocks": 179337,
+  "read": 46480,
+  "written": 11535,
+  "violations": 0
+ },
+ "y8mix_packed": {
+  "errors": 0,
+  "rows": [
+   {
+    "network": "mnist_w8a8",
+    "task": "mnist",
+    "precision": "8/8 8/8 8/8 8/8",
+    "array": "packed",
+    "sections": 4,
+    "pictures": 2,
+    "clocks": 10812,
+    "setup": 11716,
+    "model": 10812,
+    "resident": true,
+    "values": 20500,
+    "different": 0,
+    "answer": "7 (91 %), 0.11 ms in the logic"
+   },
+   {
+    "network": "mnist_w4a4",
+    "task": "mnist",
+    "precision": "4/4 4/4 4/4 4/4",
+    "array": "packed",
+    "sections": 4,
+    "pictures": 2,
+    "clocks": 7064,
+    "setup": 6084,
+    "model": 7064,
+    "resident": true,
+    "values": 20500,
+    "different": 0,
+    "answer": "7 (91 %), 0.07 ms in the logic"
+   },
+   {
+    "network": "fashion_packed",
+    "task": "fashion",
+    "precision": "4/8 4/4 4/4 4/4",
+    "array": "packed",
+    "sections": 4,
+    "pictures": 2,
+    "clocks": 7638,
+    "setup": 6084,
+    "model": 7638,
+    "resident": true,
+    "values": 20500,
+    "different": 0,
+    "answer": "ankle boot (91 %), 0.08 ms in the logic"
+   }
+  ],
+  "bits_without_meaning": 0,
+  "switches": 271444,
+  "cells": {
+   "LUT": 12791,
+   "flip-flop": 11618,
+   "CARRY4": 1097,
+   "MUXF7/F8": 62,
+   "LUT as shift register": 228,
+   "LUT as memory": 392,
+   "DSP48E1": 144,
+   "RAMB18": 214,
+   "clock buffer": 7
+  },
+  "processor_inputs": {
+   "constant 0": 1552,
+   "signal": 201,
+   "open": 21,
+   "high": {
+    "EMIOUART0RX": 1,
+    "EMIOUART1RX": 1,
+    "FPGAIDLEN": 1,
+    "SAXIHP0ARBURST": 1,
+    "SAXIHP0ARCACHE": 2,
+    "SAXIHP0ARSIZE": 2,
+    "SAXIHP0AWBURST": 1,
+    "SAXIHP0AWCACHE": 2,
+    "SAXIHP0AWSIZE": 2,
+    "SAXIHP0WSTRB": 8
+   }
+  },
+  "clocks": 150047,
+  "read": 46480,
+  "written": 9487,
+  "violations": 0
+ }
+}
