@@ -3,8 +3,8 @@
 
 === $paramod$06fc965e6353e4af01c54f0b75b25643d3bf30fb\mx_control ===
 
-   Number of wires:                338
-   Number of wire bits:           2518
+   Number of wires:                336
+   Number of wire bits:           2509
    Number of public wires:          59
    Number of public wire bits:    1218
    Number of memories:               0
@@ -16,18 +16,18 @@
      FDSE                            1
      INV                           122
      LUT2                           72
-     LUT3                          129
-     LUT4                           34
-     LUT5                           17
-     LUT6                           77
+     LUT3                          128
+     LUT4                           35
+     LUT5                           18
+     LUT6                           76
      MUXF7                           7
      MUXF8                           2
      RAM32M                         11
 
 === $paramod$5cefb9a5d46823323fbd78949f1ac4d4ae6652f1\mx_back ===
 
-   Number of wires:               1895
-   Number of wire bits:          15514
+   Number of wires:               1894
+   Number of wire bits:          15510
    Number of public wires:         566
    Number of public wire bits:    9810
    Number of memories:               0
@@ -75,36 +75,33 @@
 
 === $paramod\mx_array_lut\WA=s32'00000000000000000000000000001100 ===
 
-   Number of wires:              48444
-   Number of wire bits:         222386
+   Number of wires:               3871
+   Number of wire bits:          69840
    Number of public wires:        1391
    Number of public wire bits:   27695
    Number of memories:               0
    Number of memory bits:            0
    Number of processes:              0
-   Number of cells:             125277
-     CARRY4                       1699
-     DSP48E1                        15
-     FDRE                        10805
+   Number of cells:              22283
+     CARRY4                       1697
+     FDRE                        10453
      INV                            33
-     LUT1                          168
-     LUT2                         3080
-     LUT3                        12213
-     LUT4                        13795
-     LUT5                         4826
-     LUT6                        64549
-     MUXF7                       13596
-     MUXF8                         165
+     LUT1                           48
+     LUT2                         1938
+     LUT3                         4161
+     LUT5                         2867
+     LUT6                          705
+     MUXF7                          48
      RAMB36E1                       64
      SRL16E                         13
      mx_tree                       256
 
 === $paramod\mx_dma\KIND=32'00000000000000000000000000000011 ===
 
-   Number of wires:                528
-   Number of wire bits:           3241
+   Number of wires:                500
+   Number of wire bits:           3263
    Number of public wires:         113
-   Number of public wire bits:    1352
+   Number of public wire bits:    1350
    Number of memories:               0
    Number of memory bits:            0
    Number of processes:              0
@@ -114,11 +111,11 @@
      FDSE                            1
      INV                           100
      LUT1                            4
-     LUT2                          106
-     LUT3                           44
-     LUT4                           22
-     LUT5                           42
-     LUT6                          207
+     LUT2                          103
+     LUT3                           46
+     LUT4                           73
+     LUT5                           41
+     LUT6                          158
      MUXF7                          20
      MUXF8                           7
      RAM64M                         44
@@ -137,8 +134,8 @@
 
 === mx_overlay ===
 
-   Number of wires:                901
-   Number of wire bits:           5911
+   Number of wires:                902
+   Number of wire bits:           5915
    Number of public wires:         236
    Number of public wire bits:    4919
    Number of memories:               0
@@ -215,28 +212,28 @@
      $paramod\mx_features\A=s32'00000000000000000000000000001011      1
      mx_window                       1
 
-   Number of wires:              65825
-   Number of wire bits:         401774
+   Number of wires:              21222
+   Number of wire bits:         249241
    Number of public wires:        5139
-   Number of public wire bits:   84661
+   Number of public wire bits:   84659
    Number of memories:               0
    Number of memory bits:            0
    Number of processes:              0
-   Number of cells:             183588
+   Number of cells:              80594
      BUFG                            1
-     CARRY4                       7477
-     DSP48E1                        31
-     FDRE                        33812
+     CARRY4                       7475
+     DSP48E1                        16
+     FDRE                        33460
      FDSE                            7
      INV                           483
-     LUT1                          215
-     LUT2                        19351
-     LUT3                        13657
-     LUT4                        22358
-     LUT5                         5472
-     LUT6                        66566
-     MUXF7                       13690
-     MUXF8                         199
+     LUT1                           95
+     LUT2                        18206
+     LUT3                         5606
+     LUT4                         8615
+     LUT5                         3513
+     LUT6                         2672
+     MUXF7                         142
+     MUXF8                          34
      OBUF                            7
      PS7                             1
      RAM32M                         54
