@@ -52,7 +52,7 @@ jobs:
         if: matrix.job.from
         run: |
           echo '${{ toJson(matrix.job.from) }}' | jq -r '.[] | [.run, .name] | @tsv' | while read -r run name; do
-            gh run download "$run" --name "$name" --dir .
+            gh run download "$run" --name "$name" --dir "/tmp/from/$name" && cp -rf "/tmp/from/$name/." .
           done
           find build weights -name "*.pt" -o -name "*.npz" | head -50
       - name: Run
