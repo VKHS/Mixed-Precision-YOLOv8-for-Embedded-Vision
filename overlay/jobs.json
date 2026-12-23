@@ -1,7 +1,17 @@
 [
-  {"design": "packed", "mhz": 115, "seed": 1, "spread": 3.0},
-  {"design": "packed", "mhz": 115, "seed": 1, "spread": 2.0},
-  {"design": "fixed", "mhz": 115, "seed": 1, "spread": 3.0},
-  {"design": "planes", "mhz": 105, "seed": 1, "spread": 1.5},
-  {"design": "planes", "mhz": 105, "seed": 1, "spread": 1.2}
+  {"design": "fixed", "mhz": 115, "seed": 1, "spread": 2.0, "plan": "overlay/plans/a.txt", "tag": "_a"},
+  {"design": "fixed", "mhz": 115, "seed": 1, "spread": 3.0, "plan": "overlay/plans/a.txt", "tag": "_a"},
+  {"design": "fixed", "mhz": 115, "seed": 1, "spread": 2.0, "plan": "overlay/plans/b.txt", "tag": "_b"},
+  {"design": "fixed", "mhz": 115, "seed": 1, "spread": 3.0, "plan": "overlay/plans/b.txt", "tag": "_b"},
+  {"design": "fixed", "mhz": 115, "seed": 1, "spread": 2.0, "plan": "overlay/plans/c.txt", "tag": "_c"},
+  {"design": "fixed", "mhz": 115, "seed": 1, "spread": 3.0, "plan": "overlay/plans/c.txt", "tag": "_c"},
+  {"design": "packed", "mhz": 115, "seed": 1, "spread": 2.0, "plan": "overlay/plans/a.txt", "tag": "_a"},
+  {"design": "packed", "mhz": 115, "seed": 1, "spread": 3.0, "plan": "overlay/plans/a.txt", "tag": "_a"},
+  {"design": "packed", "mhz": 115, "seed": 1, "spread": 2.0, "plan": "overlay/plans/b.txt", "tag": "_b"},
+  {"design": "packed", "mhz": 115, "seed": 1, "spread": 3.0, "plan": "overlay/plans/b.txt", "tag": "_b"},
+  {"design": "packed", "mhz": 115, "seed": 1, "spread": 2.0, "plan": "overlay/plans/c.txt", "tag": "_c"},
+  {"design": "packed", "mhz": 115, "seed": 1, "spread": 3.0, "plan": "overlay/plans/c.txt", "tag": "_c"},
+  {"design": "planes", "mhz": 105, "seed": 1, "spread": 1.2, "plan": "", "tag": ""},
+  {"design": "planes", "mhz": 105, "seed": 1, "spread": 1.6, "plan": "", "tag": ""},
+  {"design": "planes", "mhz": 105, "seed": 1, "spread": 2.2, "plan": "", "tag": ""}
 ]

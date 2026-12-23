@@ -20,7 +20,7 @@ case $design in
 esac
 name=y8mix_$design
 net=build/overlay/$design
-out=$net$([ "$seed" = 1 ] || echo "_s$seed")
+out=$net$([ "$seed" = 1 ] || echo "_s$seed")${TAG:-}
 mkdir -p "$net" "$out"
 # the large blocks keep their borders: their cells keep their names, which the floorplan needs
 if [ ! -s "$net/top.json" ] || [ -z "${KEEP:-}" ]; then
@@ -28,7 +28,7 @@ if [ ! -s "$net/top.json" ] || [ -z "${KEEP:-}" ]; then
       setattr -mod -set keep_hierarchy 1 *mx_control* *mx_issue* *mx_features* *mx_window* *mx_array* *mx_back* *mx_dma* *mx_tree*;
       synth_xilinx -family xc7 -top mx_overlay -flatten; tee -o $net/stat.txt stat; write_json $net/top.json" > "$net/yosys_messages.log" 2>&1
 fi
-plan=overlay/floorplan_$design.txt
+plan=${PLAN:-overlay/floorplan_$design.txt}
 begin=$SECONDS
 # shellcheck disable=SC2046
 "${NEXTPNR:-nextpnr-himbaechel}" --device xc7z020clg400-1 -o xdc=overlay/pynq_z2.xdc --json "$net/top.json" --router router2 --freq "$freq" --seed "$seed" \

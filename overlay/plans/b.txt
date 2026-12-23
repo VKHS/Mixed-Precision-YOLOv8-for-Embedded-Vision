@@ -1,0 +1,5 @@
+# prefix                     x0 y0  x1  y1
+u_pl.u_dma                   50  0 100  80
+u_pl.u_core.u_array          64  0 186 156
+u_pl.u_core.u_features        0 40 110 156
+u_pl.u_core.u_window         40 30 140 156
