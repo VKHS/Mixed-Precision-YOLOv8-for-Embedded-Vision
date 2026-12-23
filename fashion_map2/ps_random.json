@@ -1,0 +1,71 @@
+{
+ "machines": [
+  "PC",
+  "Cortex-A9"
+ ],
+ "rows": [
+  {
+   "network": "mnist",
+   "precision": "8/8 8/8 8/8 8/8",
+   "runs": 8,
+   "values": 163920,
+   "wrong": 0
+  },
+  {
+   "network": "mnist",
+   "precision": "4/4 4/4 4/4 4/4",
+   "runs": 8,
+   "values": 163920,
+   "wrong": 0
+  },
+  {
+   "network": "mnist",
+   "precision": "4/8 4/4 8/4 4/4",
+   "runs": 8,
+   "values": 163920,
+   "wrong": 0
+  },
+  {
+   "network": "mnist",
+   "precision": "2/8 2/8 2/8 2/8",
+   "runs": 8,
+   "values": 163920,
+   "wrong": 0
+  },
+  {
+   "network": "mnist",
+   "precision": "2/4 4/4 8/8 2/4",
+   "runs": 8,
+   "values": 163920,
+   "wrong": 0
+  },
+  {
+   "network": "mnist",
+   "precision": "6/6 6/6 6/6 6/6",
+   "runs": 8,
+   "values": 163920,
+   "wrong": 0
+  },
+  {
+   "network": "cifar10",
+   "precision": "8/8 4/8 4/4 4/4 8/8",
+   "runs": 6,
+   "values": 1769532,
+   "wrong": 0
+  },
+  {
+   "network": "cifar10",
+   "precision": "2/4 2/4 2/4 2/4 2/4",
+   "runs": 6,
+   "values": 1769532,
+   "wrong": 0
+  },
+  {
+   "network": "imagenette",
+   "precision": "8/8 8/8 4/4 4/4 4/4 8/8",
+   "runs": 6,
+   "values": 3264060,
+   "wrong": 0
+  }
+ ]
+}
