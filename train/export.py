@@ -14,7 +14,7 @@ import torch
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 from model import Model, weight_scale
-from y8mix.integers import WEIGHTS, Constants, Network, fold, table
+from y8mix.integers import STEEPEST, WEIGHTS, Constants, Network, fold, table
 
 
 @torch.no_grad()
@@ -22,14 +22,19 @@ def integers(net):
     f = lambda t: t.detach().double().numpy()
     maps, tables, place = {"picture": (1 / 255, 0, 8)}, {}, {}
     for n, m in net.maps.items():
-        n = n.replace("_", ".")
-        maps[n] = m.step, m.zero, m.bits
-        tables[n], *place[n] = table(m.step, m.zero, m.bits)
+        maps[n.replace("_", ".")] = m.step, m.zero, m.bits
     layers = dict(net.named_modules())
+    ops = [o for o in net.net.ops(net.text) if o.kind != "max"]
+    steep = {}                                                     # real units per unit of the sum, the largest of all channels that share a table
+    for o in ops:
+        l = layers["model." + o.name]
+        g = f(weight_scale(l.conv.weight, o.wbits)) * maps[o.src.scale][0] * f(l.bn.weight) / np.sqrt(f(l.bn.running_var) + l.bn.eps)
+        steep[o.dst.scale] = max(steep.get(o.dst.scale, 0), g.max())
+    for n in steep:
+        width = table(*maps[n])[2]
+        tables[n], *place[n] = table(*maps[n], max(1.0, steep[n] / width / STEEPEST))
     conv = {}
-    for o in net.net.ops(net.text):
-        if o.kind == "max":
-            continue
+    for o in ops:
         l = layers["model." + o.name]
         w, bn = l.conv.weight, l.bn
         top = 2 ** (o.wbits - 1) - 1

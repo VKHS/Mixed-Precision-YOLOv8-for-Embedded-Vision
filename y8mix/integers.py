@@ -23,16 +23,18 @@ from .nets import Net
 ROOT = Path(__file__).resolve().parents[1]
 WEIGHTS = ROOT / "weights"
 SUM_BITS, MUL_BITS, SHIFT_MIN, SHIFT_MAX, POSITIONS = 25, 17, 13, 28, 1024
+STEEPEST = 2.0 ** (MUL_BITS - SHIFT_MIN) * 0.999                    # largest factor of the shifter
 
 
 def silu(v):
     return v / (1 + np.exp(-np.clip(v, -80, None)))
 
 
-def table(step, zero, bits):
+def table(step, zero, bits, stretch=1.0):
     """SiLU and rounding as a table of 1,024 codes. Returns the codes, the first position and the distance of two positions in real units.
 
-    The positions cover exactly the inputs between which the code still changes, so none is wasted on the flat ends.
+    The positions cover exactly the inputs between which the code still changes, so none is wasted on the flat ends. stretch: more distance between the
+    positions, for channels whose sums have so few steps (weights of two bits, maps of four) that one step would cross more than 16 positions.
     """
     top = 2 ** bits - 1
     code = lambda v: np.clip(np.rint(silu(v) / step) + zero, 0, top)
@@ -40,7 +42,7 @@ def table(step, zero, bits):
     c = code(v)
     change = np.flatnonzero(np.diff(c))
     lo, hi = v[change[0]], v[change[-1] + 1]
-    width = (hi - lo) / (POSITIONS - 2)
+    width = stretch * (hi - lo) / (POSITIONS - 2)
     lo -= width / 2
     return code(lo + width * np.arange(POSITIONS)).astype(np.uint8), lo, width
 
