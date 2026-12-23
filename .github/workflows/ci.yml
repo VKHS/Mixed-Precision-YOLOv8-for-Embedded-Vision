@@ -1,10 +1,13 @@
 # Everything that the documents say about the arithmetic, the accelerator and the board's programs, computed again on GitHub's processors: first small random
 # networks, then the simple datasets, then the average ones. Every job leaves its results as an artifact.
 name: verification
+# Changes of texts and pictures alone are checked by documents.yml, in a minute.
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "docs/**", "figures/**", ".github/ISSUE_TEMPLATE/**", CITATION.cff]
   pull_request:
+    paths-ignore: ["**.md", "docs/**", "figures/**", ".github/ISSUE_TEMPLATE/**", CITATION.cff]
   workflow_dispatch:
 permissions:
   contents: read

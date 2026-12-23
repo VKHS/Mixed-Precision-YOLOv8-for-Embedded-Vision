@@ -42,22 +42,35 @@ Two bits instead of eight are worth nothing by themselves. They pay because the 
 On any computer with Linux, or in the [Codespace](https://codespaces.new/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision?quickstart=1), where everything is installed:
 
 ```bash
-git clone --depth 1 https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision y8mix && cd y8mix
+git clone --depth 1 https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision y8mix
+cd y8mix
 pip install -r requirements.txt && sudo apt-get install -y g++ verilator
-python pynq/run.py cifar10_packed --photos pynq/pictures/*.png --simulate       # ten pictures through the simulated chip
-python train/own.py --demo                                                      # train a network of your own; needs torch and opencv-python-headless
+
+# ten pictures through the simulated chip
+python pynq/run.py cifar10_packed --photos pynq/pictures/*.png --simulate
+
+# train a network of your own, here with drawn shapes
+pip install torch opencv-python-headless
+python train/own.py --demo
 ```
 
 On a PYNQ-Z2, in a terminal of its Jupyter page:
 
 ```bash
 cd /home/xilinx/jupyter_notebooks
-git clone --depth 1 https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision y8mix && cd y8mix
-python3 pynq/setup_board.py                                                     # once: compiles the processor engine, downloads test pictures
-python3 pynq/run.py mnist_w8a8 fashion_w8a8 --processor                         # everything on the ARM cores
-python3 pynq/run.py cifar10_packed --photos pynq/pictures/*.png                 # the backbone in the logic
-python3 pynq/run.py mnist_w8a8 fashion_packed --compare                         # both, and every sum compared
-python3 pynq/report.py                                                          # two minutes: what can your board do?
+git clone --depth 1 https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision y8mix
+cd y8mix
+python3 pynq/setup_board.py        # once: compiler, test pictures
+
+# everything on the ARM cores
+python3 pynq/run.py mnist_w8a8 fashion_w8a8 --processor
+
+# the backbone in the logic: ten pictures, or a dataset with every sum compared
+python3 pynq/run.py cifar10_packed --photos pynq/pictures/*.png
+python3 pynq/run.py mnist_w8a8 fashion_packed --compare
+
+# two minutes: what can your board do?
+python3 pynq/report.py
 ```
 
 Or in a program of your own:
@@ -66,8 +79,9 @@ Or in a program of your own:
 import sys; sys.path.insert(0, "pynq")
 from y8board import Classifier, open_board
 
-classify = Classifier(open_board("packed"), "cifar10_packed")                   # loads overlay/y8mix_packed.bit and weights/cifar10_packed.npz
-print(classify(picture))                                                        # cat (95 %), 1.47 ms in the logic
+board = open_board("packed")                       # loads overlay/y8mix_packed.bit
+classify = Classifier(board, "cifar10_packed")     # weights/cifar10_packed.npz
+print(classify(picture))                           # cat (95 %), 1.47 ms in the logic
 ```
 
 ## Step by step: from the processor to the logic, from digits to photographs

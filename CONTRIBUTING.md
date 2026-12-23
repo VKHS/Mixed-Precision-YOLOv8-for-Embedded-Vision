@@ -20,7 +20,7 @@ One thing per pull request is easiest to read. Before you send it, run what belo
 | `ps/` | `python sim/test_ps.py` | some minutes |
 | `docs/`, `README.md` | `python scripts/tables.py --check` | a second |
 
-GitHub's processors repeat all of it, and more, for every pull request. Three habits keep the repository honest and easy to change:
+GitHub's processors repeat all of it, and more, for every pull request; texts and pictures alone are checked in a minute. Three habits keep the repository honest and easy to change:
 
 1. **Numbers come from programs.** Tables between `<!-- table:… -->` and `<!-- end -->`, and numbers between `<!-- v:… -->` and `<!-- /v -->`, are written by `scripts/tables.py` from the files in `results/`. Change the experiment, not the number.
 2. **Figures come from programs** in `figures/scripts/`, and these report texts that overlap or leave their box.

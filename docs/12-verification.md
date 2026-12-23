@@ -68,6 +68,6 @@ The values and the clocks are those of the original Verilog. The `.hwh` files ne
 
 ## 12.6 Continuous integration
 
-Every push to this repository repeats the chain on GitHub's processors, from simple to average: processor program, Verilog, HLS C++, driver and overlay with MNIST and Fashion-MNIST, then CIFAR-10, and the comparison of the documents with the stored results. The logs, tables and pictures of each run are kept as
+Every push to this repository repeats the chain on GitHub's processors, from simple to average: processor program, Verilog, HLS C++, driver and overlay with MNIST and Fashion-MNIST, then CIFAR-10, and the comparison of the documents with the stored results. Changes of texts alone only get a short check of links and numbers. The logs, tables and pictures of each run are kept as
 [artifacts](https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/actions). More workflows wait to be started, here and in every fork: one trains the networks, one trains a network on [your own pictures](16-make-it-yours.md#161-your-pictures), one builds [bitstreams](16-make-it-yours.md#163-your-arithmetic) from the Verilog and simulates the gates in them. The programs of the board also run
 with the versions of Python and NumPy that PYNQ 2.7 and 3 bring along, and the notebook for the browser begins in an empty folder with the older Verilator of Ubuntu 22.04.
