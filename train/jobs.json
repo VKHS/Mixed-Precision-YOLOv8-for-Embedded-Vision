@@ -1,5 +1,3 @@
 [
-  {"name": "imagenette_published_map", "task": "imagenette", "from": ["imagenette_published"], "run": "python experiments/precision_map.py imagenette build/train/imagenette_published.pt --name imagenette_published --threads $THREADS"},
-  {"name": "imagenette_published_high", "task": "imagenette", "from": ["imagenette_published"], "run": "for p in 8/8 4/8 4/4; do python train/train.py imagenette --resume build/train/imagenette_published.pt --quantised 12 --lr-quantised 0.01 --precisions $p --tag published_$(echo $p | tr / a) --threads $THREADS; done"},
-  {"name": "imagenette_published_low", "task": "imagenette", "from": ["imagenette_published"], "run": "for p in 2/8 2/4; do python train/train.py imagenette --resume build/train/imagenette_published.pt --quantised 16 --lr-quantised 0.01 --precisions $p --tag published_$(echo $p | tr / a) --threads $THREADS; done"}
+  {"name": "imagenette_published_mixed", "task": "imagenette", "from": ["imagenette_published"], "run": "python train/train.py imagenette --resume build/train/imagenette_published.pt --quantised 12 --lr-quantised 0.01 --precisions '8/8 4/4 4/4 4/4 4/4 4/4' --tag published_packed --threads $THREADS && python train/train.py imagenette --resume build/train/imagenette_published.pt --quantised 16 --lr-quantised 0.01 --precisions '4/8 4/8 4/8 2/8 2/8 2/8' --tag published_planes --threads $THREADS"}
 ]
