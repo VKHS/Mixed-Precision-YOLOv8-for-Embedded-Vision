@@ -1,4 +1,4 @@
 [
-  {"name": "mnist_map", "task": "mnist", "from": ["mnist_float"], "run": "python experiments/precision_map.py mnist build/train/mnist.pt --threads $THREADS"},
-  {"name": "mnist_uniform", "task": "mnist", "from": ["mnist_float"], "run": "python train/train.py mnist --resume build/train/mnist.pt --quantised 6 --precisions 8/8 4/8 4/4 2/8 2/4 --threads $THREADS"}
+  {"name": "fashion_map", "task": "fashion", "from": ["fashion_float"], "run": "python experiments/precision_map.py fashion build/train/fashion.pt --threads $THREADS"},
+  {"name": "fashion_uniform", "task": "fashion", "from": ["fashion_float"], "run": "python train/train.py fashion --resume build/train/fashion.pt --quantised 8 --precisions 8/8 4/8 4/4 2/8 2/4 --threads $THREADS"}
 ]
