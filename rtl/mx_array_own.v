@@ -1,10 +1,10 @@
-// An array of your own (ARRAY = 3). What the three arrays compute, written down in the plainest way: a template that already passes every test.
+// An array of your own (ARRAY = 3): the function of the other three in its plainest form, as a template. It passes every test as it is.
 //
-//     part[j][o]  =  sum over i of  w[i][o] x x[j][i]         eight inputs i, four pixels j, eight outputs o: 256 products per clock
+//     part  =  sum over i of  w[i][o] x x[j][i]               eight inputs i, four pixels j, eight outputs o: 256 products per clock
 //
-// Three pixels use DSP slices, one multiplier per product; the chip has 220 of them, so the fourth pixel has to do with look-up tables. That fits, but it is no
-// good use of the chip: `packed` does the same work with 128 slices, and twice the work with four bits. Now it is your turn. docs/16-make-it-yours.md tells
-// what may change, which command compares every sum, and how GitHub makes a bitstream of it.
+// The chip has 220 DSP slices. One multiplier per product is therefore too much, and here two of the four pixels do without: their products come from look-up
+// tables. That fits, but it is no good use of the chip: `fixed` does the same work with half the logic, `packed` does twice the work with four bits.
+// Now it is your turn. docs/16-make-it-yours.md tells what may change, which command compares every sum, and how GitHub makes a bitstream of it.
 module mx_array_own #(parameter WA = 12) (
     input  wire          clk, rst,
     input  wire [1:0]    mode,                   // 0: weights of eight bits; 1: of four bits, two steps share a row
@@ -24,7 +24,7 @@ module mx_array_own #(parameter WA = 12) (
     output reg  [2:0]    phase,                  // 0: outputs 0 to 3; 1: outputs 4 to 7
     output wire [399:0]  a                       // [25 (4 j + c) +: 25]: pixel j, output 4 phase + c
 );
-    localparam STAGES = 1;                       // clocks from w and x to part. With registers inside your arithmetic: more, and WAY in y8mix/clocks.py grows with them
+    localparam STAGES = 4;                       // clocks from w and x to part. Other arithmetic, other number: sim/test_rtl.py then says what to write into y8mix/clocks.py
 
     // ------------------------------------------------------------------ weights: a memory per input; w stands beside the pixels of its step
     reg  [WA-1:0] row [1:5];
@@ -32,7 +32,7 @@ module mx_array_own #(parameter WA = 12) (
     reg  [511:0]  w;                             // [8 (8 i + o) +: 8]
     wire [511:0]  q;
     integer       k;
-    genvar        n, h, j, o;
+    genvar        n, h, i, j, o;
     generate
         for (n = 0; n < 8; n = n + 1) begin : in
             for (h = 0; h < 2; h = h + 1) begin : half
@@ -58,26 +58,40 @@ module mx_array_own #(parameter WA = 12) (
     end
 
     // ------------------------------------------------------------------ the arithmetic: this is the part to replace
-    function signed [16:0] tables(input signed [7:0] b, input [7:0] c);          // b x c without a multiplier: an addition per bit of the weight
-        integer n;
-        begin
-            tables = b[7] ? -$signed({2'b0, c, 7'b0}) : 17'sd0;
-            for (n = 0; n < 7; n = n + 1) if (b[n]) tables = tables + $signed({9'b0, c} << n);
-        end
+    function [9:0] two(input [1:0] b, input [7:0] c);                            // 0, c, 2 c or 3 c
+        two = {2'b0, b[0] ? c : 8'd0} + {1'b0, b[1] ? c : 8'd0, 1'b0};
+    endfunction
+    function signed [16:0] tables(input [7:0] b, input [7:0] c);                 // b x c without a multiplier, two bits of b at a time; bit 7 counts negative
+        tables = ({7'b0, two(b[1:0], c)} + {5'b0, two(b[3:2], c), 2'b0}) + ({3'b0, two(b[5:4], c), 4'b0} + {1'b0, two(b[7:6], c), 6'b0}) - {1'b0, b[7] ? c : 8'd0, 8'b0};
     endfunction
     wire [799:0] sums;                           // [25 (8 j + o) +: 25]
     generate
         for (j = 0; j < 4; j = j + 1) begin : pixel
             for (o = 0; o < 8; o = o + 1) begin : output_
-                reg signed [18:0] t, part;
-                reg signed [24:0] sum;
-                integer           i;
+                wire [135:0]      p;             // clock 1: eight products
+                for (i = 0; i < 8; i = i + 1) begin : product
+                    wire signed [7:0]  b = w[8*(8*i + o) +: 8];
+                    wire        [7:0]  c = x[64*j + 8*i +: 8];
+                    reg  signed [16:0] y;
+                    if (j < 2) begin : slice
+                        always @(posedge clk) y <= b * $signed({1'b0, c});
+                    end else begin : logic_
+                        always @(posedge clk) y <= tables(b, c);
+                    end
+                    assign p[17*i +: 17] = y;
+                end
+                reg signed [17:0] a0, a1, a2, a3;                                // clocks 2, 3 and 4: their sum
+                reg signed [18:0] b0, b1;
+                reg signed [19:0] part;
+                reg signed [24:0] sum;                                           // and the sum over all steps
                 always @(posedge clk) begin
-                    t = 0;
-                    for (i = 0; i < 8; i = i + 1)
-                        if (j < 3) t = t + $signed(w[8*(8*i + o) +: 8]) * $signed({1'b0, x[64*j + 8*i +: 8]});
-                        else       t = t + tables(w[8*(8*i + o) +: 8], x[64*j + 8*i +: 8]);
-                    part <= t;
+                    a0   <= $signed(p[0  +: 17]) + $signed(p[17  +: 17]);
+                    a1   <= $signed(p[34 +: 17]) + $signed(p[51  +: 17]);
+                    a2   <= $signed(p[68 +: 17]) + $signed(p[85  +: 17]);
+                    a3   <= $signed(p[102 +: 17]) + $signed(p[119 +: 17]);
+                    b0   <= a0 + a1;
+                    b1   <= a2 + a3;
+                    part <= b0 + b1;
                     if (v[STAGES]) sum <= part + (f[STAGES] ? 25'sd0 : sum);
                 end
                 assign sums[25*(8*j + o) +: 25] = sum;

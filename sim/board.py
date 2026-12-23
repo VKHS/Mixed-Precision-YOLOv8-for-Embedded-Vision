@@ -41,9 +41,14 @@ def compile_overlay(array="packed", sources=None, name=None):
 class Buffer(np.ndarray):
     """As pynq.buffer.PynqBuffer: an array that knows its physical address. The simulation has no caches."""
 
+    release = staticmethod(lambda: None)
+
     def flush(self): pass
 
     def invalidate(self): pass
+
+    def freebuffer(self):
+        self.release()
 
 
 class Board:
@@ -57,7 +62,7 @@ class Board:
         os.truncate(file, megabytes << 20)
         with open(file, "r+b") as f:
             self.dram = np.frombuffer(mmap.mmap(f.fileno(), 0), np.uint8)
-        self.next = 0
+        self.free = [(0, len(self.dram))]                   # (first byte, bytes) of what nobody uses
         args = [str(x) for k, v in options.items() for x in (f"--{k}", v)]
         self.p = subprocess.Popen([str(exe or compile_overlay(array)), str(file), hex(BASE), *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd=ROOT / "rtl")
         self.mmio = self
@@ -86,12 +91,25 @@ class Board:
     def allocate(self, shape, dtype=np.uint64, **_):
         dtype = np.dtype(dtype)
         n = int(np.prod(shape)) * dtype.itemsize
-        if self.next + n > len(self.dram):
+        pages = max(1, -(-n // 4096)) * 4096
+        k = next((k for k, (_, size) in enumerate(self.free) if size >= pages), None)
+        if k is None:
             raise MemoryError("simulated DRAM is full")
-        b = self.dram[self.next:self.next + n].view(dtype).reshape(shape).view(Buffer)
-        b.physical_address = BASE + self.next
-        self.next += (n + 4095) // 4096 * 4096
+        at, size = self.free[k]
+        self.free[k:k + 1] = [(at + pages, size - pages)] if size > pages else []
+        b = self.dram[at:at + n].view(dtype).reshape(shape).view(Buffer)
+        b.physical_address, b.release = BASE + at, lambda: self._release(at, pages)
         return b
+
+    def _release(self, at, pages):
+        self.free = sorted([*self.free, (at, pages)])
+        joined = []
+        for a, n in self.free:
+            if joined and sum(joined[-1]) == a:
+                joined[-1] = (joined[-1][0], joined[-1][1] + n)
+            else:
+                joined.append((a, n))
+        self.free = joined
 
     def run(self, clocks):
         self._ask(0, 3, clocks)

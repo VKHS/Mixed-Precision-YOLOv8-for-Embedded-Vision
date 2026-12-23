@@ -1,5 +1,6 @@
 [
   {"design": "fixed", "mhz": 125, "seed": 2},
   {"design": "packed", "mhz": 125, "seed": 3},
-  {"design": "planes", "mhz": 125, "seed": 4}
+  {"design": "planes", "mhz": 125, "seed": 4},
+  {"design": "own", "mhz": 125, "seed": 1}
 ]

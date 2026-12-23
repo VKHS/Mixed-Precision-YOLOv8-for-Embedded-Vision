@@ -6,7 +6,9 @@
 | `run.py` | datasets and photographs from the command line: accuracy, times, comparison with the processor |
 | `measure.py` | the measurement behind `run.py` and the notebooks |
 | `setup_board.py` | once per board: compiles the processor engine, downloads the test pictures |
-| `notebooks/` | four lessons, from a Python loop to mixed precision on colour pictures |
+| `report.py` | two minutes with a board: sums, clocks, times and the highest clock, as [a page that you can send](../docs/14-board.md#145-reports-from-boards) |
+| `notebooks/` | five lessons, from a first try in the browser over a Python loop to mixed precision on colour pictures |
+| `pictures/` | the first test picture of each class of CIFAR-10, for a first try |
 
 ```python
 from y8board import Classifier, open_board

@@ -1,0 +1,38 @@
+name: A report from a board
+description: Two minutes with python3 pynq/report.py, and your board gets a row in chapter 14
+title: "Board: "
+labels: [board]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! On the board, in a terminal of its Jupyter page:
+        ```
+        python3 pynq/setup_board.py      # once
+        python3 pynq/report.py
+        ```
+        The page that it prints is also in `build/report.md`.
+  - type: textarea
+    id: report
+    attributes:
+      label: The page
+      description: The complete output in Markdown. Nothing in it identifies you or your machine.
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: Board
+      placeholder: PYNQ-Z2
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: How should the table name you?
+      description: Your GitHub name if you leave this empty
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Did something not work at once? Did you measure the power? Another image than PYNQ's?

@@ -1,6 +1,7 @@
 """Numbers and cell positions of finished runs of overlay/build.sh, for the documents and the pictures of the chip.
 
     python overlay/summary.py fixed=build/overlay/fixed packed=build/overlay/packed planes=build/overlay/planes --database prjxray-db
+    python overlay/summary.py --page build/overlay            # only a table in Markdown of all runs in that folder
 
 Writes results/overlay_build.json and results/overlay_cells_<design>.npz. The large blocks keep their borders in synthesis, so the name of
 a cell, or of the wire that it drives, says to which part of the design it belongs. Cells without a name go with their neighbours.
@@ -102,11 +103,35 @@ def summary(design, run, database):
     return d
 
 
+def page(folder):
+    """All runs below a folder as a table: what they need, how fast they are, and why not, if there is no bitstream."""
+    lines, notes = ["| design | look-up tables | flip-flops | DSP slices | block memories | clock after routing | at 100 MHz |", "|---|---:|---:|---:|---:|---:|---|"], []
+    share = lambda n, of: f"{n:,g} ({100 * n / of:.0f} %)"
+    for log in sorted(Path(folder).glob("*/pnr.log")):
+        run, text = log.parent, log.read_text()
+        p = primitives(run / "stat.txt") if (run / "stat.txt").exists() else primitives(run.parent / run.name.split("_")[0] / "stat.txt")
+        clocks = re.findall(r"Max frequency for clock '\S+': ([\d.]+) MHz", text)
+        done = bool(list(run.glob("*.bit")))
+        f = float(clocks[-1]) if clocks and done else None
+        lines.append(f"| `{run.name}` | {share(p['lut'], 53200)} | {share(p['ff'], 106400)} | {share(p['dsp'], 220)} | {share(p['bram36'], 140)} | "
+                     + (f"**{f:.0f} MHz** | {'yes' if f >= 100 else 'too slow: the longest paths are at the end of pnr.log'} |" if done else "– | no bitstream |"))
+        if not done:
+            wrong = [l for l in text.splitlines() if l.startswith("ERROR")][:3]
+            notes += [f"`{run.name}`: " + (" ".join(wrong) or "place and route did not come to an end. Usually the wires ran out: fewer look-up tables, or another `SPREAD`, see overlay/README.md")]
+    return "\n".join(lines + [""] + notes)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("runs", nargs="+", metavar="design=folder")
-    ap.add_argument("--database", required=True)
+    ap.add_argument("runs", nargs="*", metavar="design=folder")
+    ap.add_argument("--database")
+    ap.add_argument("--page", metavar="FOLDER")
     a = ap.parse_args()
+    if a.page:
+        print(page(a.page))
+        return
+    if not a.runs or not a.database:
+        ap.error("design=folder ... and --database, or --page")
     out = ROOT / "results" / "overlay_build.json"
     res = json.loads(out.read_text()) if out.exists() else {}
     for r in a.runs:

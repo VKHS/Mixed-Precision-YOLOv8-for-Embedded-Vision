@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Something does not work on the board
+    url: https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/blob/main/docs/14-board.md#146-if-something-does-not-work
+    about: The usual cases and what helps
+  - name: I would like to change something, where do I begin?
+    url: https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/blob/main/docs/16-make-it-yours.md
+    about: Your pictures, your bits, your arithmetic, your board

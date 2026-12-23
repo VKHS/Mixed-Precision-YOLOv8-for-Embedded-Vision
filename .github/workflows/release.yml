@@ -1,0 +1,30 @@
+# A tag v1.2.3 becomes a release: the files for a board as one .zip, tried in an empty folder, with the text of CHANGELOG.md.
+name: release
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: scripts/package.sh out
+      - name: Does the package work on its own, with the Python of an old PYNQ?
+        run: |
+          pip install -q uv && uv venv -q -p 3.8 /tmp/p38 && uv pip install -q -p /tmp/p38/bin/python numpy==1.17.4 pillow==7.0.0
+          mkdir /tmp/board && cd /tmp/board && python3 -m zipfile -e "$GITHUB_WORKSPACE/out/y8mix-board.zip" . && cd y8mix
+          /tmp/p38/bin/python pynq/run.py cifar10_packed --photos pynq/pictures/*.png --processor
+      - uses: actions/upload-artifact@v6
+        with:
+          name: packages
+          path: out
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="## ${GITHUB_REF_NAME#v}" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" out/y8mix-board.zip out/y8mix-overlays.zip --title "$GITHUB_REF_NAME" --notes-file notes.md

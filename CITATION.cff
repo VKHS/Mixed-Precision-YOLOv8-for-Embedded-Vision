@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+type: software
+title: Mixed-Precision YOLOv8 for Embedded Vision
+abstract: >-
+  The backbone of YOLOv8n on the Zynq-7020 of a PYNQ-Z2, with the bits of weights and maps chosen separately for every section: image classification on the two
+  ARM cores, then in programmable logic with three arrays for eight, four and two bits. Verilog and HLS C++, bitstreams built with open-source tools, a Python
+  driver, notebooks, and a chain of checks from the training to the bits in the file.
+authors:
+  - family-names: Khalili Sadaghiani
+    given-names: Abdolvahab
+    orcid: https://orcid.org/0000-0003-4870-2768
+    affiliation: Department of Electrical Engineering, Linköping University
+version: 1.0.0
+date-released: "2026-12-23"
+license: MIT
+repository-code: https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision
+keywords:
+  - YOLOv8
+  - mixed precision
+  - quantisation
+  - FPGA
+  - Zynq
+  - PYNQ-Z2
+  - embedded vision
+  - image classification

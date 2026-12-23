@@ -45,6 +45,20 @@ def test_batch_and_processor(board, net):
     assert (Classifier(board, net).run_batch(x) == Classifier(None, net).run_batch(x)).all()
 
 
+def test_simulated_memory_is_given_back(board, net):
+    from y8board import Classifier
+
+    c, x = Classifier(board, net), vectors.pictures(net, 3, seed=6)
+    before = list(board.free)
+    for _ in range(3):
+        c.run_batch(x)
+    assert board.free == before
+    a, b = board.allocate((600,)), board.allocate((5,), np.uint8)
+    assert b.physical_address == a.physical_address + 8192
+    a.freebuffer(), b.freebuffer()
+    assert board.free == before
+
+
 def test_two_networks_take_turns(board, net):
     """Both keep their weights in the chip, in the same places. The one that comes back has to load them again."""
     from y8board import Classifier

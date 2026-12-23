@@ -13,7 +13,7 @@ import numpy as np
 from .program import DATA, END, LOAD, READ, RUN, Program
 
 # clocks from the last step of a layer to the end of its last write: array, lanes, table, write port; the maximum filter has a shorter way
-WAY = {"fixed": {0: 34, 1: 34}, "packed": {0: 34, 1: 34, 2: 36}, "planes": {0: 28, 2: 29, 3: 32}, "own": {0: 23, 1: 23}}
+WAY = {"fixed": {0: 34, 1: 34}, "packed": {0: 34, 1: 34, 2: 36}, "planes": {0: 28, 2: 29, 3: 32}, "own": {0: 26, 1: 26}}
 WAY_MAX = 10
 
 

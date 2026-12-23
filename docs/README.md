@@ -1,6 +1,6 @@
 # Documentation
 
-Fifteen chapters, in the order in which the system was built. Each begins with the question that it answers. Chapters 2 to 6 end with a classifier that runs entirely on the processor; chapters 8 to 12 move the backbone into the logic; chapter 7 in between decides how many bits
+Sixteen chapters, in the order in which the system was built. Each begins with the question that it answers. Chapters 2 to 6 end with a classifier that runs entirely on the processor; chapters 8 to 12 move the backbone into the logic; chapter 7 in between decides how many bits
 each part of it gets.
 
 | | chapter | question |
@@ -20,4 +20,5 @@ each part of it gets.
 | 13 | [Results](13-results.md) | accuracy, speed, memory, resources, from MNIST to photographs |
 | 14 | [On the board](14-board.md) | how do I run it? |
 | 15 | [From classes to boxes](15-from-classes-to-boxes.md) | what remains on the way to the detector? |
+| 16 | [Make it yours](16-make-it-yours.md) | your pictures, your bits, your arithmetic, your board |
 | | [References](references.md) | papers, manuals, datasets, tools |

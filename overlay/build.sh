@@ -18,7 +18,7 @@ case $design in
   fixed)  array=0; spread=${SPREAD:-2.0} ;;
   packed) array=1; spread=${SPREAD:-3.0} ;;
   planes) array=2; spread=${SPREAD:-1.3}; dense=${DENSE-u_array}; loose=${LOOSE:-3.0}; estimate=${ESTIMATE:-2} ;;
-  own)    array=3; spread=${SPREAD:-2.0} ;;                       # rtl/mx_array_own.v
+  own)    array=3; spread=${SPREAD:-2.0}; dense=${DENSE-}; loose=${LOOSE:-3.0}; estimate=${ESTIMATE:-} ;;          # rtl/mx_array_own.v
   *) echo "unknown design $design"; exit 1 ;;
 esac
 name=y8mix_$design

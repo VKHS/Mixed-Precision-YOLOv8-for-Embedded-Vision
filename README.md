@@ -1,50 +1,80 @@
 # Mixed-Precision YOLOv8 for Embedded Vision
 
+**The backbone of YOLOv8 on a PYNQ-Z2, with 8, 4 and 2 bits. First on the ARM cores, then in the logic: one picture in 0.8 ms instead of 17 ms, for half a point of accuracy.** Finished bitstreams, the Verilog and HLS behind them, notebooks, sixteen illustrated chapters, and every integer checked.
+
 [![verification](https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/actions/workflows/ci.yml/badge.svg)](https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/actions/workflows/ci.yml)
-[![ORCID](https://img.shields.io/badge/ORCID-0000--0003--4870--2768-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0003-4870-2768)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/blob/main/pynq/notebooks/0_try_it_in_the_browser.ipynb)
+[![Open in Codespaces](https://img.shields.io/badge/Codespaces-open-24292f?logo=github)](https://codespaces.new/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision?quickstart=1)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![ORCID](https://img.shields.io/badge/ORCID-0000--0003--4870--2768-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0003-4870-2768)
 
-**Abdolvahab Khalili Sadaghiani** · ORCID [0000-0003-4870-2768](https://orcid.org/0000-0003-4870-2768) · Department of Electrical Engineering, Linköping University
+<p align="center"><img src="figures/race.gif" width="100%" alt="The same pictures on two ARM cores and on three versions of the logic, in slow motion: 1, 7, 11 and 22 pictures in the same time"></p>
 
-How many bits does a detector really need to see accurately? The question is answered here for the backbone of YOLOv8n, the part that turns pixels into features, on a PYNQ-Z2. The first complete system is an **image classifier**: the same backbone, the same arithmetic, the same accelerator as in the detector, but an answer that is
-right or wrong. It runs first **entirely on the processor**, then with the backbone **in programmable logic**, and every part is explained.
+| you want to | begin here |
+|---|---|
+| **try it now, without a board** | the [notebook in Colab](https://colab.research.google.com/github/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/blob/main/pynq/notebooks/0_try_it_in_the_browser.ipynb): ten pictures through the simulated chip in a minute, in your browser |
+| **run it on a PYNQ-Z2** | clone, then one command: [`.bit` and `.hwh` files](overlay/README.md) and the [program of the board](pynq/README.md) are finished |
+| **train it on your own pictures** | [one folder per class](docs/16-make-it-yours.md#161-your-pictures): 150 photographs of each and ten minutes on GitHub's free processors gave 97 % |
+| **put your own arithmetic into the chip** | [edit one Verilog file](docs/16-make-it-yours.md#163-your-arithmetic): your fork tests it and builds the bitstream, without Vivado |
+| **understand how all this works** | [sixteen chapters](docs/README.md), from a loop in Python to 1,024 products per clock |
 
-* **The backbone of YOLOv8n in integers**, with bits of weights and bits of maps chosen separately for every section, trained with this rounding in the loop.
-* **A measured precision map**: what each section loses with eight, seven, … two bits, on four datasets from digits to photographs.
-* **One engine, three arrays**: two products per DSP slice, four products per slice for four-bit numbers, and 256 adder trees that need no multiplier and turn every saved weight bit into speed. In Verilog, and in HLS C++.
-* **Finished overlays**: [`.bit` and `.hwh` files](overlay/README.md) for the three arrays, the [Python program of the processor side](pynq/README.md), and four notebooks.
-* **A chain of checks** from the training to the bits in the file: every version computes the same integers, and every integer is compared.
+## How many bits does it need?
 
-<p align="center"><img src="figures/diagrams/overview.png" width="100%"></p>
+Each section of the backbone gets its own bits, for the weights and for the maps between the layers. A [precision map](docs/07-precision-map.md) tells which sections can do with four or two, the network is trained once more with this rounding, and the logic turns the saved bits into speed:
 
-## Results at a glance
-
-<!-- table:glance -->
-| dataset | bits | accuracy | processor, two cores, 8 bits | array | logic | pictures per second | faster by |
-|---|---|---:|---:|---|---:|---:|---:|
-| MNIST | 8 / 8 | 99.6 % | 0.82 to 0.90 ms | `packed` | **0.11 ms** | 9,249 | 8 × |
-|  | 4 / 4 | 99.5 % |  | `packed` | **0.071 ms** | 14,156 | 12 to 13 × |
-|  | `4/4 4/4 2/8 2/4` | 99.5 % |  | `planes` | **0.059 ms** | 17,088 | 14 to 15 × |
-| Fashion-MNIST | 8 / 8 | 93.2 % | 0.82 to 0.90 ms | `packed` | **0.11 ms** | 9,249 | 8 × |
-|  | `4/8 4/4 4/4 4/4` | 92.6 % |  | `packed` | **0.076 ms** | 13,092 | 11 to 12 × |
-|  | `4/8 4/8 2/8 2/4` | 92.9 % |  | `planes` | **0.059 ms** | 17,044 | 14 to 15 × |
-| CIFAR-10 | 8 / 8 | 92.5 % | 15.8 to 17.8 ms | `packed` | **2.15 ms** | 466 | 7 to 8 × |
-|  | `4/8 4/8 4/4 4/4 4/4` | 92.3 % |  | `packed` | **1.47 ms** | 681 | 11 to 12 × |
-|  | `4/8 4/8 2/8 2/8 2/8` | 92.0 % |  | `planes` | **0.76 ms** | 1,313 | 21 to 23 × |
-| Imagenette | 8 / 8 | 93.4 % | 33.6 to 41.0 ms | `packed` | **5.50 ms** | 182 | 6 to 7 × |
-|  | `8/8 4/4 4/4 4/4 4/4 4/4` | 92.8 % |  | `packed` | **3.12 ms** | 321 | 11 to 13 × |
-|  | `4/8 4/8 4/8 2/8 2/8 2/8` | 93.3 % |  | `planes` | **2.08 ms** | 481 | 16 to 20 × |
+<!-- table:short -->
+| dataset | accuracy, 8 bits → 4 and 2 bits | two ARM cores | logic, 8 bits | logic, 4 and 2 bits | pictures per second | faster than the ARM cores |
+|---|---:|---:|---:|---:|---:|---:|
+| **MNIST**, 32 × 32 | 99.6 → 99.5 % | 0.82 to 0.90 ms | 0.11 ms | **0.059 ms** | 17,088 | **14 to 15 ×** |
+| **Fashion-MNIST**, 32 × 32 | 93.2 → 92.9 % | 0.82 to 0.90 ms | 0.11 ms | **0.059 ms** | 17,044 | **14 to 15 ×** |
+| **CIFAR-10**, 32 × 32 | 92.5 → 92.0 % | 15.8 to 17.8 ms | 2.15 ms | **0.76 ms** | 1,313 | **21 to 23 ×** |
+| **Imagenette**, 160 × 160 | 93.4 → 93.3 % | 33.6 to 41.0 ms | 5.50 ms | **2.08 ms** | 481 | **16 to 20 ×** |
 <!-- end -->
 
-Accuracies are those of the integer networks on the complete test sets. The photographs belong to networks that begin with the published weights of YOLOv8n; the [stored ones](weights/README.md) begin with random numbers and reach 88 to 89 %. Clocks come from the cycle-accurate simulation of the Verilog, processor times from a model of the Cortex-A9 that executes the real machine code. No board was available: the bitstreams have been
-[read back into gates and simulated](docs/12-verification.md#125-the-bits-themselves) with the driver, but not yet loaded into a chip. [Chapter 14](docs/14-board.md) is the recipe for doing so.
+Two bits instead of eight are worth nothing by themselves. They pay because the array that computes with them has [no multiplier at all](docs/09-arithmetic.md#93-planes-no-multipliers): every bit of the weights has an adder tree of its own, and weights with fewer bits leave more trees for more outputs.
 
 <p align="center"><a href="docs/13-results.md"><img src="figures/results/pareto.png" width="100%"></a></p>
 
+## Start
+
+On any computer with Linux, or in the [Codespace](https://codespaces.new/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision?quickstart=1), where everything is installed:
+
+```bash
+git clone --depth 1 https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision y8mix && cd y8mix
+pip install -r requirements.txt && sudo apt-get install -y g++ verilator
+python pynq/run.py cifar10_packed --photos pynq/pictures/*.png --simulate       # ten pictures through the simulated chip
+python train/own.py --demo                                                      # train a network of your own; needs torch and opencv-python-headless
+```
+
+On a PYNQ-Z2, in a terminal of its Jupyter page:
+
+```bash
+cd /home/xilinx/jupyter_notebooks
+git clone --depth 1 https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision y8mix && cd y8mix
+python3 pynq/setup_board.py                                                     # once: compiles the processor engine, downloads test pictures
+python3 pynq/run.py mnist_w8a8 fashion_w8a8 --processor                         # everything on the ARM cores
+python3 pynq/run.py cifar10_packed --photos pynq/pictures/*.png                 # the backbone in the logic
+python3 pynq/run.py mnist_w8a8 fashion_packed --compare                         # both, and every sum compared
+python3 pynq/report.py                                                          # two minutes: what can your board do?
+```
+
+Or in a program of your own:
+
+```python
+import sys; sys.path.insert(0, "pynq")
+from y8board import Classifier, open_board
+
+classify = Classifier(open_board("packed"), "cifar10_packed")                   # loads overlay/y8mix_packed.bit and weights/cifar10_packed.npz
+print(classify(picture))                                                        # cat (95 %), 1.47 ms in the logic
+```
+
 ## Step by step: from the processor to the logic, from digits to photographs
+
+<p align="center"><img src="figures/diagrams/overview.png" width="100%"></p>
 
 | step | where | input | question | run it |
 |---|---|---|---|---|
+| 0 | your browser | ten colour pictures | what does the chip do, clock by clock? | [`0_try_it_in_the_browser.ipynb`](pynq/notebooks/0_try_it_in_the_browser.ipynb) |
 | 1 | processor | a digit | what does the backbone compute, and how fast is a loop in Python, NumPy, C++, NEON? | [`1_on_the_processor.ipynb`](pynq/notebooks/1_on_the_processor.ipynb) |
 | 2 | first layer in the logic | a digit | do registers, DMA and arithmetic work? | [`2_first_layer_in_the_logic.ipynb`](pynq/notebooks/2_first_layer_in_the_logic.ipynb) |
 | 3 | whole backbone in the logic | **MNIST**, **Fashion-MNIST** (simple) | does it give the same answers, and what do fewer bits change? | [`3_simple_datasets.ipynb`](pynq/notebooks/3_simple_datasets.ipynb) |
@@ -52,25 +82,7 @@ Accuracies are those of the integer networks on the complete test sets. The phot
 
 <p align="center"><a href="docs/01-task.md#13-from-simple-to-average"><img src="figures/results/samples.png" width="100%"></a></p>
 
-On a PYNQ-Z2, in a terminal of its Jupyter page ([over ssh](docs/14-board.md#141-prepare-the-board-once) there is one step more):
-
-```bash
-cd /home/xilinx/jupyter_notebooks
-git clone https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision y8mix && cd y8mix
-python3 pynq/setup_board.py                                            # once: compiles the processor engine, downloads the test pictures
-python3 pynq/run.py mnist_w8a8 fashion_w8a8 --processor                # everything on the ARM cores
-python3 pynq/run.py mnist_w8a8 fashion_packed --compare                # loads overlay/y8mix_packed.bit and compares every sum with the processor
-python3 pynq/run.py fashion_planes --array planes                      # two-bit weights, no multipliers
-```
-
-On a PC the same programs run on the simulated overlay:
-
-```bash
-pip install -r requirements.txt && sudo apt-get install -y g++ verilator
-python pynq/run.py mnist_w8a8 mnist_w4a4 --compare --images 50 --simulate
-```
-
-## Contents
+## The chapters
 
 | | chapter | question |
 |---|---|---|
@@ -83,15 +95,16 @@ python pynq/run.py mnist_w8a8 mnist_w4a4 --compare --images 50 --simulate
 | 7 | [The precision map](docs/07-precision-map.md) | which section of the backbone needs how many bits? |
 | 8 | [Strategies for the logic](docs/08-strategies.md) | what is each kind of parallelism worth, from one multiplier to 1,024 products per clock? |
 | 9 | [Making bits pay](docs/09-arithmetic.md) | three arrays that turn fewer bits into fewer clocks, or do not |
-| 10 | [The engine](docs/10-engine.md) | how does one circuit compute every layer? |
+| 10 | [The engine](docs/10-engine.md) | how does one circuit compute every layer, and how fast may its clock run? |
 | 11 | [Processor and logic together](docs/11-system.md) | how do Python, a DMA and the engine work together, and where is the best cut? |
 | 12 | [Verification](docs/12-verification.md) | how do we know that the bits in the file compute the network? |
 | 13 | [Results](docs/13-results.md) | accuracy, speed, memory, resources, from MNIST to photographs |
 | 14 | [On the board](docs/14-board.md) | how do I run it? |
 | 15 | [From classes to boxes](docs/15-from-classes-to-boxes.md) | what remains on the way to the detector? |
+| 16 | [Make it yours](docs/16-make-it-yours.md) | your pictures, your bits, your arithmetic, your board |
 | | [References](docs/references.md) | papers, manuals, datasets, tools |
 
-## A short tour
+## A short tour in pictures
 
 ### The backbone on the processor alone
 
@@ -133,11 +146,21 @@ Or an adder tree for every bit of the weights:
 
 <p align="center"><a href="docs/13-results.md#136-the-three-overlays"><img src="figures/diagrams/floorplan.png" width="100%"></a></p>
 
+## Checked from the training to the bits in the file
+
+Python, C++, NEON, three versions of the Verilog and the HLS code compute the same integers, and none of them is believed. [Chapter 12](docs/12-verification.md) and [GitHub's processors](.github/workflows/ci.yml), on every push, compare
+
+* **<!-- v:checked.rtl -->1,069,224<!-- /v --> words**, every one of every layer, from ten networks on three arrays, between the Verilog and the integer reference, <!-- v:checked.hls -->513,024<!-- /v --> of the HLS code, and <!-- v:checked.ps -->7,786,644<!-- /v --> values of the processor engine;
+* **<!-- v:checked.bits -->205,000<!-- /v --> values** from the gates that were read back out of the three `.bit` files, with the board's own driver in front of them;
+* the clocks of the simulation with a model, which agrees to the clock.
+
+Clocks are therefore those of the simulated Verilog at 100 MHz, and the times of the processor come from a [model of the Cortex-A9](docs/06-processor.md#66-how-the-times-were-obtained) that executes the real machine code. The next step belongs to a real board: **if you have a PYNQ-Z2, `python3 pynq/report.py` fills the first row of [this table](docs/14-board.md#145-reports-from-boards) in two minutes.**
+
 ## The repository
 
 | folder | content |
 |---|---|
-| [`docs/`](docs/README.md) | the fifteen chapters |
+| [`docs/`](docs/README.md) | the sixteen chapters |
 | `y8mix/` | the backbone, its integers, the program that turns a network into commands, the clock model |
 | [`train/`](train/README.md) | training in floating point and with rounding |
 | [`ps/`](ps/README.md) | the processor-only engine in C++ and NEON |
@@ -150,14 +173,30 @@ Or an adder tree for every bit of the weights:
 | [`figures/`](figures/README.md) | the programs that draw every figure |
 | [`data/`](data/README.md), [`weights/`](weights/README.md) | datasets (downloaded), trained integer networks |
 
-## Run everything
-
 ```bash
 scripts/run_all.sh          # tests, simulations, experiments, tables, figures; about an hour on two cores
 ```
 
-[GitHub Actions](.github/workflows/ci.yml) repeats the checks on every push, from the arithmetic through the simple and the average datasets to the gates in the bitstreams, and keeps the results as artifacts. Two more workflows [train the networks](.github/workflows/training.yml) and
-[build the bitstreams](.github/workflows/overlay.yml) on GitHub's processors.
+Four workflows do the heavy work on GitHub's processors, here and in every fork: [`verification`](.github/workflows/ci.yml), [`own pictures`](.github/workflows/own.yml), [`overlay`](.github/workflows/overlay.yml) (Verilog to bitstream with Yosys, nextpnr and Project X-Ray) and [`training`](.github/workflows/training.yml).
+
+## Take part
+
+Reports from boards, corrections, faster arrays, other boards, better explanations: [CONTRIBUTING](CONTRIBUTING.md) tells how, and [chapter 16](docs/16-make-it-yours.md#165-projects) lists projects from an afternoon to a thesis. Questions are welcome as [issues](https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/issues/new/choose). If this repository saves you some time, a star helps others to find it.
+
+More from the same workshop: the [detection head of YOLOv8](https://github.com/VKHS/FPGA-Acceleration-of-the-YOLOv8-Detection-Head) on the same board, and a [smart camera](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera) whose network changes its precision while it runs.
+
+## Cite
+
+```bibtex
+@software{khalili_mixed_precision_yolov8,
+  author = {Khalili Sadaghiani, Abdolvahab},
+  title  = {Mixed-Precision YOLOv8 for Embedded Vision},
+  year   = {2026},
+  url    = {https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision}
+}
+```
+
+**Abdolvahab Khalili Sadaghiani** · ORCID [0000-0003-4870-2768](https://orcid.org/0000-0003-4870-2768) · Department of Electrical Engineering, Linköping University
 
 ## License
 

@@ -1,7 +1,16 @@
-# From a folder of pictures to a network in the logic (train/own.py), twice: with drawn shapes and with a few hundred photographs.
+# From pictures to a network in the logic (train/own.py), without a tool on your computer. "Run workflow" asks for your pictures: a folder that you have
+# committed to your fork, or the address of a .zip or .tar.gz, with one subfolder per class. The networks are artifacts of the run; its page shows how good
+# they are. Without pictures, and when the training programs change, two examples run: drawn shapes, and 150 photographs of each of three classes.
 name: own pictures
 on:
   workflow_dispatch:
+    inputs:
+      pictures:
+        description: your pictures, a folder of this repository or https://….zip, one subfolder per class (empty - the two examples)
+        default: ""
+      options:
+        description: options of train/own.py; --published starts from YOLOv8n's weights (AGPL-3.0) and suits small collections
+        default: --published
   push:
     paths: [train/own.py, train/train.py, train/model.py, train/fused.c, .github/workflows/own.yml]
 permissions:
@@ -10,11 +19,11 @@ jobs:
   try:
     name: ${{ matrix.what }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
-        what: [drawn shapes, photographs]
+        what: ${{ fromJson(inputs.pictures && '["your pictures"]' || '["drawn shapes", "photographs"]') }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -25,10 +34,28 @@ jobs:
           sudo apt-get update && sudo apt-get install -y verilator
           pip install -r requirements.txt opencv-python-headless
           pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Your pictures
+        if: matrix.what == 'your pictures'
+        env:
+          PICTURES: ${{ inputs.pictures }}
+          OPTIONS: ${{ inputs.options }}
+        run: |
+          case "$PICTURES" in
+            https://*)
+              curl -sSL --fail -o pictures.archive "$PICTURES"
+              name=$(basename "${PICTURES%%\?*}"); name=${name%%.*}
+              mkdir unpacked && { unzip -q pictures.archive -d unpacked || tar xf pictures.archive -C unpacked; }
+              rm -rf unpacked/__MACOSX; folder=unpacked
+              while [ "$(ls "$folder" | wc -l)" = 1 ] && [ -d "$folder/$(ls "$folder")" ]; do folder="$folder/$(ls "$folder")"; done ;;
+            *) folder=$PICTURES; name=$(basename "$PICTURES") ;;
+          esac
+          python train/own.py "$folder" --name "$name" $OPTIONS | tee training.txt
+          net=$(grep -o "pynq/run.py [a-z0-9_]*" training.txt | head -1 | cut -d" " -f2)
+          python pynq/run.py "$net" --images 20 --compare --simulate
       - name: Four classes of shapes, drawn by the program
         if: matrix.what == 'drawn shapes'
         run: |
-          python train/own.py --demo
+          python train/own.py --demo | tee training.txt
           python pynq/run.py shapes_w8a8 shapes_w4a4 --images 100 --compare --simulate
           python pynq/run.py shapes_w4a4 --images 100 --compare --simulate --array planes
       - name: 150 photographs of each of three classes, beginning with the published weights
@@ -40,14 +67,19 @@ jobs:
             ls imagenette2-160/train/${c%:*}/*.JPEG | head -150 | while read f; do cp "$f" "photos/train/${c#*:}/$(basename "$f" .JPEG).jpg"; done
             for f in imagenette2-160/val/${c%:*}/*.JPEG; do cp "$f" "photos/test/${c#*:}/$(basename "$f" .JPEG).jpg"; done
           done
-          time python train/own.py photos --published
+          time python train/own.py photos --published | tee training.txt
           python pynq/run.py photos_w4a4 --images 20 --compare --simulate
+      - name: The result, for the page of this run
+        run: |
+          { echo '```'; sed -n '/^precision /,$p' training.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p out/weights out/data
+          find weights -name '*.npz' -newer requirements.txt $(git ls-files weights | sed 's/^/! -path /') -exec cp {} out/weights/ \;
+          find data -maxdepth 1 -name '*_test.npz' -exec cp {} out/data/ \;
+          find out -type f
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: own-${{ matrix.what }}
           path: |
-            weights/shapes_*.npz
-            weights/photos_*.npz
-            data/shapes_test.npz
+            out
             build/train/*.json

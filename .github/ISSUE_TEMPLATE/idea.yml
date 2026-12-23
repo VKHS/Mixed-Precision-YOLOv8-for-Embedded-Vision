@@ -1,0 +1,10 @@
+name: A question, an idea, or something that you have built
+description: Also the right place to show your fork
+body:
+  - type: textarea
+    id: text
+    attributes:
+      label: Tell us
+      description: If you have built something, a link and one picture say the most
+    validations:
+      required: true

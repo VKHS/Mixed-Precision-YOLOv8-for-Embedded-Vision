@@ -178,5 +178,65 @@
     "bram36": 11.0
    }
   }
+ },
+ "own": {
+  "mhz": 88.0,
+  "lut": 27076,
+  "lut_logic": 26635,
+  "lut_memory": 396,
+  "lut_shift": 45,
+  "ff": 13120,
+  "carry4": 3225,
+  "dsp": 144,
+  "bram36": 107.0,
+  "lut_places": 44898,
+  "lut_places_of": 106400,
+  "wires": 1012413,
+  "rounds": 13,
+  "seconds": 816,
+  "parts": {
+   "DMA and registers": {
+    "lut_places": 1580,
+    "ff": 1432,
+    "carry4": 106,
+    "dsp": 0,
+    "bram36": 0.0
+   },
+   "control and loops": {
+    "lut_places": 38530,
+    "ff": 8590,
+    "carry4": 2963,
+    "dsp": 128,
+    "bram36": 64.0
+   },
+   "memory of maps": {
+    "lut_places": 0,
+    "ff": 0,
+    "carry4": 0,
+    "dsp": 0,
+    "bram36": 32.0
+   },
+   "window": {
+    "lut_places": 1180,
+    "ff": 857,
+    "carry4": 2,
+    "dsp": 0,
+    "bram36": 0.0
+   },
+   "array and weights": {
+    "lut_places": 0,
+    "ff": 0,
+    "carry4": 0,
+    "dsp": 0,
+    "bram36": 0.0
+   },
+   "lanes and tables": {
+    "lut_places": 3608,
+    "ff": 2241,
+    "carry4": 193,
+    "dsp": 16,
+    "bram36": 11.0
+   }
+  }
  }
 }

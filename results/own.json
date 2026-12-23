@@ -1,0 +1,8 @@
+[
+ {"name": "photographs of dogs, churches and golf balls", "classes": 3, "train": 450, "test": 1203, "size": 160, "start": "published weights of YOLOv8n", "options": "--published", "seconds": 588,
+  "float": 97.3, "8/8": {"accuracy": 97.3, "packed_ms": 5.50, "planes_ms": 5.50}, "4/4": {"accuracy": 96.8, "packed_ms": 2.98, "planes_ms": 2.85},
+  "from": "workflow 'own pictures', run 51387751670, 2026-12-23, four processor cores"},
+ {"name": "drawn circles, squares, stars and triangles", "classes": 4, "train": 4800, "test": 1200, "size": 64, "start": "random numbers", "options": "--demo", "seconds": 122,
+  "float": 99.3, "8/8": {"accuracy": 99.6, "packed_ms": 2.01, "planes_ms": 2.01}, "4/4": {"accuracy": 99.5, "packed_ms": 1.07, "planes_ms": 1.05},
+  "from": "workflow 'own pictures', run 51387751670, 2026-12-23, four processor cores"}
+]

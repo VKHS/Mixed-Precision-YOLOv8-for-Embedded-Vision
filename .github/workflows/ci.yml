@@ -46,9 +46,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y verilator
           pip install -r requirements.txt pynqmetadata
-      - name: Lint the Verilog of the three accelerators
+      - name: Lint the Verilog of the accelerators
         run: |
-          for array in 0 1 2; do
+          for array in 0 1 2 3; do
             verilator --lint-only -Wall -Wno-fatal -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM -Wno-DECLFILENAME -Wno-PINCONNECTEMPTY -GARRAY=$array --top-module mx_core rtl/*.v
           done
       - name: Tests
@@ -183,6 +183,9 @@ jobs:
           python pynq/run.py mnist_w8a8 mnist_w4a4 --simulate --compare --images 50
           python pynq/run.py fashion_planes --array planes --simulate --images 20
           python pynq/run.py cifar10_packed --simulate --images 5
+          python pynq/run.py cifar10_packed --simulate --photos pynq/pictures/*.png
+          python pynq/report.py --simulate
+          cat build/report.md >> "$GITHUB_STEP_SUMMARY"
       - name: The notebooks
         env:
           Y8MIX_SIMULATE: "1"
@@ -192,7 +195,31 @@ jobs:
           name: board-simulated
           path: |
             results/overlay.json
+            build/report.md
             build/notebooks/*.ipynb
+
+  python:
+    name: 6 · the board's programs with the Python of PYNQ ${{ matrix.pynq }}
+    runs-on: ubuntu-24.04
+    needs: unit
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {pynq: "2.7", python: "3.8", packages: numpy==1.17.4 pillow==7.0.0}
+          - {pynq: "3", python: "3.10", packages: numpy==1.21.5 pillow==9.0.1}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Verilator, the old Python and the old packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator
+          pip install uv && uv venv -p ${{ matrix.python }} ~/old && uv pip install -p ~/old/bin/python ${{ matrix.packages }}
+      - name: Processor, logic, report
+        run: |
+          ~/old/bin/python pynq/run.py cifar10_packed --processor --photos pynq/pictures/*.png
+          ~/old/bin/python pynq/run.py cifar10_packed --simulate --photos pynq/pictures/*.png
+          ~/old/bin/python pynq/report.py --simulate --arrays packed planes --networks mnist_w4a4 cifar10_packed
 
   bitstream:
     name: 7 · the gates in y8mix_${{ matrix.design }}.bit

@@ -303,6 +303,25 @@ def t_overlays():
     return table(["file", "look-up tables", "flip-flops", "DSP slices", "block memories", "possible clock", "clock used"], rows, ["---"] + ["---:"] * 6)
 
 
+def t_template():
+    """The template for an array of one's own next to the three finished ones."""
+    b, rows = load("overlay_build"), []
+    if "own" not in b:
+        raise Missing("own")
+    for d, products in (("fixed", "256, 256, 256"), ("packed", "256, 512, 512"), ("planes", "256, 512, 1,024"), ("own", "256, 256, 256")):
+        r = b[d]
+        rows.append([f"`{d}`" + (", the template" if d == "own" else ""), products, f"{num(r['lut'])} ({100 * r['lut'] / 53200:.0f} %)", num(r["ff"]), str(r["dsp"]), f"{int(r['mhz'])} MHz"])
+    return table(["array", "products per clock with 8, 4, 2 bits", "look-up tables", "flip-flops", "DSP slices", "possible clock"], rows, ["---"] + ["---:"] * 5)
+
+
+def t_own():
+    rows = []
+    for r in load("own"):
+        rows.append([f"{r['classes']} classes: {r['name']}, `{r['options']}`", num(r["train"]), num(r["test"]), f"{r['size']} × {r['size']}", f"{r['seconds'] / 60:.0f} min", f"{r['float']:.1f} %", f"{r['8/8']['accuracy']:.1f} %",
+                     f"**{r['4/4']['accuracy']:.1f} %**", f"{r['4/4']['packed_ms']:.2f} ms"])
+    return table(["pictures", "to train", "to test", "size", "time, four cores", "floating point", "8 / 8 bits", "4 / 4 bits", "logic, 4 / 4 bits"], rows, ["---"] + ["---:"] * 8)
+
+
 def t_parts():
     b, rows = load("overlay_build"), []
     names = list(next(iter(b.values()))["parts"])
@@ -491,7 +510,7 @@ def value(name):
     if name == "cost.planes.lut":
         return num(next(r for r in load("ladder") if r["name"] == "planes")["lut_cells"])
     if name == "mhz.range":
-        v = [int(r["mhz"]) for r in load("overlay_build").values()]
+        v = [int(r["mhz"]) for d, r in load("overlay_build").items() if d in ARRAYS]
         return span(min(v), max(v), "{:.0f}")
     if k[0] == "checked":                                                    # how many numbers have been compared
         r = dict(rtl=lambda: sum(x["words"] for x in load("rtl_random")), hls=lambda: sum(x["words"] for x in load("hls")), ps=lambda: sum(x["values"] for x in load("ps_random")["rows"]),

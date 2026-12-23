@@ -1,0 +1,11 @@
+* text=auto
+*.sh text eol=lf
+*.bit binary
+*.npz binary
+*.png binary
+*.gif binary
+# what GitHub counts as the languages of this repository
+*.ipynb linguist-documentation
+*.hwh linguist-generated
+results/** linguist-generated
+*.v linguist-language=Verilog

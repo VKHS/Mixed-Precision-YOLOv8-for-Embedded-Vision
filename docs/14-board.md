@@ -6,10 +6,12 @@ Any image of PYNQ 2.7 or newer for the PYNQ-Z2 works. Connect the board to the n
 
 ```bash
 cd /home/xilinx/jupyter_notebooks
-git clone https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision y8mix && cd y8mix
+git clone --depth 1 https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision y8mix && cd y8mix
 python3 pynq/setup_board.py                 # compiles the C++ engine, downloads the test pictures of MNIST and Fashion-MNIST
 python3 pynq/setup_board.py cifar10         # more pictures: 170 MB are downloaded, 30 MB are kept
 ```
+
+Without git, the file `y8mix-board.zip` of the [latest release](https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/releases) contains everything that the board needs: upload it in Jupyter and unpack it with `python3 -m zipfile -e y8mix-board.zip .` in the terminal.
 
 Over ssh there is one step more: `sudo -i`, then `source /etc/profile.d/pynq_venv.sh`.
 
@@ -20,15 +22,16 @@ python3 pynq/run.py mnist_w8a8 fashion_w8a8 --processor                    # eve
 python3 pynq/run.py mnist_w8a8 mnist_w4a4 --array packed --compare         # the logic, and the processor next to it
 python3 pynq/run.py fashion_w8a8 fashion_planes --array planes
 python3 pynq/run.py cifar10_w8a8 --sections 2                              # two sections in the logic, three on the processor
-python3 pynq/run.py cifar10_w4a4 --photos cat.jpg truck.jpg                # your own pictures
+python3 pynq/run.py cifar10_packed --photos pynq/pictures/*.png            # ten pictures that lie here, or your own
 ```
 
 The last column of the output, `same sums`, is the important one. It compares every sum of every picture between the ways of computing it.
 
-Four notebooks tell the same story step by step, with every intermediate number visible:
+Five notebooks tell the same story step by step, with every intermediate number visible:
 
 | notebook | content |
 |---|---|
+| [`0_try_it_in_the_browser.ipynb`](../pynq/notebooks/0_try_it_in_the_browser.ipynb) | without a board: ten pictures through the simulated overlay, and what happens if one bit is wrong |
 | [`1_on_the_processor.ipynb`](../pynq/notebooks/1_on_the_processor.ipynb) | the classifier in Python, NumPy and C++ |
 | [`2_first_layer_in_the_logic.ipynb`](../pynq/notebooks/2_first_layer_in_the_logic.ipynb) | registers, buffers, one transfer by hand, every layer compared |
 | [`3_simple_datasets.ipynb`](../pynq/notebooks/3_simple_datasets.ipynb) | digits and clothes, three arrays, five precisions |
@@ -49,7 +52,7 @@ Another array is another word in the first line, another assignment of bits anot
 
 ## 14.4 What to measure first
 
-The numbers of this repository come from simulation and from the analysis of the placed designs. On a board, measure in this order:
+The numbers of this repository come from simulation and from the analysis of the placed designs. `python3 pynq/report.py` puts the first six questions to a board in two minutes; [Section 14.5](#145-reports-from-boards) collects the answers. By hand, measure in this order:
 
 1. **The identification**: `board.mmio.read(0x60)` must be `0x4D583801`, `…02` or `…03`. Then the bitstream is loaded, and the clock of the logic and the registers work.
 2. **The sums**: `--compare`. They must be equal to those of the processor for every picture.
@@ -61,7 +64,20 @@ The numbers of this repository come from simulation and from the analysis of the
 
 `--save board.json` writes the table into `results/`.
 
-## 14.5 If something does not work
+## 14.5 Reports from boards
+
+```bash
+python3 pynq/report.py          # the three overlays, two minutes
+```
+
+The program writes a page in Markdown: versions of PYNQ, Linux and Python; for every overlay and network the sums, the clocks next to those of the simulation, the time until Python has the answer, pictures per second in one transfer, the time of the ARM cores; and the highest step of the clock at which every sum is still right. It contains no
+names and no addresses, and nothing is sent by itself. [This form](https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/issues/new?template=board.yml) takes it, and it becomes a row here.
+
+| board | PYNQ | sums | clocks against the simulation | `cifar10_planes`: logic | until Python has the sums | ARM cores | highest clock with right sums: `fixed`, `packed`, `planes` | from |
+|---|---|---|---|---:|---:|---:|---|---|
+| *the first row is free* | | | | | | | | |
+
+## 14.6 If something does not work
 
 | what you see | why, and what to do |
 |---|---|
@@ -73,9 +89,9 @@ The numbers of this repository come from simulation and from the analysis of the
 | sums differ, clocks are right | the clock of the logic is too fast for this board: `--mhz 80` |
 | the engine starts, but nothing arrives | the data port has 32 instead of 64 bits; `Board` corrects this, your own loader has to do it as well |
 
-## 14.6 Building the overlays
+## 14.7 Building the overlays
 
-The three overlays are built by [`overlay/build.sh`](../overlay/README.md) with open-source tools, on a PC or by GitHub ([`overlay.yml`](../.github/workflows/overlay.yml)):
+The three overlays are built by [`overlay/build.sh`](../overlay/README.md) with open-source tools, on a PC or by GitHub ([`overlay.yml`](../.github/workflows/overlay.yml), also in [your fork](16-make-it-yours.md#163-your-arithmetic)):
 
 ```bash
 overlay/build.sh packed 125 3        # target in MHz, seed: Verilog -> synthesis -> placement and routing -> .bit and .hwh; 10 to 20 minutes

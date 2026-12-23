@@ -1,10 +1,27 @@
-# Builds the bitstreams for the PYNQ-Z2 on GitHub's runners, with open-source tools only: Yosys, nextpnr, Project X-Ray. overlay/jobs.json lists what to build; a push
-# that changes it, or "Run workflow", starts all builds side by side. The .bit and .hwh files are artifacts of the run.
+# From Verilog to bitstreams on GitHub's runners, with open-source tools only: Yosys, nextpnr, Project X-Ray. No Vivado, no licence, and it works in a fork.
+#
+#   push, only rtl/mx_array_own.v changed     builds the array of your own
+#   push, other Verilog or overlay/jobs.json  builds everything in overlay/jobs.json, side by side
+#   "Run workflow"                            builds what you choose
+#
+# Every file is taken apart again, and the gates in it classify pictures. The .bit and .hwh files are artifacts of the run; its page shows size and clock.
 name: overlay
 on:
   workflow_dispatch:
+    inputs:
+      design:
+        description: which array
+        type: choice
+        options: [own, fixed, packed, planes, everything in overlay/jobs.json]
+        default: own
+      mhz:
+        description: clock that the tools aim at, in MHz (the board uses 100)
+        default: "125"
+      seed:
+        description: seed of the placement; another number gives another clock rate
+        default: "1"
   push:
-    paths: [overlay/jobs.json]
+    paths: [overlay/jobs.json, overlay/rtl/**, overlay/build.sh, overlay/nextpnr.patch, overlay/pynq_z2.xdc, "rtl/*.v"]
 permissions:
   contents: read
 jobs:
@@ -15,8 +32,27 @@ jobs:
       jobs: ${{ steps.read.outputs.jobs }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - id: read
-        run: echo "jobs=$(jq -c . overlay/jobs.json)" >> "$GITHUB_OUTPUT"
+        name: What is to build?
+        env:
+          DESIGN: ${{ inputs.design }}
+          MHZ: ${{ inputs.mhz }}
+          SEED: ${{ inputs.seed }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          all=$(jq -c . overlay/jobs.json)
+          one() { jq -nc --arg d "$1" --argjson m "$2" --argjson s "$3" '[{design: $d, mhz: $m, seed: $s}]'; }
+          if [ -n "$DESIGN" ]; then
+            case $DESIGN in every*) jobs=$all ;; *) jobs=$(one "$DESIGN" "$MHZ" "$SEED") ;; esac
+          else
+            git cat-file -e "$BEFORE" 2>/dev/null || BEFORE=HEAD~1
+            changed=$(git diff --name-only "$BEFORE" HEAD -- overlay rtl | grep -v '\.md$')
+            if [ "$changed" = rtl/mx_array_own.v ]; then jobs=$(jq -c 'map(select(.design == "own"))' <<< "$all"); else jobs=$all; fi
+          fi
+          echo "$jobs"
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
       - id: cache
         uses: actions/cache@v5
         with:
@@ -63,11 +99,11 @@ jobs:
           repository: openXC7/prjxray-db
           ref: 8d6875ce04dbc9917aae791811e2fa4a72217ab4
           path: prjxray-db
-      - name: Install Yosys and NumPy
+      - name: Install Yosys, Verilator and the Python packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y yosys libboost-program-options1.83.0 libboost-iostreams1.83.0 libpython3.12
-          pip install numpy
+          sudo apt-get install -y yosys verilator libboost-program-options1.83.0 libboost-iostreams1.83.0 libpython3.12
+          pip install -r requirements.txt
       - name: Verilog to bitstream
         env:
           NEXTPNR: /home/runner/nextpnr/bin/nextpnr-himbaechel
@@ -75,8 +111,14 @@ jobs:
       - name: Reports
         if: always()
         run: |
+          python overlay/summary.py --page build/overlay >> "$GITHUB_STEP_SUMMARY"
           tail -40 build/overlay/*/pnr.log || true
           gzip -9 -k build/overlay/*/placed.json || true
+      - name: The gates in the file classify pictures
+        run: |
+          python pynq/setup_board.py
+          python sim/test_bitstream.py build/overlay/*/y8mix_${{ matrix.job.design }}.bit --database prjxray-db
+          echo "The gates read back from \`y8mix_${{ matrix.job.design }}.bit\` gave the right sums for every test picture." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
