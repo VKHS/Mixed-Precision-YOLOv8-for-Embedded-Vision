@@ -1,0 +1,474 @@
+Info: Using uarch 'xilinx' for device 'xc7z020clg400-1'
+
+Info: Parsing XDC file...
+Info: Packing constants..
+Info: Inserting IO buffers..
+Info:     IO port 'led[3]' driven by OBUF '$iopadmap$mx_overlay.led_3'
+Info:     IO port 'led[2]' driven by OBUF '$iopadmap$mx_overlay.led_2'
+Info:     IO port 'led[1]' driven by OBUF '$iopadmap$mx_overlay.led_1'
+Info:     IO port 'led[0]' driven by OBUF '$iopadmap$mx_overlay.led'
+Info:     IO port 'lamp[2]' driven by OBUF '$iopadmap$mx_overlay.lamp_2'
+Info:     IO port 'lamp[1]' driven by OBUF '$iopadmap$mx_overlay.lamp_1'
+Info:     IO port 'lamp[0]' driven by OBUF '$iopadmap$mx_overlay.lamp'
+Info:     Constraining 'led[3]' to pad 'X186Y48/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'led[2]' to pad 'X186Y44/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'led[1]' to pad 'X186Y65/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'led[0]' to pad 'X186Y65/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'lamp[2]' to pad 'X186Y46/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'lamp[1]' to pad 'X186Y44/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'lamp[0]' to pad 'X186Y34/IOB_X0Y1.IOB33M.PAD'
+Info: Generating output buffer for '$iopadmap$mx_overlay.led_3'
+Info: Generating output buffer for '$iopadmap$mx_overlay.led_2'
+Info: Generating output buffer for '$iopadmap$mx_overlay.led_1'
+Info: Generating output buffer for '$iopadmap$mx_overlay.led'
+Info: Generating output buffer for '$iopadmap$mx_overlay.lamp_2'
+Info: Generating output buffer for '$iopadmap$mx_overlay.lamp_1'
+Info: Generating output buffer for '$iopadmap$mx_overlay.lamp'
+Info:     Created 7 PAD cells from:
+Info:              7x PAD
+Info:     Created 1 PS7_PS7 cells from:
+Info:              1x PS7
+Info: Preparing clocking...
+Info: Packing constants..
+Info: Packing IOLOGIC...
+Info: Packing PLLs...
+Info: Packing global buffers...
+Info:     Constrained BUFGCTRL 'u_bufg' to bel 'X87Y103/BUFGCTRL_X0Y0.BUFGCTRL' based on dedicated routing
+Info: Generating derived timing constraints...
+Info: Packing MUX[789]s..
+Info:     Created 53 feed-through LUTs from MUXF trees
+Info: Packing carries..
+Info:     Created 39 feed-through LUTs from MUXCY entries
+Info:     Grouped 2916 MUXCYs and 2916 XORCYs into 274 chains
+Info:     Created 3894 feed-through LUTs from carry chains
+Info:     Blasted 0 non-chain MUXCYs and 4 non-chain XORCYs to soft logic
+Info:     Created 231 SLICE_LUTX cells from:
+Info:            231x SRL16E
+Info: Packing LUTs..
+Info:     Created 12595 SLICE_LUTX cells from:
+Info:           4370x LUT1
+Info:           1507x LUT2
+Info:           2526x LUT3
+Info:            963x LUT4
+Info:           1024x LUT5
+Info:           2205x LUT6
+Info: Packing DRAM..
+Info:     Transformed 0 tied-low DRAM address inputs to be tied-high
+Info:     Created 616 SLICE_LUTX cells from:
+Info:            440x RAM32M
+Info:            176x RAM64M
+Info: Packing BRAM..
+Info: Packing DSPs..
+Info:     Created 144 DSP48E1_DSP48E1 cells from:
+Info:            144x DSP48E1
+Info: Found 112 cascaded DSP from 32 roots
+Info: Packing flipflops..
+Info:     Created 9928 SLICE_FFX cells from:
+Info:           9921x FDRE
+Info:              7x FDSE
+Info:     Created 146 SELMUX2_1 cells from:
+Info:            114x MUXF7
+Info:             32x MUXF8
+Info: Constrained 6247 LUTFF pairs.
+Info: Checksum: 0x10985314
+
+Info: Device utilisation:
+Info: 	          SLICE_LUTX:   13442/ 106400    12%
+Info: 	           SLICE_FFX:    9928/ 106400     9%
+Info: 	              CARRY4:     768/  13300     5%
+Info: 	          PSEUDO_GND:       1/      1   100%
+Info: 	          PSEUDO_VCC:       1/      1   100%
+Info: 	               HARD0:       0/   1584     0%
+Info: 	   RAMB18E1_RAMB18E1:      22/    280     7%
+Info: 	   FIFO18E1_FIFO18E1:       0/    140     0%
+Info: 	RAMBFIFO36E1_RAMBFIFO36E1:       0/    140     0%
+Info: 	   RAMB36E1_RAMB36E1:      96/    140    68%
+Info: 	     DSP48E1_DSP48E1:     144/    220    65%
+Info: 	                 PAD:       7/    125     5%
+Info: 	       IOB33M_OUTBUF:       0/     96     0%
+Info: 	       IOB33S_OUTBUF:       0/     96     0%
+Info: 	        IOB33_OUTBUF:       7/    200     3%
+Info: 	     IOB33M_INBUF_EN:       0/     96     0%
+Info: 	     IOB33S_INBUF_EN:       0/     96     0%
+Info: 	      IOB33_INBUF_EN:       0/    200     0%
+Info: 	IOB33M_TERM_OVERRIDE:       0/     96     0%
+Info: 	IOB33S_TERM_OVERRIDE:       0/     96     0%
+Info: 	 IOB33_TERM_OVERRIDE:       0/    200     0%
+Info: 	       PULL_OR_KEEP1:       0/    392     0%
+Info: 	   IDELAYE2_IDELAYE2:       0/    200     0%
+Info: 	        OLOGICE3_TFF:       0/    200     0%
+Info: 	      OLOGICE3_OUTFF:       0/    200     0%
+Info: 	       OLOGICE3_MISR:       0/    200     0%
+Info: 	 OSERDESE2_OSERDESE2:       0/    200     0%
+Info: 	        ILOGICE3_IFF:       0/    200     0%
+Info: 	ILOGICE3_ZHOLD_DELAY:       0/    200     0%
+Info: 	 ISERDESE2_ISERDESE2:       0/    200     0%
+Info: 	         BUFIO_BUFIO:       0/     16     0%
+Info: 	IDELAYCTRL_IDELAYCTRL:       0/      4     0%
+Info: 	            BUFGCTRL:       1/     32     3%
+Info: 	             PS7_PS7:       1/      1   100%
+Info: 	           BUFG_BUFG:       0/     32     0%
+Info: 	            INVERTER:       0/     96     0%
+Info: 	MMCME2_ADV_MMCME2_ADV:       0/      4     0%
+Info: 	        OLOGICE2_TFF:       0/    200     0%
+Info: 	      OLOGICE2_OUTFF:       0/    200     0%
+Info: 	 PLLE2_ADV_PLLE2_ADV:       0/      4     0%
+Info: 	           SELMUX2_1:     146/  40700     0%
+Info: 	               BSCAN:       0/      4     0%
+Info: 	   DCIRESET_DCIRESET:       0/      1     0%
+Info: 	 FRAME_ECC_FRAME_ECC:       0/      1     0%
+Info: 	           ICAP_ICAP:       0/      2     0%
+Info: 	     STARTUP_STARTUP:       0/      1     0%
+Info: 	USR_ACCESS_USR_ACCESS:       0/      1     0%
+Info: 	   DNA_PORT_DNA_PORT:       0/      1     0%
+Info: 	 EFUSE_USR_EFUSE_USR:       0/      1     0%
+Info: 	       BUFHCE_BUFHCE:       0/     72     0%
+Info: 	        ILOGICE2_IFF:       0/    200     0%
+Info: 	       OLOGICE2_MISR:       0/    200     0%
+
+Info: Indexed 276 control sets.
+Info: Running Static placer...
+Info: ⌁ bel grid 187x156, placer grid 76x154...
+Info: ⌁ initialising bels...
+Info: ⌁ initialising cells...
+Info: ⌁ inserting dark nodes...
+Info: ⌁   group RAM inserted a total of 62127 dark nodes
+Info: ⌁   group DSP inserted a total of 62898 dark nodes
+Info: ⌁ inserting spacers...
+Info: ⌁   group COMB pre-spacer utilisation 27.53% (target 70.00%)
+Info: ⌁   group COMB inserted a total of 22591 spacers
+Info: ⌁   group FF pre-spacer utilisation 26.13% (target 70.00%)
+Info: ⌁   group FF inserted a total of 23340 spacers
+Info: ⌁   group RAM pre-spacer utilisation 76.43% (target 70.00%)
+Info: ⌁   group DSP pre-spacer utilisation 65.45% (target 70.00%)
+Info: ⌁   group DSP inserted a total of 9 spacers
+Info: initial density penalty: 0.000016
+Info: initial steplen=0.010000 next steplen = 0.843768
+Info: iter=0 steplen=0.843768 a=1.000000 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 36031584 hpwl: 58712
+Info:    overlap: COMB=99.5%, FF=99.4%, RAM=97.4%, DSP=97.2%
+Info: iter=10 steplen=0.789934 a=6.463116 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 33283106 hpwl: 29019
+Info:    overlap: COMB=99.3%, FF=99.0%, RAM=97.8%, DSP=97.2%
+Info: iter=20 steplen=0.772577 a=11.609499 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 30876198 hpwl: 26407
+Info:    overlap: COMB=98.9%, FF=98.5%, RAM=97.8%, DSP=97.2%
+Info: iter=30 steplen=0.813806 a=16.700390 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 29431796 hpwl: 25551
+Info:    overlap: COMB=98.4%, FF=97.8%, RAM=97.8%, DSP=97.2%
+Info: iter=40 steplen=0.852360 a=21.766623 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 28935218 hpwl: 24392
+Info:    overlap: COMB=97.8%, FF=97.2%, RAM=97.8%, DSP=96.5%
+Info: iter=50 steplen=0.838522 a=26.818802 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 27816794 hpwl: 23058
+Info:    overlap: COMB=97.3%, FF=96.7%, RAM=97.8%, DSP=96.5%
+Info: iter=60 steplen=0.775625 a=31.861877 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 26860862 hpwl: 22603
+Info:    overlap: COMB=97.1%, FF=96.8%, RAM=97.8%, DSP=97.0%
+Info: iter=70 steplen=0.774763 a=36.898563 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 27192326 hpwl: 22729
+Info:    overlap: COMB=96.8%, FF=96.5%, RAM=97.8%, DSP=96.5%
+Info: iter=80 steplen=0.765884 a=41.930519 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 25917422 hpwl: 22638
+Info:    overlap: COMB=97.1%, FF=96.8%, RAM=97.8%, DSP=96.1%
+Info: iter=90 steplen=0.713627 a=46.958832 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 24766402 hpwl: 23379
+Info:    overlap: COMB=97.0%, FF=96.8%, RAM=97.8%, DSP=95.1%
+Info: iter=100 steplen=0.674553 a=51.984253 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 22834158 hpwl: 24583
+Info:    overlap: COMB=97.0%, FF=96.7%, RAM=97.2%, DSP=95.4%
+Info: iter=110 steplen=0.635446 a=57.007309 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 21272118 hpwl: 26714
+Info:    overlap: COMB=96.8%, FF=96.5%, RAM=96.7%, DSP=95.6%
+Info: iter=120 steplen=0.621187 a=62.028416 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 20165396 hpwl: 28736
+Info:    overlap: COMB=96.3%, FF=95.8%, RAM=94.9%, DSP=95.6%
+Info: iter=130 steplen=0.626673 a=67.047867 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 19195190 hpwl: 30186
+Info:    overlap: COMB=95.9%, FF=95.4%, RAM=94.7%, DSP=94.9%
+Info: iter=140 steplen=0.624523 a=72.065910 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 18369416 hpwl: 31626
+Info:    overlap: COMB=95.8%, FF=95.6%, RAM=94.1%, DSP=94.0%
+Info: iter=150 steplen=0.637029 a=77.082741 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 17428450 hpwl: 33418
+Info:    overlap: COMB=95.5%, FF=94.9%, RAM=92.8%, DSP=93.1%
+Info: iter=160 steplen=0.632046 a=82.098495 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 16125880 hpwl: 35767
+Info:    overlap: COMB=94.6%, FF=94.5%, RAM=91.4%, DSP=89.8%
+Info: iter=170 steplen=0.696083 a=87.113312 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 15497204 hpwl: 38025
+Info:    overlap: COMB=94.0%, FF=93.4%, RAM=89.4%, DSP=89.6%
+Info: iter=180 steplen=0.735852 a=92.127312 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 14418059 hpwl: 40111
+Info:    overlap: COMB=93.2%, FF=93.1%, RAM=87.9%, DSP=89.6%
+Info: iter=190 steplen=0.855275 a=97.140572 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 13760171 hpwl: 42084
+Info:    overlap: COMB=92.6%, FF=92.4%, RAM=84.6%, DSP=88.2%
+Info: iter=200 steplen=0.925490 a=102.153145 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 12396399 hpwl: 44491
+Info:    overlap: COMB=92.2%, FF=91.6%, RAM=81.9%, DSP=85.9%
+Info: iter=210 steplen=0.913806 a=107.165123 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 11348807 hpwl: 47477
+Info:    overlap: COMB=91.7%, FF=91.1%, RAM=78.8%, DSP=85.4%
+Info: iter=220 steplen=0.978550 a=112.176537 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 10161338 hpwl: 51175
+Info:    overlap: COMB=90.3%, FF=89.6%, RAM=74.6%, DSP=81.2%
+Info: iter=230 steplen=1.088259 a=117.187462 penalty=[0.00, 0.00, 0.00, 0.00]
+Info:    system potential: 8908579 hpwl: 55888
+Info:    overlap: COMB=88.8%, FF=87.9%, RAM=72.3%, DSP=75.0%
+Info: iter=240 steplen=1.162580 a=122.197929 penalty=[0.01, 0.01, 0.01, 0.01]
+Info:    system potential: 7696384 hpwl: 61941
+Info:    overlap: COMB=86.6%, FF=86.2%, RAM=62.0%, DSP=69.0%
+Info: iter=250 steplen=1.279235 a=127.207970 penalty=[0.01, 0.01, 0.01, 0.01]
+Info:    system potential: 6690412 hpwl: 69185
+Info:    overlap: COMB=83.7%, FF=82.7%, RAM=50.8%, DSP=61.8%
+Info: iter=260 steplen=1.231286 a=132.217606 penalty=[0.01, 0.01, 0.01, 0.01]
+Info:    system potential: 5722614 hpwl: 77243
+Info:    overlap: COMB=81.0%, FF=79.7%, RAM=45.6%, DSP=56.9%
+Info: iter=270 steplen=1.165531 a=137.226898 penalty=[0.01, 0.01, 0.01, 0.01]
+Info:    system potential: 4993311 hpwl: 85982
+Info:    overlap: COMB=77.2%, FF=76.0%, RAM=36.9%, DSP=47.9%
+Info: iter=280 steplen=1.069591 a=142.235855 penalty=[0.02, 0.02, 0.02, 0.02]
+Info:    system potential: 4403751 hpwl: 95976
+Info:    overlap: COMB=74.4%, FF=72.4%, RAM=26.8%, DSP=45.1%
+Info: iter=290 steplen=1.016957 a=147.244492 penalty=[0.02, 0.02, 0.02, 0.02]
+Info:    system potential: 3782108 hpwl: 107618
+Info:    overlap: COMB=71.4%, FF=68.0%, RAM=22.3%, DSP=39.8%
+Info: iter=300 steplen=0.996667 a=152.252853 penalty=[0.03, 0.03, 0.03, 0.03]
+Info:    system potential: 3211825 hpwl: 120093
+Info:    overlap: COMB=68.1%, FF=63.6%, RAM=20.2%, DSP=34.0%
+Info: iter=310 steplen=1.197961 a=157.260956 penalty=[0.03, 0.03, 0.03, 0.03]
+Info:    system potential: 2587104 hpwl: 134325
+Info:    overlap: COMB=64.6%, FF=58.7%, RAM=14.5%, DSP=23.6%
+Info: Strict legalising 168 cells...
+Info: HPWL after legalise: 422156.937500 (delta: 279903.312500)
+Info: iter=320 steplen=2.479359 a=162.268799 penalty=[0.04, 0.04, 0.04, 0.04]
+Info:    system potential: 1364238 hpwl: 396417
+Info:    overlap: COMB=58.7%, FF=54.8%, RAM=0.0%, DSP=0.0%
+Info: iter=330 steplen=2.144473 a=167.276382 penalty=[0.05, 0.05, 0.05, 0.05]
+Info:    system potential: 776799 hpwl: 367774
+Info:    overlap: COMB=44.9%, FF=39.1%, RAM=0.0%, DSP=0.0%
+Info: iter=340 steplen=1.892870 a=172.283768 penalty=[0.07, 0.07, 0.07, 0.07]
+Info:    system potential: 521780 hpwl: 370005
+Info:    overlap: COMB=41.2%, FF=33.7%, RAM=0.0%, DSP=0.0%
+Info: iter=350 steplen=1.906750 a=177.290939 penalty=[0.09, 0.09, 0.09, 0.09]
+Info:    system potential: 405125 hpwl: 370083
+Info:    overlap: COMB=40.0%, FF=31.6%, RAM=0.0%, DSP=0.0%
+Info: iter=360 steplen=1.892615 a=182.297882 penalty=[0.11, 0.11, 0.11, 0.11]
+Info:    system potential: 331056 hpwl: 367958
+Info:    overlap: COMB=39.7%, FF=31.1%, RAM=0.0%, DSP=0.0%
+Info: iter=370 steplen=1.970646 a=187.304642 penalty=[0.14, 0.14, 0.14, 0.14]
+Info:    system potential: 241965 hpwl: 368483
+Info:    overlap: COMB=37.5%, FF=28.3%, RAM=0.0%, DSP=0.0%
+Info: iter=380 steplen=1.955701 a=192.311218 penalty=[0.19, 0.19, 0.19, 0.19]
+Info:    system potential: 188442 hpwl: 366799
+Info:    overlap: COMB=35.4%, FF=25.0%, RAM=0.0%, DSP=0.0%
+Info: iter=390 steplen=1.701125 a=197.317673 penalty=[0.24, 0.24, 0.24, 0.24]
+Info:    system potential: 136220 hpwl: 366465
+Info:    overlap: COMB=32.2%, FF=22.9%, RAM=0.0%, DSP=0.0%
+Info: iter=400 steplen=1.732199 a=202.323944 penalty=[0.30, 0.30, 0.30, 0.30]
+Info:    system potential: 78379 hpwl: 368564
+Info:    overlap: COMB=29.0%, FF=19.8%, RAM=0.0%, DSP=0.0%
+Info: iter=410 steplen=1.720855 a=207.330063 penalty=[0.39, 0.39, 0.39, 0.39]
+Info:    system potential: 58675 hpwl: 369432
+Info:    overlap: COMB=26.0%, FF=16.8%, RAM=0.0%, DSP=0.0%
+Info: iter=420 steplen=1.730997 a=212.336014 penalty=[0.50, 0.50, 0.50, 0.50]
+Info:    system potential: 49143 hpwl: 368980
+Info:    overlap: COMB=24.0%, FF=12.7%, RAM=0.0%, DSP=0.0%
+Info: iter=430 steplen=1.684008 a=217.341812 penalty=[0.64, 0.64, 0.64, 0.64]
+Info:    system potential: 35259 hpwl: 370123
+Info:    overlap: COMB=21.0%, FF=10.9%, RAM=0.0%, DSP=0.0%
+Info: iter=440 steplen=1.543575 a=222.347504 penalty=[0.81, 0.81, 0.81, 0.81]
+Info:    system potential: 24584 hpwl: 371755
+Info:    overlap: COMB=17.4%, FF=8.7%, RAM=0.0%, DSP=0.0%
+Info: iter=450 steplen=1.430132 a=227.353073 penalty=[1.04, 1.04, 1.04, 1.04]
+Info:    system potential: 18623 hpwl: 373150
+Info:    overlap: COMB=14.4%, FF=6.2%, RAM=0.0%, DSP=0.0%
+Info: iter=460 steplen=1.434900 a=232.358536 penalty=[1.33, 1.33, 1.33, 1.33]
+Info:    system potential: 13373 hpwl: 374450
+Info:    overlap: COMB=11.5%, FF=4.8%, RAM=0.0%, DSP=0.0%
+Info: iter=470 steplen=1.259048 a=237.363861 penalty=[1.71, 1.71, 1.71, 1.71]
+Info:    system potential: 10822 hpwl: 375622
+Info:    overlap: COMB=10.0%, FF=3.6%, RAM=0.0%, DSP=0.0%
+Info: final iter=472 system potential: 10166 hpwl: 375960
+Info: Strict legalising 10881 cells...
+Info: HPWL after legalise: 477254.000000 (delta: 101294.187500)
+Info: Static Placer Time: 26.71s
+
+Info: Running simulated annealing placer for refinement.
+Info:   at iteration #1: temp = 0.000002, timing cost = 274, wirelen = 740617
+Info:   at iteration #5: temp = 0.000002, timing cost = 177, wirelen = 678103
+Info:   at iteration #10: temp = 0.000001, timing cost = 160, wirelen = 653514
+Info:   at iteration #15: temp = 0.000001, timing cost = 162, wirelen = 628600
+Info:   at iteration #20: temp = 0.000001, timing cost = 153, wirelen = 617116
+Info:   at iteration #25: temp = 0.000001, timing cost = 155, wirelen = 612686
+Info:   at iteration #30: temp = 0.000001, timing cost = 156, wirelen = 610370
+Info:   at iteration #35: temp = 0.000000, timing cost = 156, wirelen = 609105
+Info:   at iteration #40: temp = 0.000000, timing cost = 155, wirelen = 608185
+Info:   at iteration #45: temp = 0.000000, timing cost = 155, wirelen = 607689
+Info:   at iteration #50: temp = 0.000000, timing cost = 155, wirelen = 607274
+Info:   at iteration #55: temp = 0.000000, timing cost = 155, wirelen = 607038
+Info:   at iteration #60: temp = 0.000000, timing cost = 155, wirelen = 606893
+Info:   at iteration #65: temp = 0.000000, timing cost = 154, wirelen = 606796
+Info:   at iteration #67: temp = 0.000000, timing cost = 154, wirelen = 606764 
+Info: SA placement time 117.02s
+
+Info: Estimated post-place max frequency for clock 'clk': 112.69 MHz (FAIL at 125.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: times are in ps
+Info:          * represents 51 endpoint(s)
+Info:          + represents [1,51) endpoint(s)
+Info: [  -874,   -477) |+
+Info: [  -477,    -80) |+
+Info: [   -80,    317) |+
+Info: [   317,    714) |+
+Info: [   714,   1111) |*+
+Info: [  1111,   1508) |+
+Info: [  1508,   1905) |+
+Info: [  1905,   2302) |+
+Info: [  2302,   2699) |*+
+Info: [  2699,   3096) |***+
+Info: [  3096,   3493) |********+
+Info: [  3493,   3890) |*****************+
+Info: [  3890,   4287) |**************************+
+Info: [  4287,   4684) |*****************************+
+Info: [  4684,   5081) |*****************************+
+Info: [  5081,   5478) |*********************************+
+Info: [  5478,   5875) |**********************************************+
+Info: [  5875,   6272) |********************************************************+
+Info: [  6272,   6669) |************************************************************ 
+Info: [  6669,   7066) |**********************************************+
+Info: Checksum: 0x6d316864
+Info: Running post-placement legalisation...
+Info: Tieing unused PS7 inputs to constants...
+Info: Routing global clocks...
+Info:     routing clock 'clk'
+Info: Running router2...
+Info: Setting up routing resources...
+Info: Running main router loop...
+Info:     iter=1 wires=581836 overused=16463 overuse=17524 archfail=NA
+Info:     iter=2 wires=592871 overused=2454 overuse=2456 archfail=NA
+Info:     iter=3 wires=594344 overused=262 overuse=262 archfail=NA
+Info:     iter=4 wires=594524 overused=44 overuse=44 archfail=NA
+Info:     iter=5 wires=594571 overused=6 overuse=6 archfail=NA
+Info:     iter=6 wires=594575 overused=2 overuse=2 archfail=NA
+Info:     iter=7 wires=594577 overused=0 overuse=0 archfail=0
+Info: Checksum: 0x268d0d31
+Info: Router2 time 166.48s
+
+Info: Critical path report for clock 'clk' (posedge -> posedge):
+Info:       type curr  total name
+Info:   clk-to-q  0.35  0.35 Source u_pl.u_core.u_control.$auto$ff.cc:266:slice$122004.Q
+Info:    routing  1.39  1.74 Net u_pl.u_core.u_control.memory[0] (54,46) -> (53,77)
+Info:                          Sink u_pl.u_core.u_control.$abc$145573$auto$blifparse.cc:525:parse_blif$145957.A1
+Info:                          Defined in:
+Info:                               rtl/mx_control.v:103.17-103.23
+Info:      logic  0.12  1.87 Source u_pl.u_core.u_control.$abc$145573$auto$blifparse.cc:525:parse_blif$145957.O6
+Info:    routing  0.00  1.87 Net u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.BB[0] (53,77) -> (53,77)
+Info:                          Sink u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[0].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.S0
+Info:                          Defined in:
+Info:                               rtl/mx_control.v:0.0-0.0
+Info:                               /usr/bin/../share/yosys/xilinx/arith_map.v:128.21-128.23
+Info:      logic  0.49  2.35 Source u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[0].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.CO3
+Info:    routing  0.06  2.41 Net u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.CO[3] (53,77) -> (53,76)
+Info:                          Sink u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[1].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.CIN
+Info:                          Defined in:
+Info:                               rtl/mx_control.v:0.0-0.0
+Info:                               /usr/bin/../share/yosys/xilinx/arith_map.v:116.23-116.25
+Info:      logic  0.12  2.53 Source u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[1].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.CO3
+Info:    routing  0.06  2.59 Net u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.CO[7] (53,76) -> (53,75)
+Info:                          Sink u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[2].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.CIN
+Info:                          Defined in:
+Info:                               rtl/mx_control.v:0.0-0.0
+Info:                               /usr/bin/../share/yosys/xilinx/arith_map.v:116.23-116.25
+Info:      logic  0.12  2.71 Source u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[2].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.CO3
+Info:    routing  0.06  2.77 Net u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.CO[11] (53,75) -> (53,74)
+Info:                          Sink u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[3].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.CIN
+Info:                          Defined in:
+Info:                               rtl/mx_control.v:0.0-0.0
+Info:                               /usr/bin/../share/yosys/xilinx/arith_map.v:116.23-116.25
+Info:      logic  0.12  2.88 Source u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[3].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.CO3
+Info:    routing  0.06  2.94 Net u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.CO[15] (53,74) -> (53,73)
+Info:                          Sink u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[4].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.CIN
+Info:                          Defined in:
+Info:                               rtl/mx_control.v:0.0-0.0
+Info:                               /usr/bin/../share/yosys/xilinx/arith_map.v:116.23-116.25
+Info:      logic  0.12  3.06 Source u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[4].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.CO3
+Info:    routing  0.06  3.12 Net u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.CO[19] (53,73) -> (53,72)
+Info:                          Sink u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[5].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.CIN
+Info:                          Defined in:
+Info:                               rtl/mx_control.v:0.0-0.0
+Info:                               /usr/bin/../share/yosys/xilinx/arith_map.v:116.23-116.25
+Info:      logic  0.12  3.24 Source u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[5].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.CO3
+Info:    routing  0.06  3.30 Net u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.CO[23] (53,72) -> (53,71)
+Info:                          Sink u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[6].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.CIN
+Info:                          Defined in:
+Info:                               rtl/mx_control.v:0.0-0.0
+Info:                               /usr/bin/../share/yosys/xilinx/arith_map.v:116.23-116.25
+Info:      logic  0.12  3.42 Source u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[6].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.CO3
+Info:    routing  0.06  3.48 Net u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.CO[27] (53,71) -> (53,70)
+Info:                          Sink u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[7].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.CIN
+Info:                          Defined in:
+Info:                               rtl/mx_control.v:0.0-0.0
+Info:                               /usr/bin/../share/yosys/xilinx/arith_map.v:116.23-116.25
+Info:      logic  0.32  3.80 Source u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.genblk1.slice[7].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.O1
+Info:    routing  0.49  4.29 Net u_pl.u_core.u_control.$auto$alumacc.cc:485:replace_alu$23505.Y[29] (53,70) -> (53,71)
+Info:                          Sink u_pl.u_core.u_control.$abc$145573$auto$blifparse.cc:525:parse_blif$145647.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.lut1.A6
+Info:                          Defined in:
+Info:                               rtl/mx_control.v:0.0-0.0
+Info:                               /usr/bin/../share/yosys/xilinx/arith_map.v:112.26-112.27
+Info:      logic  0.12  4.41 Source u_pl.u_core.u_control.$abc$145573$auto$blifparse.cc:525:parse_blif$145647.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.lut1.O6
+Info:    routing  0.00  4.41 Net u_pl.u_core.u_control.$abc$145573$auto$blifparse.cc:525:parse_blif$145647.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.f1 (53,71) -> (53,71)
+Info:                          Sink u_pl.u_core.u_control.$abc$145573$auto$blifparse.cc:525:parse_blif$145647.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.mux7.1
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/xilinx/lut_map.v:78.16-78.18
+Info:      logic  0.22  4.64 Source u_pl.u_core.u_control.$abc$145573$auto$blifparse.cc:525:parse_blif$145647.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.genblk1.mux7.OUT
+Info:    routing  0.48  5.11 Net u_pl.u_core.u_control.$techmap168817$abc$145573$auto$blifparse.cc:525:parse_blif$145644.A[5] (53,71) -> (53,73)
+Info:                          Sink u_pl.u_core.u_control.$abc$145573$auto$blifparse.cc:525:parse_blif$145644.A6
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  5.24 Source u_pl.u_core.u_control.$abc$145573$auto$blifparse.cc:525:parse_blif$145644.O6
+Info:    routing  0.80  6.04 Net u_pl.u_core.u_control.$techmap168826$abc$145573$auto$blifparse.cc:525:parse_blif$145855.A[2] (53,73) -> (74,73)
+Info:                          Sink u_pl.u_core.u_control.$abc$145573$auto$blifparse.cc:525:parse_blif$145855.A3
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.15  6.19 Source u_pl.u_core.u_control.$abc$145573$auto$blifparse.cc:525:parse_blif$145855.O5
+Info:    routing  0.02  6.21 Net u_pl.u_core.u_control.$abc$145573$techmap$shift$rtl/mx_control.v:0$10894.$1\buffer[10:0][0] (74,73) -> (74,73)
+Info:                          Sink u_pl.u_core.u_control.$auto$ff.cc:266:slice$141584.D
+Info:                          Defined in:
+Info:                               rtl/mx_control.v:0.0-0.0
+Info:                               /usr/bin/../share/yosys/techmap.v:157.2-184.5
+Info:      setup  0.10  6.31 Source u_pl.u_core.u_control.$auto$ff.cc:266:slice$141584.D
+Info: 2.71 ns logic, 3.60 ns routing
+
+Info: Max frequency for clock 'clk': 158.50 MHz (PASS at 125.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: times are in ps
+Info:          * represents 35 endpoint(s)
+Info:          + represents [1,35) endpoint(s)
+Info: [  1691,   1973) |+
+Info: [  1973,   2255) |*+
+Info: [  2255,   2537) |*+
+Info: [  2537,   2819) |***+
+Info: [  2819,   3101) |*****+
+Info: [  3101,   3383) |**********+
+Info: [  3383,   3665) |*************+
+Info: [  3665,   3947) |***************+
+Info: [  3947,   4229) |***********************+
+Info: [  4229,   4511) |******************************+
+Info: [  4511,   4793) |**************************************+
+Info: [  4793,   5075) |**********************************+
+Info: [  5075,   5357) |************************************+
+Info: [  5357,   5639) |**************************************+
+Info: [  5639,   5921) |************************************************+
+Info: [  5921,   6203) |****************************************************+
+Info: [  6203,   6485) |***********************************************************+
+Info: [  6485,   6767) |************************************************************ 
+Info: [  6767,   7049) |******************************************+
+Info: [  7049,   7331) |********+
+Info: Running post-routing legalisation...
+
+Info: Program finished normally.
+place and route: 317 s
