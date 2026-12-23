@@ -1,4 +1,0 @@
-# prefix                     x0 y0  x1  y1
-u_pl.u_core.u_features        0 60 186 156
-u_pl.u_core.u_array          64  0 186 156
-u_pl.u_core                  56  0 186 156

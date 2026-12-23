@@ -36,7 +36,7 @@ A DSP slice multiplies 25 × 18 bits. A product of two bytes uses a fraction of 
 
 **Four products per slice** become possible when pixels and weights both have four bits.
 
-**No multipliers.** A weight of four bits selects which multiples of the pixel are added. Adders are made of look-up tables, and the chip has plenty of those: 256 adder trees take <!-- v:ladder.planes.lut -->22<!-- /v --> thousand of them, and the speed follows the number of bits.
+**No multipliers.** A weight of four bits selects which multiples of the pixel are added. Adders are made of look-up tables, and the chip has plenty of those: 256 adder trees take <!-- v:ladder.planes.lut -->20<!-- /v --> thousand of them, and the speed follows the number of bits.
 
 With two bits the last design could do 1,024 products per clock, but in this layer it does 508. It computes 32 outputs at once and the layer has only 16. **Unrolling wastes what a layer does not have**, and the more is unrolled, the more often this happens. [Section 13.4](13-results.md#134-how-well-the-array-is-used) counts how often.
 

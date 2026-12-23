@@ -26,12 +26,13 @@ All three run every network of the repository and answer with the same integers.
 | `hwh.py` | writes the `.hwh` |
 | `readback.py` | `.bit` file → switches and cells → Verilog of gates, for `sim/test_bitstream.py` |
 | `summary.py` | resources, clock and cell positions of a run |
+| `trials.py` | compares many runs: clock rates and the passes of the router ([Section 10.7](../docs/10-engine.md#107-how-fast-the-clock-may-run)) |
 
 ## Build them again
 
 ```bash
 export NEXTPNR=/path/to/nextpnr-himbaechel PRJXRAY_DB=/path/to/prjxray-db
-overlay/build.sh packed 120                # also: fixed, planes
+overlay/build.sh packed 125                # target in MHz; also: fixed, planes
 python sim/test_bitstream.py build/overlay/packed/y8mix_packed.bit --database $PRJXRAY_DB       # simulate what is in the file
 ```
 
@@ -48,7 +49,17 @@ cmake . -B build -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx -DHIMBAECHEL_PRJXRA
 cmake --build build -j2
 ```
 
-The patch adds three things: the timing of the processing system's ports GP0 and HP0, taken from the same database, so that paths to and from the processor are optimised and reported like all others; a file with regions of the chip for parts of the design; and a factor for the space that the
-placer gives to every cell. `bitstream.py` is written from the description of the file format in AMD's configuration guide [UG470](https://docs.amd.com/r/en-US/ug470_7Series_Config).
+The patch adds the timing of the processing system's ports GP0 and HP0, taken from the same database, so that paths to and from the processor are optimised and reported like all others. It also adds options (`--vopt`):
+
+| option | what it does | used for |
+|---|---|---|
+| `floorplan=file` | regions of the chip for parts of the design | `fixed`, `packed` |
+| `spread=2.0` | room per cell in the global placement, as a multiple of its size | all |
+| `dense=name`, `loose=3.0` | `spread` holds only for cells with this name, `loose` for all others | `planes`: tight trees, loose surroundings |
+| `anneal=0.0000015` | the refinement of the legal placement starts warm and with moves of up to 30 tiles | `planes`: brings short carry chains back to where they belong |
+| `margin=10` | tiles by which the router may lead a net around the box of its pins; without the option 3 | all |
+| `estimate=2` | how strongly the router follows its estimate of the remaining way; larger is faster | `planes` |
+
+A run begins with random numbers, and the clock rate differs by some percent from seed to seed. `jobs.json` contains the seeds of the files in this folder. `bitstream.py` is written from the description of the file format in AMD's configuration guide [UG470](https://docs.amd.com/r/en-US/ug470_7Series_Config).
 
 The same engine for Vivado, with AMD's own DMA in a block design: [`vivado/`](../vivado/README.md).

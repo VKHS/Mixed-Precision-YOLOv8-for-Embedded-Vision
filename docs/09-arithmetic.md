@@ -40,7 +40,7 @@ is odd if an odd number of its products is odd, and that is one exclusive-or per
 
 The array still knows the first mode. A layer with eight bits, in weights or in maps, gets eight outputs per clock; a layer with four bits in both gets 16. The mode is a field of the command, so it can change from layer to layer.
 
-The price of the second mode is <!-- v:cost.packed.lut -->2,065<!-- /v --> look-up tables, for the additional sums and the parities. No slice and no memory is added.
+The price of the second mode is <!-- v:cost.packed.lut -->1,776<!-- /v --> look-up tables, for the additional sums and the parities. No slice and no memory is added.
 
 ## 9.3 `planes`: no multipliers
 
@@ -59,7 +59,7 @@ Two properties make this array interesting for mixed precision:
 * **The cost follows the bits of the weights alone.** The pixels keep eight bits in every mode. A section may have four-bit weights and eight-bit maps and still run at double speed, and this is the combination that hurts accuracy least ([chapter 7](07-precision-map.md)).
 * **The DSP slices stay free**, 204 of 220, for a neck or a head, or for a second engine.
 
-The price is space. The array needs <!-- v:cost.planes.lut -->22,403<!-- /v --> look-up tables, almost five times as many as the packed one.
+The price is space. The array needs <!-- v:cost.planes.lut -->19,956<!-- /v --> look-up tables, four times as many as the packed one.
 
 ## 9.4 What each saves
 

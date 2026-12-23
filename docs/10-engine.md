@@ -96,6 +96,32 @@ It is the better start for changes. A new kind of layer or another width is a fe
 | | Verilog, `rtl/` | HLS C++, `hls/` |
 |---|---|---|
 | written | clock by clock | loop by loop |
-| lines | <!-- v:lines.rtl -->1,154<!-- /v --> | <!-- v:lines.hls -->458<!-- /v --> |
+| lines | <!-- v:lines.rtl -->1,254<!-- /v --> | <!-- v:lines.hls -->458<!-- /v --> |
 | checked by | simulation of every clock | the same streams in C++, every declared width supervised |
 | used for | the overlays in `overlay/` | Vitis HLS, `hls/run_hls.tcl` |
+
+## 10.7 How fast the clock may run
+
+The clock may not be faster than the longest way between two registers, and in a chip like this one most of that way is wire. A look-up table takes an eighth of a nanosecond. A wire from one side of the logic to the other takes five to ten. So the clock rate is a question of distances: where the parts lie, and how many places a register has
+to reach.
+
+<p align="center"><img src="../figures/results/trials.png" width="100%"></p>
+
+For `fixed` and `packed` the first good placement was enough for 100 MHz. The third array fills half of the chip with adders and needed three steps.
+
+**Fewer wires.** From the beginning there were enough look-up tables for the adder trees, but not enough wires. The router works in passes: whenever two nets claim the same wire it moves one of them, until no wire is claimed twice. With 21,751 look-up tables in the array it stopped at about 2,000 such places (red line in part a). Most of them were not
+in the trees at all. They were in the window and in the control, which the trees had squeezed together. Three changes solved this. The accumulators became as narrow as their weights allow, 25, 22 and 20 bits instead of 25 everywhere. The parts around the trees got more than twice the room per cell. And the router may lead a net ten tiles around a crowded place instead of three.
+
+**Copies of registers.** One flip-flop told all 128 accumulators when to add. Its signal had 2,784 destinations all over the chip. Now every accumulator has its own copy, and so have the pixels for every sixteen columns, the mode, the phase, and the bits of the weights in every tree. A copy costs one of 106,400 flip-flops and no time.
+
+There is a trap in it. The synthesis finds registers that are always equal and merges them again. The mark `keep` prevents this, and it has to stand in the right place: Yosys looks for it at the process, Vivado at the register. In this repository it stands at both.
+
+```verilog
+(* keep *) reg add, load;
+(* keep *) always @(posedge clk) begin add <= ...; load <= ...; end
+```
+
+**Registers at the border.** The processing system gives its signals one and a half nanoseconds after the edge of the clock. They used to travel on through the DMA. Now they end in a register slice beside the port.
+
+Part b shows what the copies and the slice have brought. Every dot is a complete run of placement and routing. A run begins with random numbers, so the same Verilog ends at another clock rate each time. The runs of `planes` ended at <!-- v:trials.before.planes -->82 to 104<!-- /v --> MHz before and at <!-- v:trials.after.planes -->125 to 128<!-- /v --> MHz afterwards.
+The overlays in this repository are the best run of each array, and they are used at 100 MHz.

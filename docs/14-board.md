@@ -56,7 +56,8 @@ The numbers of this repository come from simulation and from the analysis of the
 3. **The clocks**: the column `logic`. A few percent more than in [chapter 13](13-results.md) are normal, because the DRAM pauses.
 4. **The time that Python sees**: the column `answer`. It contains four register writes, the flushing of the cache and the waiting, some tenths of a millisecond that no simulation shows.
 5. **The times of the processor**: `--processor`. They should lie in the ranges of [chapter 6](06-processor.md).
-6. **The power**, with a meter in the supply line, for the three arrays and the same network. This is the one interesting quantity about which this repository can say nothing.
+6. **A faster clock**: `--mhz 111` and `--mhz 125` set the next two steps of the clock generator. The analysis of the placed designs ends at <!-- v:mhz.range -->108 to 111<!-- /v --> MHz. Use them together with `--compare`.
+7. **The power**, with a meter in the supply line, for the three arrays and the same network. This is the one interesting quantity about which this repository can say nothing.
 
 `--save board.json` writes the table into `results/`.
 

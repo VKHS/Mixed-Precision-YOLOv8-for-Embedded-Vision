@@ -11,5 +11,6 @@
 | `rtl_random.json`, `rtl_trained.json`, `hls.json`, `ps_random.json`, `overlay.json`, `negative.json` | `sim/test_*.py` | how many values were compared, and how many were different; `trained` is the run with the networks in `weights/`, the others use random numbers |
 | `bitstream.json` | `sim/test_bitstream.py` | the same for the gates that were read back from the `.bit` files |
 | `overlay_build.json`, `overlay_cells_<array>.npz` | `overlay/summary.py` | resources, clock rate and position of every cell of the placed designs |
+| `overlay_trials.json` | `overlay/trials.py` | clock rate and router passes of every run of placement and routing, before and after registers were copied |
 
 `imagenette_published` marks the networks for photographs that begin with the published weights of YOLOv8n.

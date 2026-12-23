@@ -482,6 +482,9 @@ def value(name):
     if name == "mhz.range":
         v = [int(r["mhz"]) for r in load("overlay_build").values()]
         return span(min(v), max(v), "{:.0f}")
+    if k[0] == "trials":                                                     # trials.before.planes: clock rates of all complete runs of place and route
+        v = [int(t["mhz"]) for t in load("overlay_trials") if t["version"] == k[1] and t["design"] == k[2] and t["mhz"]]
+        return span(min(v), max(v), "{:.0f}")
     if k[0] == "lines":
         files = sorted((ROOT / "rtl").glob("*.v")) if k[1] == "rtl" else [ROOT / "hls" / n for n in ("backbone.cpp", "backbone.h", "types.h")]
         return num(sum(len(f.read_text().splitlines()) for f in files))
