@@ -20,7 +20,7 @@ For the hardware this means: only two kinds of convolution (1 × 1 and 3 × 3), 
 A *section* is everything that happens at one resolution: the convolution that halves the picture, and the C2f block behind it. It is the unit of this whole study. A section has one number of bits for its weights and one for its maps, written `weights/maps`, and a network is a row of such pairs:
 
 ```
-8/8 4/8 4/4 4/4 8/8        five sections of the CIFAR-10 network
+4/8 4/8 4/4 4/4 4/4        five sections of the CIFAR-10 network
 4/4                        a single pair holds for all sections
 ```
 

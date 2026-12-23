@@ -62,12 +62,12 @@ The maximum filter uses the same loops, the same window and the same way back. I
 
 ## 10.5 Weights that do not fit
 
-The memory of the weights holds 256 KB. The CIFAR-10 network has 392 KB with eight bits and 196 KB with four, the one for photographs 1.27 MB and 635 KB.
+The memory of the weights holds 256 KB. The CIFAR-10 network has 391 KB with eight bits and 196 KB with four, the one for photographs 1,268 KB and 634 KB.
 
 <p align="center"><img src="../figures/results/timeline.png" width="100%"></p>
 
 If the weights do not fit, every picture brings them along, layer by layer. The memory is then used from both ends in turn: while a layer reads its weights at the bottom, those of the next arrive at the top. As long as the transfer is shorter than the layer, it costs nothing. In the deep layers it is longer, because their maps are small and their weights many. In the upper
-half of the figure the engine waits twice for the weights of a large layer. A layer with more than half a memory of weights is divided into two or three parts, each with some of the outputs.
+half of the figure the engine waits three times for the weights of the next layer. A layer with more than half a memory of weights is divided into two or three parts, each with some of the outputs.
 
 Four bits halve these transfers, and for the CIFAR-10 network they disappear.
 

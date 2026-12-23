@@ -45,6 +45,23 @@ def test_batch_and_processor(board, net):
     assert (Classifier(board, net).run_batch(x) == Classifier(None, net).run_batch(x)).all()
 
 
+def test_a_long_batch_is_divided(board, net, monkeypatch):
+    """The length register of the DMA has 23 bits. Twenty colour pictures with their weights are longer than that."""
+    from y8board import Channel, Classifier
+
+    c, x = Classifier(board, net), vectors.pictures(net, 5, seed=4)
+    whole, clocks = c.run_batch(x), c.logic.clocks
+    transfers = []
+    start = Channel.start
+    monkeypatch.setattr(Channel, "MOST", 2 * len(c.logic.frame) + 1)
+    monkeypatch.setattr(Channel, "start", lambda self, b, n: (transfers.append(n), start(self, b, n))[1])
+    assert (c.run_batch(x) == whole).all()
+    assert len(transfers) == 6 and max(transfers) <= Channel.MOST                 # 2 + 2 + 1 pictures, there and back
+    assert abs(c.logic.clocks - clocks) < 0.02 * clocks
+    with pytest.raises(ValueError):
+        c.logic.send.start(c.logic.frame, Channel.MOST + 1)
+
+
 def test_answer(board, net):
     from y8board import Classifier
 

@@ -45,9 +45,9 @@ It does not have to be all of it. `Classifier(board, net, sections=2)` computes 
 
 **Every section pays.** At no point is the way back to the processor so expensive that a smaller part in the logic would be better. The picture with one section in the logic is hardly faster than none, because the first section has few products, but its result is a large map.
 
-**The transfer is not the problem.** The map behind the first section of a photograph has 80 × 80 × 16 values, 100 KB. At 800 MB per second this is an eighth of a millisecond. What costs time is the processor, which afterwards computes ten times slower than the logic would.
+**The transfer is not the problem.** The map behind the first section of a photograph has 80 × 80 × 16 values, 100 KB. At 800 MB per second this is an eighth of a millisecond. What costs time is the processor, which afterwards needs many times longer for the other sections than the logic would.
 
-**With all sections in the logic, the least is moved**: with weights that stay in the chip the picture goes in, 1 to 2 KB come back.
+**The weights decide how much is moved, not the place of the cut.** If they stay in the chip, between 17 and 31 KB per picture cross the bus with CIFAR-10 and four bits, wherever the network is divided. When the deep sections bring their weights along, it becomes hundreds of kilobytes, and the complete backbone in the logic is still the fastest.
 
 ## 11.4 Many pictures
 

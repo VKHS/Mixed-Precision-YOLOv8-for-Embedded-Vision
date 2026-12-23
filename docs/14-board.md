@@ -66,6 +66,7 @@ The numbers of this repository come from simulation and from the analysis of the
 |---|---|
 | `No module named pynq` | the Python of the system instead of PYNQ's; use a terminal of Jupyter |
 | `no backbone accelerator at the registers` | another bitstream is loaded, or an old `.hwh` lies next to the `.bit`: the two files belong together |
+| `… words are too many for one transfer` | the DMA counts bytes with 23 bits, so a transfer ends at 8 MB; `run_batch` divides longer ones by itself |
 | `the transfer did not end` | `Accelerator.status()` tells the state of the engine and the filling of the queues; `reset()` brings it back |
 | the first run is right, later ones are not | a missing `flush` or `invalidate` in your own code |
 | sums differ, clocks are right | the clock of the logic is too fast for this board: `--mhz 80` |

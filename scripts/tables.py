@@ -395,7 +395,7 @@ def t_sizes():
     c8, c4 = clocks("imagenette", "packed", "8/8")["clocks"], clocks("imagenette", "packed", "4/4")["clocks"]
     for s in (160, 320, 416, 640):
         f = (s / 160) ** 2
-        rows.append([f"{s} × {s}", f"{base * f / 1e6:,.0f} million", f"{'' if s == 160 else 'about '}{c8 * f / 1e5:.1f} ms", f"{'' if s == 160 else 'about '}{c4 * f / 1e5:.1f} ms", f"{1e5 / (c4 * f):.0f}" if s > 160 else f"{1e5 / c4:.0f}"])
+        rows.append([f"{s} × {s}", f"{base * f / 1e6:,.0f} million", f"{'' if s == 160 else 'about '}{c8 * f / 1e5:.1f} ms", f"{'' if s == 160 else 'about '}{c4 * f / 1e5:.1f} ms", f"about {1e8 / (c4 * f):.0f}" if s > 160 else f"{1e8 / c4:.0f}"])
     return table(["picture", "products of the backbone", "`packed`, 8 / 8 bits", "`packed`, 4 / 4 bits", "pictures per second, 4 / 4 bits"], rows, ["---"] + ["---:"] * 4) + "\n\nThe first row is measured in simulation, the others are scaled with the number of pixels and leave out the overlap of tiles."
 
 

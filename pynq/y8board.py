@@ -70,6 +70,7 @@ class Board:
 class Channel:
     """One direction of the DMA. Registers of AMD's AXI DMA in direct mode (PG021); overlay/rtl/mx_dma.v has the same ones."""
     CONTROL, STATUS, ADDRESS, LENGTH = 0x00, 0x04, 0x18, 0x28
+    MOST = ((1 << 23) - 1) // 8                                        # words of one transfer: the length register has 23 bits for the bytes
 
     def __init__(self, mmio, base, patience=5.0):
         self.mmio, self.base, self.patience = mmio, base, patience
@@ -78,6 +79,8 @@ class Channel:
         self.mmio.write(self.base + self.CONTROL, 1)
 
     def start(self, buffer, words):
+        if words > self.MOST:
+            raise ValueError(f"{words:,} words are too many for one transfer, the length register ends at {self.MOST:,}")
         self.mmio.write(self.base + self.ADDRESS, buffer.physical_address)
         self.mmio.write(self.base + self.LENGTH, 8 * words)                # this write starts the transfer
 
@@ -155,7 +158,16 @@ class Accelerator:
         return features
 
     def batch(self, pictures):
-        """Many pictures in one transfer, for datasets: no work for the processor between them. Returns maps [k, n, n, channels]."""
+        """Many pictures in one transfer, for datasets: no work for the processor between them. Returns maps [k, n, n, channels]. What is too long for one
+        transfer of the DMA, for example sixteen colour pictures whose weights travel with them, is divided."""
+        most = max(1, min((Channel.MOST - 1) // (len(self.frame) - 1), (Channel.MOST - 1) // self.program.answer_words))
+        if len(pictures) > most:
+            parts, clocks = [], 0
+            for k in range(0, len(pictures), most):
+                parts.append(self.batch(pictures[k:k + most]))
+                clocks += self.clocks
+            self.clocks = clocks
+            return np.concatenate(parts)
         words, n = self.program.batch(pictures), self.program.answer_words
         data_, answer = self._buffer(len(words)), self._buffer(n * len(pictures) + 1)
         data_[:] = words

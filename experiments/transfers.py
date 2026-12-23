@@ -58,9 +58,10 @@ def cuts():
     ps, out = json.loads((ROOT / "results" / "ps_profile.json").read_text()), []
     for task in ("mnist", "cifar10", "imagenette"):
         for bits in ("8/8", "4/4"):
-            net, rest = vectors.network(task, bits), ps["sections"][f"{task} {bits}"]
-            for k in range(net.net.sections + 1):
-                ms = [sum(r["ms"][e] for r in rest[k:]) / ps["two_core_speedup"] + ps["head"][task][e] for e in (0, 1)]
+            net, rest, two = vectors.network(task, bits), ps["sections"][f"{task} {bits}"], ps["two_core_speedup"]
+            whole, head = ps["engine"][f"{task} {bits} neon"]["ms"], ps["head"][task]
+            for k in range(net.net.sections + 1):                      # the sections were profiled one by one; together they take the time of the whole program
+                ms = [(whole[e] / two - head[e]) * sum(r["ms"][e] for r in rest[k:]) / sum(r["ms"][e] for r in rest) + head[e] for e in (0, 1)]
                 row = dict(task=task, precision=bits, sections=k, processor_ms=ms, logic_ms=0.0, words_in=0, words_out=0)
                 if k:
                     p = Program(net, "packed", None if k == net.net.sections else k)

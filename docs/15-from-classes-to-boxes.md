@@ -30,10 +30,10 @@ A detector needs more pixels than a classifier, because the objects are smaller 
 <!-- table:sizes -->
 | picture | products of the backbone | `packed`, 8 / 8 bits | `packed`, 4 / 4 bits | pictures per second, 4 / 4 bits |
 |---|---:|---:|---:|---:|
-| 160 × 160 | 101 million | 5.5 ms | 3.0 ms | 0 |
-| 320 × 320 | 403 million | about 22.0 ms | about 11.9 ms | 0 |
-| 416 × 416 | 681 million | about 37.2 ms | about 20.1 ms | 0 |
-| 640 × 640 | 1,612 million | about 88.1 ms | about 47.6 ms | 0 |
+| 160 × 160 | 101 million | 5.5 ms | 3.0 ms | 336 |
+| 320 × 320 | 403 million | about 22.0 ms | about 11.9 ms | about 84 |
+| 416 × 416 | 681 million | about 37.2 ms | about 20.1 ms | about 50 |
+| 640 × 640 | 1,612 million | about 88.1 ms | about 47.6 ms | about 21 |
 
 The first row is measured in simulation, the others are scaled with the number of pixels and leave out the overlap of tiles.
 <!-- end -->

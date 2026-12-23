@@ -31,7 +31,7 @@ For each combination of array, dataset and precision, a picture goes through the
 | Imagenette | `8/8 4/8 4/4 4/4 4/4 8/8` | 79,400 | 0 | 0 | 0 |
 <!-- end -->
 
-`python sim/test_rtl.py` repeats this in a few minutes.
+`python sim/test_rtl.py` repeats this in a minute.
 
 ## 12.3 The clocks
 
@@ -44,6 +44,9 @@ In the chip the engine does not get its words at once. The memory controller nee
 pauses at random in 60 % of all clocks. The numbers must be the same, and only the time may change. A checker watches the protocol of the bus: every burst ends where it should, no signal changes while it waits.
 
 This test found the only mistake in the overlay that the tests of the engine could not see: the identification register returned a wrong number, because a parameter without a declared width had become 32 bits wide in a place for eight.
+
+The notebooks run on the same simulated board, and one of them found a mistake in the driver. Twenty colour pictures with their travelling weights are 8.5 MB, but the length register of the DMA has 23 bits and ends at 8 MB. The transfer never came to its end, exactly as it would have on the real board. Since then the driver divides long batches,
+and [`tests/test_driver.py`](../tests/test_driver.py) watches that it does.
 
 ## 12.5 The bits themselves
 

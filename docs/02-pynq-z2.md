@@ -44,7 +44,7 @@ Even before a line of code it is possible to say what is within reach. The time 
 | Imagenette | 100.8 million | 9.69 ms | 3.94 ms |
 <!-- end -->
 
-The estimate for the logic assumes 256 products in every clock, without a pause. [Chapter 13](13-results.md) shows what remains of it: 72 to 92 % for networks with eight bits.
+The estimate for the logic assumes 256 products in every clock, without a pause. [Chapter 13](13-results.md) shows what remains of it: 72 to 90 % for networks with eight bits.
 
 ## 2.4 What a bitstream is
 
