@@ -1,8 +1,8 @@
 """Read a bitstream back into a netlist: configuration bits -> switches and cells -> Verilog.
 
-    python overlay/readback.py overlay/smartcam.bit build/readback.v --database prjxray-db
+    python overlay/readback.py overlay/y8mix_packed.bit build/readback.v --database prjxray-db
 
-The result has the top level of overlay/rtl/cam_overlay.v and nothing but primitive operations: look-up tables, flip-flops, carry chains,
+The result has the top level of overlay/rtl/mx_overlay.v and nothing but primitive operations: look-up tables, flip-flops, carry chains,
 block RAMs, DSP slices, and the wires that the switches of the chip connect. sim/test_overlay.py runs it in the same test bench as the Verilog
 sources. No file of synthesis, placement or routing is read, so the comparison covers all three and the bitstream writer as well.
 
@@ -370,7 +370,7 @@ class Netlist:
         me = lambda pin: self.wire_name((tile, f"X0Y{half}", kind, pin))
         for n, hi in (("DOADO", 15), ("DOPADOP", 1), ("DOBDO", 15), ("DOPBDOP", 1)):
             self.lines.append(f"wire [{hi}:0] m_{u}_{n};")
-        self.lines.append(f"cam_rb_ram #(.RA({36 if sdp_r else ra}), .RB({rb}), .WA({wa}), .WB({36 if sdp_w else wb}), .SDP_R({int(sdp_r)}), .SDP_W({int(sdp_w)}), .UPPER({half}), "
+        self.lines.append(f"mx_rb_ram #(.RA({36 if sdp_r else ra}), .RB({rb}), .WA({wa}), .WB({36 if sdp_w else wb}), .SDP_R({int(sdp_r)}), .SDP_W({int(sdp_w)}), .UPPER({half}), "
                           f".MODE_A(\"{mode('A')}\"), .MODE_B(\"{mode('B')}\"), .DOA_REG({int('DOA_REG' in fs)}), .DOB_REG({int('DOB_REG' in fs)}), "
                           f".SRVAL_A(18'b{vector('SRVAL_A', 18)}), .SRVAL_B(18'b{vector('SRVAL_B', 18)}), .INIT(16384'h{whole:x}), .INITP(2048'h{pars:x})) m_{u} (")
         self.lines.append(f"  .clka({inv('CLKARDCLK')}{p('CLKARDCLK')}), .ena({inv('ENARDEN')}{p('ENARDEN')}), .wea({bus('WEA', 3)}), .adra({bus('ADDRARDADDR', 13)}),")
@@ -412,7 +412,7 @@ class Netlist:
         reg = lambda n: 0 if has(f"{n}REG_0") else 2 if has(f"{n}REG_2") else 1
         u = f"{tile.split('_')[-1]}_{name}"
         self.lines.append(f"wire [47:0] d_{u}_P, d_{u}_PCOUT; wire [29:0] d_{u}_ACOUT; wire [17:0] d_{u}_BCOUT;")
-        self.lines.append(f"cam_rb_dsp #(.AREG({reg('A')}), .BREG({reg('B')}), .ACASC({reg('A') if reg('A') < 2 or has('ZAREG_2_ACASCREG_1') else 1}), .BCASC({reg('B') if reg('B') < 2 or has('ZBREG_2_BCASCREG_1') else 1}), "
+        self.lines.append(f"mx_rb_dsp #(.AREG({reg('A')}), .BREG({reg('B')}), .ACASC({reg('A') if reg('A') < 2 or has('ZAREG_2_ACASCREG_1') else 1}), .BCASC({reg('B') if reg('B') < 2 or has('ZBREG_2_BCASCREG_1') else 1}), "
                           f".CREG({z('CREG')}), .DREG({z('DREG')}), .ADREG({z('ADREG')}), .MREG({z('MREG')}), .PREG({z('PREG')}), .OPREG({z('OPMODEREG')}), .ALREG({z('ALUMODEREG')}), .INREG({z('INMODEREG')}), "
                           f".CIREG({z('CARRYINREG')}), .CSREG({z('CARRYINSELREG')}), .DPORT({int(has('USE_DPORT'))}), .ACIN_USED({int(has('A_INPUT'))}), .BCIN_USED({int(has('B_INPUT'))}), "
                           f".INV_OP(7'b{inverted('OPMODE', 7)}), .INV_AL(4'b{inverted('ALUMODE', 4)}), .INV_IN(5'b{inverted('INMODE', 5)}), .INV_CI(1'b{int(not has('ZIS_CARRYIN_INVERTED'))})) d_{u} (")
@@ -504,7 +504,7 @@ class Netlist:
         for t, half in sorted(mem):
             self.memory(t, half)
         self.lines += self.memory_pins()
-        return "\n".join(["// Read back from the configuration bits by overlay/readback.py.", "module cam_overlay (output wire [3:0] led, output wire [2:0] lamp);", *self.lines, "endmodule", ""])
+        return "\n".join(["// Read back from the configuration bits by overlay/readback.py.", "module mx_overlay (output wire [3:0] led, output wire [2:0] lamp);", *self.lines, "endmodule", ""])
 
     def inputs(self, tile, name, kind):
         """Output pins that the input pins of a cell are connected to."""

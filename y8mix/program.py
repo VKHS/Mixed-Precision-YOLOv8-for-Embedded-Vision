@@ -232,22 +232,25 @@ class Program:
 
     If all weights and constants fit, they are loaded once. Otherwise every layer brings them along, and they arrive while the layer before is at work;
     layers with more than half a memory of weights are split into parts.
+
+    sections: only the first sections run in the logic; the map that comes back is then the one behind them, and the processor goes on.
     """
 
-    def __init__(self, net, array="packed", weight_rows_available=WEIGHT_ROWS):
+    def __init__(self, net, array="packed", sections=None, weight_rows_available=WEIGHT_ROWS):
         assert array in ARRAYS
         self.net, self.array = net, array
-        self.places, self.runs, tables = place(net.ops), [], []
+        ops = self.ops = net.ops if sections is None else [o for o in net.ops if o.section < sections]
+        self.places, self.runs, tables = place(ops), [], []
         blocks = []                                                 # weights and constants of every run
         half = weight_rows_available // 2
         total = 0
-        for o in net.ops:
+        for o in ops:
             if o.kind != "max":
                 m = mode(array, o.wbits, o.src.bits)
                 total += len(weight_rows(net.conv[o.name].w, m, array)[0])
-        channels = sum(-(-o.c2 // 4) for o in net.ops if o.kind != "max")
+        channels = sum(-(-o.c2 // 4) for o in ops if o.kind != "max")
         self.resident = total <= weight_rows_available and channels <= CONSTANT_ROWS
-        for o in net.ops:
+        for o in ops:
             s, d = self.places[o.src.name], self.places[o.dst.name]
             common = dict(section=o.section, src=s, dst=d, stride=o.stride, k=o.k, src_at=o.src_at // 8, zero_in=0 if o.kind == "max" else net.zero(o.src),
                           zero_out=0 if o.kind == "max" else net.zero(o.dst))
@@ -280,7 +283,7 @@ class Program:
         for r, w, t in zip(self.runs, self.loads, self.table_loads):
             body += [*w, *t, np.array(r.encode(), U)]
         self.body = body
-        self.last = self.places[net.ops[-1].dst.name]
+        self.last = self.places[ops[-1].dst.name]
         self.tail = np.array([self._walk(READ, self.last)], U)
         self.answer_words = self.last.size ** 2 * self.last.pitch
 
@@ -346,6 +349,10 @@ class Program:
         if not read_all:
             parts.append(self.tail)
         return np.concatenate(parts + [np.array([END], U)])
+
+    def batch(self, pictures):
+        """Several pictures and one END: the answer holds all last maps, one behind the other, then one status."""
+        return np.concatenate([w for x in pictures for w in (self.head, self.pixels(x), *self.body, self.tail)] + [np.array([END], U)])
 
     def commands(self):
         """The words behind the pixels, the same for every picture."""

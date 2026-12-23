@@ -16,7 +16,7 @@
 // clears both channels and the accelerator, as soon as the memory system has answered every request. The clearing
 // lasts 24 clocks, because it reaches the register slices and the accelerator one and two clocks later than the
 // channels: a single clock would let a word of the accelerator slip into a slice that is already empty.
-module mx_dma #(parameter LW = 23, parameter KIND = 8'd2) (
+module mx_dma #(parameter LW = 23, parameter [7:0] KIND = 8'd2) (
     input  wire        clk, rst,
     input  wire        set,                     // write of a register; it takes effect two clocks later
     input  wire [7:2]  seta,

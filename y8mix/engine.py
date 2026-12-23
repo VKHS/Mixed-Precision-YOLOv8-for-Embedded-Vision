@@ -97,3 +97,12 @@ def words(net, picture, pitch, out=None):
     out = np.zeros((n, n, pitch), np.uint8) if out is None else out
     library().y8_words(_p(np.ascontiguousarray(picture, np.uint8)), net.net.size, net.net.colours, int(net.net.folded), pitch, _p(out))
     return out
+
+
+def prepare(frame, size, colours):
+    """The middle square of a photograph [h, w, 1 or 3], averaged down to [size, size, colours]: data.prepare in C++ (ps/frame.h)."""
+    f = np.ascontiguousarray(frame, np.uint8)
+    h, w, c = f.shape
+    out = np.zeros((size, size, colours), np.uint8)
+    library().y8_prepare(_p(f), h, w, c, ctypes.c_long(w * c), ctypes.c_long(c), ctypes.c_long(1), size, colours, _p(out))
+    return out
