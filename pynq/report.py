@@ -1,7 +1,7 @@
 """Two minutes with your board: are the sums right, do the clocks of the simulation hold, what does Python see, and how fast may the clock run?
 
     python3 pynq/report.py                       # all three overlays; pynq/setup_board.py comes first, once
-    python3 pynq/report.py --arrays packed       # one of them; also own, for overlay/y8mix_own.bit
+    python3 pynq/report.py --arrays packed       # one of them; also own, for overlay/y8mix_own.bit, with --mhz 80 if your design needs a slower clock
     python3 pynq/report.py --simulate            # the same questions to the simulated overlay, as far as it can answer them
 
 The answer is a page in Markdown, on the screen and in build/report.md. Reports from boards are welcome: they become part of chapter 14.
@@ -75,8 +75,8 @@ def network(board, name, n):
     return row, (c, x, want)
 
 
-def fastest(board, trials, limit, steps):
-    """The clock goes up step by step, as long as every sum stays right. Returns [(MHz, right)]."""
+def fastest(board, trials, limit, steps, usual):
+    """The clock goes up step by step, as long as every sum stays right, and then back to the usual one. Returns [(MHz, right)]."""
     out = []
     for f in steps:
         if f > limit:
@@ -92,7 +92,7 @@ def fastest(board, trials, limit, steps):
         out.append((real, right))
         if not right:
             break
-    board.clock(100)
+    board.clock(usual)
     for c, _, _ in trials:
         c.logic.reset()
     return out
@@ -140,6 +140,7 @@ def main(argv=None):
     ap.add_argument("--arrays", nargs="+", default=["fixed", "packed", "planes"], choices=list(NETWORKS))
     ap.add_argument("--networks", nargs="+", help="names of files in weights/ (default: a choice for every array)")
     ap.add_argument("--pictures", type=int, help="per network (default: 40, simulated 4)")
+    ap.add_argument("--mhz", type=float, default=100, help="clock of the logic for the first table")
     ap.add_argument("--fast", action="store_true", help="also try clocks beyond the timing analysis. A wrong address would then write into the memory of Linux: save your work first")
     ap.add_argument("--simulate", action="store_true")
     a = ap.parse_args(argv)
@@ -151,7 +152,7 @@ def main(argv=None):
     d = dict(about=about(a.simulate), networks=[], clocks={})
     for array in a.arrays:
         print(f"{array}: loading ...", flush=True)
-        board, trials = open_board(array), []
+        board, trials = open_board(array, **({} if a.simulate else {"mhz": a.mhz})), []
         for name in a.networks or NETWORKS[array]:
             row, trial = network(board, name, n)
             d["networks"].append(row)
@@ -159,8 +160,8 @@ def main(argv=None):
                 trials.append(trial)
             print(f"    {name}: {row['equal']} of {n} pictures equal, {row['clocks']:,.0f} clocks", flush=True)
         if not board.simulated:
-            file, limit = ROOT / "overlay" / f"y8mix_{array}.bit", build.get(array, {}).get("mhz")
-            steps = fastest(board, trials, 1e3 if a.fast else limit or 100, STEPS)
+            file, limit = ROOT / "overlay" / f"y8mix_{array}.bit", build[array]["mhz"] if array != "own" else None          # nobody here knows the limit of your array
+            steps = fastest(board, trials, 1e3 if a.fast else limit or a.mhz, sorted({a.mhz, *(f for f in STEPS if f > a.mhz)}), a.mhz)
             d["clocks"][array] = dict(file=hashlib.sha256(file.read_bytes()).hexdigest()[:8], analysis=limit, steps=steps)
     text = page(d, a.simulate)
     out = ROOT / "build" / "report.md"

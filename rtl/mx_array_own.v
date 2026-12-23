@@ -2,8 +2,8 @@
 //
 //     part  =  sum over i of  w[i][o] x x[j][i]               eight inputs i, four pixels j, eight outputs o: 256 products per clock
 //
-// The chip has 220 DSP slices. One multiplier per product is therefore too much, and here two of the four pixels do without: their products come from look-up
-// tables. That fits, but it is no good use of the chip: `fixed` does the same work with a third of the look-up tables, `packed` twice the work with four bits.
+// The chip has 220 DSP slices. One multiplier per product is therefore too much, and here one of the four pixels does without: its products come from look-up
+// tables. That fits, but it is no good use of the chip: `fixed` does the same work with 144 slices instead of 208, and `packed` twice the work with four bits.
 // Now it is your turn. docs/16-make-it-yours.md tells what may change, which command compares every sum, and how GitHub makes a bitstream of it.
 module mx_array_own #(parameter WA = 12) (
     input  wire          clk, rst,
@@ -85,7 +85,7 @@ module mx_array_own #(parameter WA = 12) (
                     wire signed [7:0]  b = w[8*(8*i + o) +: 8];
                     wire        [7:0]  c = px[64*j + 8*i +: 8];
                     reg  signed [16:0] y;
-                    if (j < 2) begin : slice
+                    if (j < 3) begin : slice
                         always @(posedge clk) y <= b * $signed({1'b0, c});
                     end else begin : logic_
                         always @(posedge clk) y <= tables(b, c);

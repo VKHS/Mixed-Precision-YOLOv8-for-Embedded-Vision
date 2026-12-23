@@ -34,16 +34,17 @@ python pynq/run.py my_pictures_w4a4 --compare --simulate --images 50       # the
 
 The three overlays stay as they are. The engine is not built for one network: sizes, commands and weights come through the same stream as the pictures. On the board only two files are new, `weights/my_pictures_w4a4.npz` and, for the accuracy, `data/my_pictures_test.npz`.
 
-These are the two examples that the workflow runs on GitHub's processors:
+Three examples, trained by this workflow on GitHub's processors:
 
 <!-- table:own -->
 | pictures | to train | to test | size | time, four cores | floating point | 8 / 8 bits | 4 / 4 bits | logic, 4 / 4 bits |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 3 classes: photographs of dogs, churches and golf balls, `--published` | 450 | 1,203 | 160&nbsp;×&nbsp;160 | 10&nbsp;min | 97.3&nbsp;% | 97.3&nbsp;% | **96.8&nbsp;%** | 2.98&nbsp;ms |
+| 2 classes: ants and bees, the pictures of PyTorch's tutorial, `--published` | 244 | 153 | 160&nbsp;×&nbsp;160 | 2&nbsp;min | 88.9&nbsp;% | 89.5&nbsp;% | **87.6&nbsp;%** | 2.98&nbsp;ms |
 | 4 classes: drawn circles, squares, stars and triangles, `--demo` | 4,800 | 1,200 | 64&nbsp;×&nbsp;64 | 2&nbsp;min | 99.3&nbsp;% | 99.6&nbsp;% | **99.5&nbsp;%** | 1.07&nbsp;ms |
 <!-- end -->
 
-One hundred and fifty photographs per class and ten minutes are enough, because the training does not begin with nothing. `--published` starts from what YOLOv8n has learnt on COCO.
+One hundred and fifty photographs per class and ten minutes are enough for classes that differ clearly, because the training does not begin with nothing: `--published` starts from what YOLOv8n has learnt on COCO. Two insects are harder, and there more pictures help more than more bits.
 
 | your pictures | options |
 |---|---|
@@ -77,7 +78,7 @@ This is the heart of the accelerator, and a good place for an idea of your own. 
 
 <p align="center"><img src="../figures/diagrams/own.png" width="100%"></p>
 
-[`rtl/mx_array_own.v`](../rtl/mx_array_own.v) is such an array in its plainest form: half of the products come from DSP slices, one multiplier each, the other half from look-up tables, and behind them stands a tree of adders with a register in every row. It passes every test, and it can be built and used as it is:
+[`rtl/mx_array_own.v`](../rtl/mx_array_own.v) is such an array in its plainest form: three of the four pixels get their products from DSP slices, one multiplier each, the fourth from look-up tables, because the chip has no more slices; behind them stands a tree of adders with a register in every row. It passes every test, and it can be built and used as it is:
 
 <!-- table:template -->
 | array | products per clock with 8, 4, 2 bits | look-up tables | flip-flops | DSP slices | possible clock |
@@ -88,7 +89,7 @@ This is the heart of the accelerator, and a good place for an idea of your own. 
 | `own`, the template | 256, 256, 256 | 27,076&nbsp;(51&nbsp;%) | 13,120 | 144 | 88&nbsp;MHz |
 <!-- end -->
 
-So the template needs as much logic as `planes`, and with it computes no more than `fixed`. There is room for a better idea.
+So the template fills nearly all DSP slices of the chip and computes no more than `fixed` does with two thirds of them. There is room for a better idea.
 
 1. **Change** the part between the headings *the arithmetic* and *four outputs per clock leave*. `STAGES` is the number of clocks that your version takes.
 2. **Simulate** the engine with it. Ten networks, every word of every layer, 15 seconds. A wrong word is reported with its layer, row and column:
