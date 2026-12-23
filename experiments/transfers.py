@@ -24,7 +24,12 @@ from y8mix.nets import TASKS
 from y8mix.program import ARRAYS, DATA, END, READ, Program, map_words, unpack
 
 MHZ = 100
-MIXED = {"mnist": {"planes": "4/4 4/4 2/8 2/4"}, "fashion": {"packed": "4/8 4/4 4/4 4/4", "planes": "4/8 4/8 2/8 2/4"}}
+
+
+def mixed(task, array):
+    """Assignments with bits of their own for every section that have been trained for this array."""
+    rows = json.loads((ROOT / "results" / "accuracy.json").read_text())
+    return [r["precision"] for r in rows if r["task"] == task and r["name"].endswith("_" + array)]
 
 
 def peak(array, wbits, abits):
@@ -36,7 +41,7 @@ def networks():
     out = []
     for task in TASKS:
         for array in ARRAYS:
-            texts = ["8/8", "4/8", "4/4"] + (["2/8", "2/4"] if array == "planes" else []) + [t for t in [MIXED.get(task, {}).get(array)] if t]
+            texts = ["8/8", "4/8", "4/4"] + (["2/8", "2/4"] if array == "planes" else []) + mixed(task, array)
             for text in texts:
                 net = vectors.network(task, text)
                 p = Program(net, array)

@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap, to_rgb
 from matplotlib.patches import Rectangle
+from matplotlib.text import Text
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from style import (ALERT, ARRAY, BASE, BITS, DARK, FAINT, FIXED, GRID, INK, MARK, NOTE, ON_BITS, PACKED, PAPER, PL, PLANES, PS, RESULTS, ROOT, SOFT, TICK, TINT, TITLES, W, letter, load, plt, save_plot, title)
@@ -19,6 +20,11 @@ LOSS = LinearSegmentedColormap.from_list("loss", ["#ffffff", "#fbe0dc", "#f3a99f
 TASKS = ("mnist", "fashion", "cifar10", "imagenette")
 have = lambda name: (RESULTS / f"{name}.json").exists()
 short = lambda text: text.split()[0] if len(set(text.split())) == 1 else "mixed"
+
+
+def pmap(task):
+    """Name of the precision map of a task; for photographs the one of the network that begins with the published backbone."""
+    return next((n for n in (f"precision_map_{task}_published", f"precision_map_{task}") if have(n)), None)
 
 
 def ink_on(rgb):
@@ -63,8 +69,8 @@ def heat(ax, v, limit, fmt="{:.1f}", size=TICK):
 
 def sections():
     """One section at a time, everything else in floating point."""
-    tasks = [t for t in TASKS if have(f"precision_map_{t}")]
-    maps = [load(f"precision_map_{t}") for t in tasks]
+    tasks = [t for t in TASKS if pmap(t)]
+    maps = [load(pmap(t)) for t in tasks]
     n = [len(m["sections"]) for m in maps]
     row, gap, top, bottom = 0.27, 0.62, 0.75, 0.42
     H = top + sum(n) * row + gap * (len(n) - 1) + bottom
@@ -92,11 +98,11 @@ def sections():
 
 def grid():
     """Weights and maps of all sections, every pair of bits, nothing trained."""
-    tasks = [t for t in TASKS if have(f"precision_map_{t}")]
+    tasks = [t for t in TASKS if pmap(t)]
     fig, axes = plt.subplots(1, len(tasks), figsize=(W, 0.95 + W / max(len(tasks), 3) * 0.86), squeeze=False)
     fig.subplots_adjust(left=0.065, right=0.995, top=0.8, bottom=0.17, wspace=0.09)
     for ax, t in zip(axes[0], tasks):
-        m = load(f"precision_map_{t}")
+        m = load(pmap(t))
         heat(ax, 100 * (m["float"] - np.array(m["grid"])), 40)
         ax.set_xticks(range(7), range(2, 9))
         ax.set_yticks(range(7), range(2, 9) if ax is axes[0, 0] else [""] * 7)
@@ -115,39 +121,94 @@ def times():
     return {(r["task"], r["array"], r["precision"]): r["clocks"] / t["mhz"] / 1e3 for r in t["networks"]}
 
 
+def place(ax, labels, marks):
+    """Labels next to their points, where no marker, no line and no other label lies."""
+    fig = ax.figure
+    fig.canvas.draw()
+    r, k = fig.canvas.get_renderer(), fig.dpi / 72
+    px = ax.transData.transform
+    taken = [(*(px((x, y)) - m * k), *(px((x, y)) + m * k)) for x, y, m in marks]
+    for l in ax.lines:
+        if l.get_linestyle() == "-":
+            q = px(np.column_stack(l.get_data()))
+            for u, v in zip(q, q[1:]):
+                for f in np.linspace(0, 1, max(2, int(np.hypot(*(v - u)) / 3))):
+                    c = u + f * (v - u)
+                    taken.append((*(c - 1.5 * k), *(c + 1.5 * k)))
+    taken = np.array(taken)
+    box = ax.get_window_extent(r)
+    spots = [(9, 0, "left", "center"), (9, -5, "left", "center"), (0, -15, "center", "center"), (0, 14, "center", "center"), (9, 6, "left", "center"), (12, 0, "left", "center"), (-9, 0, "right", "center"), (-9, 7, "right", "center"),
+             (-9, -7, "right", "center"), (12, -12, "left", "center"), (12, 12, "left", "center"), (0, -20, "center", "center"), (-12, 14, "right", "center")]
+    for x, y, text, look in labels:
+        best = None
+        for dx, dy, ha, va in spots:
+            t = ax.annotate(text, (x, y), textcoords="offset points", xytext=(dx, dy), ha=ha, va=va, fontsize=TICK, zorder=8, **look)
+            t.update_positions(r)                                      # an annotation knows its place only after this
+            e = Text.get_window_extent(t, r)
+            hit = int(((taken[:, 0] < e.x1 + 1) & (taken[:, 2] > e.x0 - 1) & (taken[:, 1] < e.y1) & (taken[:, 3] > e.y0)).sum()) + 50 * (e.x0 < box.x0 or e.x1 > box.x1 + 12 * k or e.y0 < box.y0)
+            t.remove()
+            if best is None or hit < best[0]:
+                best = hit, dx, dy, ha, va, (e.x0, e.y0, e.x1, e.y1)
+            if not hit:
+                break
+        ax.annotate(text, (x, y), textcoords="offset points", xytext=best[1:3], ha=best[3], va=best[4], fontsize=TICK, zorder=8, **look)
+        taken = np.vstack([taken, best[5]])
+
+
+def accuracies():
+    """(task, precision) -> percent. Networks for photographs exist twice; those that begin with the published backbone come first, as in scripts/tables.py."""
+    out = {}
+    for r in sorted(load("accuracy"), key=lambda r: "published" in r["name"]):
+        out[r["task"], r["precision"]] = 100 * r["accuracy"]
+    if any("published" in r["name"] for r in load("accuracy")):
+        keep = {r["precision"] for r in load("accuracy") if r["task"] == "imagenette" and "published" in r["name"]}
+        out = {k: v for k, v in out.items() if k[0] != "imagenette" or k[1] in keep}
+    return out
+
+
 def pareto():
-    acc = {(r["task"], r["precision"]): 100 * r["accuracy"] for r in load("accuracy") if "published" not in r["name"]}
-    ms = times()
+    """Every network on every array. The labels stand to the right of the markers, below the lines that connect the best networks of an array."""
+    acc, ms = accuracies(), times()
     tasks = [t for t in TASKS if any(k[0] == t for k in acc)]
-    fig, axes = plt.subplots(1, len(tasks), figsize=(W, 3.9), squeeze=False)
-    fig.subplots_adjust(left=0.06, right=0.99, top=0.8, bottom=0.14, wspace=0.24)
-    for ax, t in zip(axes[0], tasks):
-        lo = 1e9
+    rows = (len(tasks) + 1) // 2
+    fig, axes = plt.subplots(rows, 2, figsize=(W, 0.75 + 3.15 * rows), squeeze=False)
+    fig.subplots_adjust(left=0.065, right=0.985, top=1 - 0.75 / (0.75 + 3.15 * rows), bottom=0.5 / (0.75 + 3.15 * rows), wspace=0.14, hspace=0.36)
+    look = dict(fixed=dict(marker="s", ms=13, mfc="none", mew=1.6), packed=dict(marker="D", ms=8, mfc=PACKED, mew=0), planes=dict(marker="o", ms=8.5, mfc=PLANES, mew=0))
+    for ax, t in zip(axes.flat, tasks):
+        every = []
         for array in ("fixed", "packed", "planes"):
             pts = sorted((ms[k], acc[t, k[2]], k[2]) for k in ms if k[0] == t and k[1] == array and (t, k[2]) in acc)
             if not pts:
                 continue
-            x, y = [p[0] for p in pts], [p[1] for p in pts]
-            ax.plot(x, y, MARK[array], color=ARRAY[array], markersize=8, markeredgecolor=PAPER, markeredgewidth=1.0, zorder=4 + ("fixed", "packed", "planes").index(array), label=array)
+            every += [(*q, array) for q in pts]
+            ax.plot([q[0] for q in pts], [q[1] for q in pts], ls="none", mec=ARRAY[array], zorder=3 + ("fixed", "packed", "planes").index(array), label=array, clip_on=False, **look[array])
             best, front = -1, []
-            for p in pts:
-                if p[1] > best:
-                    front.append(p)
-                    best = p[1]
+            for q in pts:
+                if q[1] > best:
+                    front.append(q)
+                    best = q[1]
             if array != "fixed":
-                ax.plot([p[0] for p in front], [p[1] for p in front], color=ARRAY[array], lw=1.4, alpha=0.6, zorder=3)
-            lo = min(lo, min(y))
-            for a, b, p in pts:
-                if array == "planes" or (array == "packed" and short(p) == "mixed"):
-                    ax.annotate(short(p), (a, b), textcoords="offset points", xytext=(0, -13) if array == "planes" else (0, 8), ha="center", fontsize=TICK, color=SOFT)
+                ax.plot([q[0] for q in front], [q[1] for q in front], color=ARRAY[array], lw=1.4, alpha=0.55, zorder=2)
+        x0, x1 = min(q[0] for q in every), max(q[0] for q in every)
+        y0, y1 = min(q[1] for q in every), max(q[1] for q in every)
+        ax.set_xlim(x0 - 0.07 * (x1 - x0), x1 + 0.13 * (x1 - x0))
+        ax.set_ylim(y0 - 0.1 * (y1 - y0), y1 + 0.1 * (y1 - y0))
         ax.set_title(TITLES[t], fontsize=NOTE, fontweight="bold", loc="left", pad=6)
-        ax.set_xlim(0, None)
-        ax.margins(y=0.18)
-        ax.set_xlabel("ms per picture")
-    axes[0, 0].set_ylabel("accuracy on the test pictures, %")
+        labels = []
+        for x, y, text, array in sorted(every, key=lambda q: (q[3] != "planes", -q[1])):
+            twin = {"fixed": "packed", "packed": "planes"}.get(array)              # one label where two arrays need the same time
+            if not any(q[2] == text and q[3] == twin and abs(q[0] - x) < 0.02 * x for q in every):
+                labels.append((x, y, short(text).replace("/", " / "), dict(color=DARK[array], fontweight="bold" if short(text) == "mixed" else "normal")))
+        place(ax, labels, [(q[0], q[1], 8 if q[3] == "fixed" else 5.5) for q in every])
+    for ax in axes[-1]:
+        ax.set_xlabel("milliseconds per picture in the logic at 100 MHz")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("right answers, test pictures, %")
+    for ax in axes.flat[len(tasks):]:
+        ax.set_visible(False)
     h, l = axes[0, 0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper right", ncols=3, bbox_to_anchor=(0.995, 0.995), handletextpad=0.3, columnspacing=1.4)
-    fig.text(0.06, 0.945, "Labels: bits of weights / maps", fontsize=NOTE, va="center")
+    fig.legend(h, l, loc="upper right", ncols=3, bbox_to_anchor=(0.99, 1.0), handletextpad=0.4, columnspacing=1.6)
+    fig.text(0.065, 1 - 0.2 / (0.75 + 3.15 * rows), "Bits of weights / maps; mixed: an assignment of its own for every section", fontsize=NOTE, va="center")
     return save_plot(fig, "pareto")
 
 

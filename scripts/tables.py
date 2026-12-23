@@ -279,8 +279,17 @@ def t_resources():
     for d in ARRAYS:
         if d in b:
             r = b[d]
-            rows.append([f"`{d}`", f"{num(r['lut'])} ({100 * r['lut'] / 53200:.0f} %)", f"{num(r['ff'])} ({100 * r['ff'] / 106400:.0f} %)", f"{r['dsp']} ({100 * r['dsp'] / 220:.0f} %)", f"{r['bram36']:g} ({100 * r['bram36'] / 140:.0f} %)", f"{r['mhz']:.0f} MHz"])
+            rows.append([f"`{d}`", f"{num(r['lut'])} ({100 * r['lut'] / 53200:.0f} %)", f"{num(r['ff'])} ({100 * r['ff'] / 106400:.0f} %)", f"{r['dsp']} ({100 * r['dsp'] / 220:.0f} %)", f"{r['bram36']:g} ({100 * r['bram36'] / 140:.0f} %)", f"{int(r['mhz'])} MHz"])
     return table(["overlay with DMA", "look-up tables", "flip-flops", "DSP slices", "block memories", "largest clock rate"], rows, ["---"] + ["---:"] * 5)
+
+
+def t_overlays():
+    b, rows = load("overlay_build"), []
+    for d in ARRAYS:
+        if d in b:
+            r = b[d]
+            rows.append([f"`y8mix_{d}.bit`", f"{num(r['lut'])} ({100 * r['lut'] / 53200:.0f} %)", f"{num(r['ff'])} ({100 * r['ff'] / 106400:.0f} %)", f"{r['dsp']} ({100 * r['dsp'] / 220:.0f} %)", f"{r['bram36']:g} ({100 * r['bram36'] / 140:.0f} %)", f"{int(r['mhz'])} MHz", "100 MHz"])
+    return table(["file", "look-up tables", "flip-flops", "DSP slices", "block memories", "possible clock", "clock used"], rows, ["---"] + ["---:"] * 6)
 
 
 def t_parts():
@@ -463,7 +472,7 @@ def value(name):
     if name == "cost.planes.lut":
         return num(next(r for r in load("ladder") if r["name"] == "planes")["lut_cells"])
     if name == "mhz.range":
-        v = [r["mhz"] for r in load("overlay_build").values()]
+        v = [int(r["mhz"]) for r in load("overlay_build").values()]
         return span(min(v), max(v), "{:.0f}")
     if k[0] == "lines":
         files = sorted((ROOT / "rtl").glob("*.v")) if k[1] == "rtl" else [ROOT / "hls" / n for n in ("backbone.cpp", "backbone.h", "types.h")]

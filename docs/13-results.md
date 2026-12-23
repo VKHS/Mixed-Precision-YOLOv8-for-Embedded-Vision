@@ -91,7 +91,7 @@ Halving the bits halves the weights. For the CIFAR-10 network this is the step f
 | overlay with DMA | look-up tables | flip-flops | DSP slices | block memories | largest clock rate |
 |---|---:|---:|---:|---:|---:|
 | `fixed` | 8,872 (17 %) | 9,506 (9 %) | 144 (65 %) | 107 (76 %) | 111 MHz |
-| `packed` | 10,647 (20 %) | 11,618 (11 %) | 144 (65 %) | 107 (76 %) | 109 MHz |
+| `packed` | 10,647 (20 %) | 11,618 (11 %) | 144 (65 %) | 107 (76 %) | 108 MHz |
 
 | places for look-up tables, half a LUT each | `fixed` | `packed` |
 |---|---:|---:|

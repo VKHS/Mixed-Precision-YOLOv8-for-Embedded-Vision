@@ -1,0 +1,54 @@
+# overlay · bitstreams and hardware descriptions for the PYNQ-Z2
+
+| file | array | products per clock with 8, 4, 2 bits per weight | fits |
+|---|---|---|---|
+| `y8mix_fixed.bit`, `y8mix_fixed.hwh` | DSP slices, two products each | 256, 256, 256 | the baseline: eight bits, or fewer without a gain |
+| **`y8mix_packed.bit`**, `y8mix_packed.hwh` | DSP slices, two or four products each | 256, 512, 512 (weights and maps of at most four bits) | sections with 4 / 4 |
+| `y8mix_planes.bit`, `y8mix_planes.hwh` | 256 adder trees, no DSP slice | 256, 512, 1,024 (maps of any width) | weights of two and four bits |
+
+All three run every network of the repository and answer with the same integers. Each `.bit` is a complete configuration of the XC7Z020-1CLG400C. The `.hwh` next to it tells PYNQ what is inside: the registers at `0x4040_0000`, their names, and FCLK0 at 100 MHz. How to use them:
+[chapter 14](../docs/14-board.md). How the bits were checked: [Section 12.5](../docs/12-verification.md#125-the-bits-themselves).
+
+<!-- table:overlays -->
+| file | look-up tables | flip-flops | DSP slices | block memories | possible clock | clock used |
+|---|---:|---:|---:|---:|---:|---:|
+| `y8mix_fixed.bit` | 8,872 (17 %) | 9,506 (9 %) | 144 (65 %) | 107 (76 %) | 111 MHz | 100 MHz |
+| `y8mix_packed.bit` | 10,647 (20 %) | 11,618 (11 %) | 144 (65 %) | 107 (76 %) | 108 MHz | 100 MHz |
+<!-- end -->
+
+| file | content |
+|---|---|
+| `rtl/` | the overlay around the engine: `mx_overlay.v` (processing system, clock, reset), `mx_pl.v` (everything between the ports), `mx_regs.v` (register port), `mx_dma.v` (two DMA channels with the registers of AMD's AXI DMA) |
+| `pynq_z2.xdc` | the LEDs, the only pins |
+| `build.sh`, `floorplan_*.txt`, `nextpnr.patch` | Verilog to bitstream with open-source tools |
+| `jobs.json` | what [GitHub's processors](../.github/workflows/overlay.yml) build, side by side |
+| `bitstream.py` | features of the routed design ↔ configuration frames ↔ `.bit` file |
+| `hwh.py` | writes the `.hwh` |
+| `readback.py` | `.bit` file → switches and cells → Verilog of gates, for `sim/test_bitstream.py` |
+| `summary.py` | resources, clock and cell positions of a run |
+
+## Build them again
+
+```bash
+export NEXTPNR=/path/to/nextpnr-himbaechel PRJXRAY_DB=/path/to/prjxray-db
+overlay/build.sh packed 120                # also: fixed, planes
+python sim/test_bitstream.py build/overlay/packed/y8mix_packed.bit --database $PRJXRAY_DB       # simulate what is in the file
+```
+
+| tool | version | what for |
+|---|---|---|
+| [Yosys](https://github.com/YosysHQ/yosys) | 0.33 | synthesis |
+| [nextpnr](https://github.com/YosysHQ/nextpnr), himbaechel architecture, Xilinx back end | commit `0989c9d` and `nextpnr.patch` | place and route |
+| [Project X-Ray database](https://github.com/openXC7/prjxray-db) | commit `8d6875c`, part `xc7z020clg400-1` | meaning of every configuration bit, wires, delays |
+
+```bash
+git clone --recursive https://github.com/YosysHQ/nextpnr && cd nextpnr
+git checkout 0989c9d && git apply /path/to/this/repository/overlay/nextpnr.patch
+cmake . -B build -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx -DHIMBAECHEL_PRJXRAY_DB=$PRJXRAY_DB -DHIMBAECHEL_XILINX_DEVICES=xc7z020
+cmake --build build -j2
+```
+
+The patch adds three things: the timing of the processing system's ports GP0 and HP0, taken from the same database, so that paths to and from the processor are optimised and reported like all others; a file with regions of the chip for parts of the design; and a factor for the space that the
+placer gives to every cell. `bitstream.py` is written from the description of the file format in AMD's configuration guide [UG470](https://docs.amd.com/r/en-US/ug470_7Series_Config).
+
+The same engine for Vivado, with AMD's own DMA in a block design: [`vivado/`](../vivado/README.md).
