@@ -38,9 +38,9 @@ Then one is chosen for each array and trained with rounding in the loop.
 <!-- table:mixed -->
 | dataset | array | weights / maps, section by section | clocks | clocks with 8 / 8 |
 |---|---|---|---:|---:|
-| MNIST | planes | `4/4 4/4 2/8 2/4` | 5,861 | 10,737 |
+| MNIST | planes | `4/4 4/4 2/8 2/4` | 5,852 | 10,722 |
 | Fashion-MNIST | packed | `4/8 4/4 4/4 4/4` | 7,638 | 10,812 |
-| Fashion-MNIST | planes | `4/8 4/8 2/8 2/4` | 5,876 | 10,737 |
+| Fashion-MNIST | planes | `4/8 4/8 2/8 2/4` | 5,867 | 10,722 |
 <!-- end -->
 
 The choice differs between the arrays, and this is the point: **which bits are worth saving depends on the arithmetic.** For the array with packed multipliers only sections with four bits in *both* places are faster. For the planes the maps may keep eight bits at no cost, and every bit of a weight counts, so two bits are worth it wherever

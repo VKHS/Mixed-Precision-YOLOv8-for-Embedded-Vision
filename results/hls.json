@@ -45,6 +45,33 @@
   "checked": true
  },
  {
+  "array": "fixed",
+  "task": "cifar10",
+  "precision": "8/8 8/8 8/8 8/8 8/8",
+  "words": 61440,
+  "wrong": 0,
+  "iterations": 262219,
+  "checked": false
+ },
+ {
+  "array": "fixed",
+  "task": "cifar10",
+  "precision": "4/4 4/4 4/4 4/4 4/4",
+  "words": 30720,
+  "wrong": 0,
+  "iterations": 211759,
+  "checked": false
+ },
+ {
+  "array": "fixed",
+  "task": "cifar10",
+  "precision": "8/8 4/8 4/4 4/4 8/8",
+  "words": 47616,
+  "wrong": 0,
+  "iterations": 212271,
+  "checked": false
+ },
+ {
   "array": "packed",
   "task": "mnist",
   "precision": "8/8 8/8 8/8 8/8",
@@ -90,6 +117,33 @@
   "checked": true
  },
  {
+  "array": "packed",
+  "task": "cifar10",
+  "precision": "8/8 8/8 8/8 8/8 8/8",
+  "words": 61440,
+  "wrong": 0,
+  "iterations": 262219,
+  "checked": false
+ },
+ {
+  "array": "packed",
+  "task": "cifar10",
+  "precision": "4/4 4/4 4/4 4/4 4/4",
+  "words": 30720,
+  "wrong": 0,
+  "iterations": 114905,
+  "checked": false
+ },
+ {
+  "array": "packed",
+  "task": "cifar10",
+  "precision": "8/8 4/8 4/4 4/4 8/8",
+  "words": 47616,
+  "wrong": 0,
+  "iterations": 153545,
+  "checked": false
+ },
+ {
   "array": "planes",
   "task": "mnist",
   "precision": "8/8 8/8 8/8 8/8",
@@ -133,5 +187,32 @@
   "wrong": 0,
   "iterations": 9533,
   "checked": true
+ },
+ {
+  "array": "planes",
+  "task": "cifar10",
+  "precision": "8/8 8/8 8/8 8/8 8/8",
+  "words": 61440,
+  "wrong": 0,
+  "iterations": 262219,
+  "checked": false
+ },
+ {
+  "array": "planes",
+  "task": "cifar10",
+  "precision": "4/4 4/4 4/4 4/4 4/4",
+  "words": 30720,
+  "wrong": 0,
+  "iterations": 112603,
+  "checked": false
+ },
+ {
+  "array": "planes",
+  "task": "cifar10",
+  "precision": "8/8 4/8 4/4 4/4 8/8",
+  "words": 47616,
+  "wrong": 0,
+  "iterations": 120789,
+  "checked": false
  }
 ]

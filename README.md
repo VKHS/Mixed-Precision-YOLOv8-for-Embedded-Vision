@@ -24,10 +24,10 @@ right or wrong. It runs first **entirely on the processor**, then with the backb
 |---|---|---:|---:|---|---:|---:|---:|
 | MNIST | 8 / 8 | 99.6 % | 0.82 to 0.90 ms | `packed` | **0.11 ms** | 9,249 | 8 × |
 |  | 4 / 4 | 99.5 % |  | `packed` | **0.071 ms** | 14,156 | 12 to 13 × |
-|  | `4/4 4/4 2/8 2/4` | 99.5 % |  | `planes` | **0.059 ms** | 17,062 | 14 to 15 × |
+|  | `4/4 4/4 2/8 2/4` | 99.5 % |  | `planes` | **0.059 ms** | 17,088 | 14 to 15 × |
 | Fashion-MNIST | 8 / 8 | 93.2 % | 0.82 to 0.90 ms | `packed` | **0.11 ms** | 9,249 | 8 × |
 |  | `4/8 4/4 4/4 4/4` | 92.6 % |  | `packed` | **0.076 ms** | 13,092 | 11 to 12 × |
-|  | `4/8 4/8 2/8 2/4` | 92.9 % |  | `planes` | **0.059 ms** | 17,018 | 14 to 15 × |
+|  | `4/8 4/8 2/8 2/4` | 92.9 % |  | `planes` | **0.059 ms** | 17,044 | 14 to 15 × |
 <!-- end -->
 
 Accuracies are those of the integer networks on the complete test sets. Clocks come from the cycle-accurate simulation of the Verilog, processor times from a model of the Cortex-A9 that executes the real machine code. No board was available: the bitstreams have been

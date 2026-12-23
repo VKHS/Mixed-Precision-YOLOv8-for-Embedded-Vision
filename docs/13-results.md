@@ -22,10 +22,10 @@ Up means more right answers, left means faster. The three arrays compute the sam
 |---|---|---:|---:|---|---:|---:|---:|
 | MNIST | 8 / 8 | 99.6 % | 0.82 to 0.90 ms | `packed` | **0.11 ms** | 9,249 | 8 × |
 |  | 4 / 4 | 99.5 % |  | `packed` | **0.071 ms** | 14,156 | 12 to 13 × |
-|  | `4/4 4/4 2/8 2/4` | 99.5 % |  | `planes` | **0.059 ms** | 17,062 | 14 to 15 × |
+|  | `4/4 4/4 2/8 2/4` | 99.5 % |  | `planes` | **0.059 ms** | 17,088 | 14 to 15 × |
 | Fashion-MNIST | 8 / 8 | 93.2 % | 0.82 to 0.90 ms | `packed` | **0.11 ms** | 9,249 | 8 × |
 |  | `4/8 4/4 4/4 4/4` | 92.6 % |  | `packed` | **0.076 ms** | 13,092 | 11 to 12 × |
-|  | `4/8 4/8 2/8 2/4` | 92.9 % |  | `planes` | **0.059 ms** | 17,018 | 14 to 15 × |
+|  | `4/8 4/8 2/8 2/4` | 92.9 % |  | `planes` | **0.059 ms** | 17,044 | 14 to 15 × |
 <!-- end -->
 
 The processor column is the best version of [chapter 6](06-processor.md), hand-written NEON code on both cores. The logic is 8 to 16 times faster, with a clock that is six times slower. With 100 to 1,000 pictures per second there is room for larger pictures, and the processor is free while the engine works.
@@ -35,19 +35,19 @@ The processor column is the best version of [chapter 6](06-processor.md), hand-w
 <!-- table:all -->
 | dataset | bits, weights / maps | test pictures, % | weights | clocks, `fixed` | clocks, `packed` | clocks, `planes` |
 |---|---|---:|---:|---:|---:|---:|
-| MNIST | 8 / 8 | 99.58 | 90 KB | 10,812 | 10,812 | 10,737 |
-|  | 4 / 8 | 99.61 | 45 KB | 10,812 | 10,812 | 6,831 |
-|  | 4 / 4 | 99.51 | 45 KB | 10,748 | 7,064 | 6,738 |
-|  | 2 / 8 | 99.44 | 22 KB | – | – | 5,946 |
-|  | 2 / 4 | 99.33 | 22 KB | – | – | 5,852 |
-|  | `4/4 4/4 2/8 2/4` | 99.53 | 25 KB | – | – | 5,861 |
-| Fashion-MNIST | 8 / 8 | 93.20 | 90 KB | 10,812 | 10,812 | 10,737 |
-|  | 4 / 8 | 93.11 | 45 KB | 10,812 | 10,812 | 6,831 |
-|  | 4 / 4 | 92.36 | 45 KB | 10,748 | 7,064 | 6,738 |
-|  | 2 / 8 | 91.59 | 22 KB | – | – | 5,946 |
-|  | 2 / 4 | 90.16 | 22 KB | – | – | 5,852 |
+| MNIST | 8 / 8 | 99.58 | 90 KB | 10,812 | 10,812 | 10,722 |
+|  | 4 / 8 | 99.61 | 45 KB | 10,812 | 10,812 | 6,819 |
+|  | 4 / 4 | 99.51 | 45 KB | 10,748 | 7,064 | 6,726 |
+|  | 2 / 8 | 99.44 | 22 KB | – | – | 5,937 |
+|  | 2 / 4 | 99.33 | 22 KB | – | – | 5,843 |
+|  | `4/4 4/4 2/8 2/4` | 99.53 | 25 KB | – | – | 5,852 |
+| Fashion-MNIST | 8 / 8 | 93.20 | 90 KB | 10,812 | 10,812 | 10,722 |
+|  | 4 / 8 | 93.11 | 45 KB | 10,812 | 10,812 | 6,819 |
+|  | 4 / 4 | 92.36 | 45 KB | 10,748 | 7,064 | 6,726 |
+|  | 2 / 8 | 91.59 | 22 KB | – | – | 5,937 |
+|  | 2 / 4 | 90.16 | 22 KB | – | – | 5,843 |
 |  | `4/8 4/4 4/4 4/4` | 92.58 | 45 KB | – | 7,638 | – |
-|  | `4/8 4/8 2/8 2/4` | 92.88 | 25 KB | – | – | 5,876 |
+|  | `4/8 4/8 2/8 2/4` | 92.88 | 25 KB | – | – | 5,867 |
 <!-- end -->
 
 ## 13.4 How well the array is used
@@ -57,7 +57,7 @@ An array of 256 multipliers could do 256 products in every clock. How much of th
 <!-- table:used -->
 | share of the possible products | `fixed` 8 / 8 | `packed` 8 / 8 | `packed` 4 / 4 | `planes` 4 / 4 | `planes` 2 / 4 |
 |---|---:|---:|---:|---:|---:|
-| MNIST | 75 % | 75 % | 59 % | 60 % | 34 % |
+| MNIST | 75 % | 75 % | 59 % | 60 % | 35 % |
 | CIFAR-10 | 90 % | 90 % | 86 % | 87 % | 70 % |
 | Imagenette | 72 % | 72 % | 69 % | 69 % | 57 % |
 <!-- end -->

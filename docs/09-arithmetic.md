@@ -51,12 +51,15 @@ shifted and added; the highest plane counts negative [[20]](references.md).
 
 64 trees per pixel, one for each bit of a row of the weight memory, are enough for 8 weights of eight bits, 16 of four, or 32 of two. Only the last step differs, the way in which neighbouring planes are put together.
 
+A tree for eight inputs has seven adders if it is built as in a textbook. Here it has three. The four sums of neighbouring inputs, a + b, are the same for all 64 trees of a pixel, so they are computed once in front of the array. In every tree two bits of the weights then choose one of the four numbers 0, a, b and a + b, and this selection fits into the
+same look-up tables as the addition behind it. The trees shrink by a third, and the result comes one clock earlier.
+
 Two properties make this array interesting for mixed precision:
 
 * **The cost follows the bits of the weights alone.** The pixels keep eight bits in every mode. A section may have four-bit weights and eight-bit maps and still run at double speed, and this is the combination that hurts accuracy least ([chapter 7](07-precision-map.md)).
 * **The DSP slices stay free**, 204 of 220, for a neck or a head, or for a second engine.
 
-The price is space. The array needs <!-- v:cost.planes.lut -->33,889<!-- /v --> look-up tables, six times as many as the packed one.
+The price is space. The array needs <!-- v:cost.planes.lut -->22,403<!-- /v --> look-up tables, almost five times as many as the packed one.
 
 ## 9.4 What each saves
 

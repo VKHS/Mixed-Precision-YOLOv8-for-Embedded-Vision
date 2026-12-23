@@ -19,16 +19,16 @@ For each combination of array, dataset and precision, a picture goes through the
 <!-- table:checks -->
 | network with random numbers | bits | words compared, per array | different, `fixed` | `packed` | `planes` |
 |---|---|---:|---:|---:|---:|
-| MNIST | 8 / 8 | 8,448 | – | – | 0 |
-| MNIST | 4 / 4 | 4,224 | – | – | 0 |
-| MNIST | `4/8 4/4 8/4 4/4` | 4,736 | – | – | 0 |
-| MNIST | 2 / 8 | 8,448 | – | – | 0 |
-| MNIST | `2/4 4/4 8/8 2/4` | 5,376 | – | – | 0 |
-| CIFAR-10 | 8 / 8 | 61,440 | – | – | 0 |
-| CIFAR-10 | 4 / 4 | 30,720 | – | – | 0 |
-| CIFAR-10 | `8/8 4/8 4/4 4/4 8/8` | 47,616 | – | – | 0 |
-| Imagenette | 8 / 8 | 106,000 | – | – | 0 |
-| Imagenette | `8/8 4/8 4/4 4/4 4/4 8/8` | 79,400 | – | – | 0 |
+| MNIST | 8 / 8 | 8,448 | 0 | 0 | 0 |
+| MNIST | 4 / 4 | 4,224 | 0 | 0 | 0 |
+| MNIST | `4/8 4/4 8/4 4/4` | 4,736 | 0 | 0 | 0 |
+| MNIST | 2 / 8 | 8,448 | 0 | 0 | 0 |
+| MNIST | `2/4 4/4 8/8 2/4` | 5,376 | 0 | 0 | 0 |
+| CIFAR-10 | 8 / 8 | 61,440 | 0 | 0 | 0 |
+| CIFAR-10 | 4 / 4 | 30,720 | 0 | 0 | 0 |
+| CIFAR-10 | `8/8 4/8 4/4 4/4 8/8` | 47,616 | 0 | 0 | 0 |
+| Imagenette | 8 / 8 | 106,000 | 0 | 0 | 0 |
+| Imagenette | `8/8 4/8 4/4 4/4 4/4 8/8` | 79,400 | 0 | 0 | 0 |
 <!-- end -->
 
 `python sim/test_rtl.py` repeats this in a few minutes.

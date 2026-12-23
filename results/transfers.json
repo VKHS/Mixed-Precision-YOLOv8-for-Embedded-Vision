@@ -137,12 +137,12 @@
    "task": "mnist",
    "array": "planes",
    "precision": "8/8 8/8 8/8 8/8",
-   "clocks": 10737,
+   "clocks": 10722,
    "sections": [
-    804,
-    3130,
-    4471,
-    1938
+    803,
+    3125,
+    4464,
+    1936
    ],
    "macs": 2064384,
    "resident": true,
@@ -152,19 +152,19 @@
    "words_picture": 256,
    "words_out": 129,
    "setup_words": 11714,
-   "full": 0.7510477787091366,
-   "waited": 6627
+   "full": 0.7520984890878567,
+   "waited": 6613
   },
   {
    "task": "mnist",
    "array": "planes",
    "precision": "4/8 4/8 4/8 4/8",
-   "clocks": 6831,
+   "clocks": 6819,
    "sections": [
-    549,
-    1764,
-    2504,
-    1620
+    548,
+    1760,
+    2499,
+    1618
    ],
    "macs": 2064384,
    "resident": true,
@@ -174,19 +174,19 @@
    "words_picture": 256,
    "words_out": 129,
    "setup_words": 6082,
-   "full": 0.5902503293807642,
-   "waited": 2976
+   "full": 0.5912890453145623,
+   "waited": 2965
   },
   {
    "task": "mnist",
    "array": "planes",
    "precision": "4/4 4/4 4/4 4/4",
-   "clocks": 6738,
+   "clocks": 6726,
    "sections": [
-    549,
-    1749,
-    2490,
-    1620
+    548,
+    1745,
+    2485,
+    1618
    ],
    "macs": 2064384,
    "resident": true,
@@ -196,19 +196,19 @@
    "words_picture": 256,
    "words_out": 65,
    "setup_words": 6082,
-   "full": 0.5983971504897596,
-   "waited": 2947
+   "full": 0.5994647636039251,
+   "waited": 2936
   },
   {
    "task": "mnist",
    "array": "planes",
    "precision": "2/8 2/8 2/8 2/8",
-   "clocks": 5946,
+   "clocks": 5937,
    "sections": [
-    804,
-    1452,
-    1731,
-    1565
+    803,
+    1448,
+    1728,
+    1564
    ],
    "macs": 2064384,
    "resident": true,
@@ -218,19 +218,19 @@
    "words_picture": 256,
    "words_out": 129,
    "setup_words": 3426,
-   "full": 0.33905146316851664,
-   "waited": 2216
+   "full": 0.3395654370894391,
+   "waited": 2208
   },
   {
    "task": "mnist",
    "array": "planes",
    "precision": "2/4 2/4 2/4 2/4",
-   "clocks": 5852,
+   "clocks": 5843,
    "sections": [
-    804,
-    1422,
-    1731,
-    1565
+    803,
+    1418,
+    1728,
+    1564
    ],
    "macs": 2064384,
    "resident": true,
@@ -240,19 +240,19 @@
    "words_picture": 256,
    "words_out": 65,
    "setup_words": 3426,
-   "full": 0.3444976076555024,
-   "waited": 2186
+   "full": 0.34502823891836387,
+   "waited": 2178
   },
   {
    "task": "mnist",
    "array": "planes",
    "precision": "4/4 4/4 2/8 2/4",
-   "clocks": 5861,
+   "clocks": 5852,
    "sections": [
-    549,
-    1749,
-    1668,
-    1565
+    548,
+    1745,
+    1665,
+    1564
    ],
    "macs": 2064384,
    "resident": true,
@@ -262,8 +262,8 @@
    "words_picture": 256,
    "words_out": 65,
    "setup_words": 3650,
-   "full": 0.4804640846271967,
-   "waited": 2195
+   "full": 0.48120300751879697,
+   "waited": 2187
   },
   {
    "task": "fashion",
@@ -423,12 +423,12 @@
    "task": "fashion",
    "array": "planes",
    "precision": "8/8 8/8 8/8 8/8",
-   "clocks": 10737,
+   "clocks": 10722,
    "sections": [
-    804,
-    3130,
-    4471,
-    1938
+    803,
+    3125,
+    4464,
+    1936
    ],
    "macs": 2064384,
    "resident": true,
@@ -438,19 +438,19 @@
    "words_picture": 256,
    "words_out": 129,
    "setup_words": 11714,
-   "full": 0.7510477787091366,
-   "waited": 6627
+   "full": 0.7520984890878567,
+   "waited": 6613
   },
   {
    "task": "fashion",
    "array": "planes",
    "precision": "4/8 4/8 4/8 4/8",
-   "clocks": 6831,
+   "clocks": 6819,
    "sections": [
-    549,
-    1764,
-    2504,
-    1620
+    548,
+    1760,
+    2499,
+    1618
    ],
    "macs": 2064384,
    "resident": true,
@@ -460,19 +460,19 @@
    "words_picture": 256,
    "words_out": 129,
    "setup_words": 6082,
-   "full": 0.5902503293807642,
-   "waited": 2976
+   "full": 0.5912890453145623,
+   "waited": 2965
   },
   {
    "task": "fashion",
    "array": "planes",
    "precision": "4/4 4/4 4/4 4/4",
-   "clocks": 6738,
+   "clocks": 6726,
    "sections": [
-    549,
-    1749,
-    2490,
-    1620
+    548,
+    1745,
+    2485,
+    1618
    ],
    "macs": 2064384,
    "resident": true,
@@ -482,19 +482,19 @@
    "words_picture": 256,
    "words_out": 65,
    "setup_words": 6082,
-   "full": 0.5983971504897596,
-   "waited": 2947
+   "full": 0.5994647636039251,
+   "waited": 2936
   },
   {
    "task": "fashion",
    "array": "planes",
    "precision": "2/8 2/8 2/8 2/8",
-   "clocks": 5946,
+   "clocks": 5937,
    "sections": [
-    804,
-    1452,
-    1731,
-    1565
+    803,
+    1448,
+    1728,
+    1564
    ],
    "macs": 2064384,
    "resident": true,
@@ -504,19 +504,19 @@
    "words_picture": 256,
    "words_out": 129,
    "setup_words": 3426,
-   "full": 0.33905146316851664,
-   "waited": 2216
+   "full": 0.3395654370894391,
+   "waited": 2208
   },
   {
    "task": "fashion",
    "array": "planes",
    "precision": "2/4 2/4 2/4 2/4",
-   "clocks": 5852,
+   "clocks": 5843,
    "sections": [
-    804,
-    1422,
-    1731,
-    1565
+    803,
+    1418,
+    1728,
+    1564
    ],
    "macs": 2064384,
    "resident": true,
@@ -526,19 +526,19 @@
    "words_picture": 256,
    "words_out": 65,
    "setup_words": 3426,
-   "full": 0.3444976076555024,
-   "waited": 2186
+   "full": 0.34502823891836387,
+   "waited": 2178
   },
   {
    "task": "fashion",
    "array": "planes",
    "precision": "4/8 4/8 2/8 2/4",
-   "clocks": 5876,
+   "clocks": 5867,
    "sections": [
-    549,
-    1764,
-    1668,
-    1565
+    548,
+    1760,
+    1665,
+    1564
    ],
    "macs": 2064384,
    "resident": true,
@@ -548,8 +548,8 @@
    "words_picture": 256,
    "words_out": 65,
    "setup_words": 3650,
-   "full": 0.4792375765827093,
-   "waited": 2210
+   "full": 0.479972728822226,
+   "waited": 2202
   },
   {
    "task": "cifar10",
@@ -693,13 +693,13 @@
    "task": "cifar10",
    "array": "planes",
    "precision": "8/8 8/8 8/8 8/8 8/8",
-   "clocks": 214580,
+   "clocks": 214560,
    "sections": [
-    5058,
-    47770,
-    68311,
-    70201,
-    21182
+    5057,
+    47765,
+    68304,
+    70196,
+    21180
    ],
    "macs": 49725440,
    "resident": false,
@@ -709,20 +709,20 @@
    "words_picture": 1024,
    "words_out": 1025,
    "setup_words": 0,
-   "full": 0.9052101780221828,
-   "waited": 149814
+   "full": 0.9052945563012678,
+   "waited": 149795
   },
   {
    "task": "cifar10",
    "array": "planes",
    "precision": "4/8 4/8 4/8 4/8 4/8",
-   "clocks": 112489,
+   "clocks": 112467,
    "sections": [
-    2597,
-    24222,
-    34524,
-    34268,
-    14820
+    2596,
+    24217,
+    34517,
+    34261,
+    14818
    ],
    "macs": 49725440,
    "resident": true,
@@ -732,20 +732,20 @@
    "words_picture": 1024,
    "words_out": 1025,
    "setup_words": 25504,
-   "full": 0.8633733076122999,
-   "waited": 101810
+   "full": 0.8635421945993047,
+   "waited": 101789
   },
   {
    "task": "cifar10",
    "array": "planes",
    "precision": "4/4 4/4 4/4 4/4 4/4",
-   "clocks": 111342,
+   "clocks": 111320,
    "sections": [
-    2597,
-    23967,
-    34270,
-    34142,
-    14820
+    2596,
+    23962,
+    34263,
+    34135,
+    14818
    ],
    "macs": 49725440,
    "resident": true,
@@ -755,20 +755,20 @@
    "words_picture": 1024,
    "words_out": 513,
    "setup_words": 25504,
-   "full": 0.8722674282840258,
-   "waited": 101175
+   "full": 0.8724398131512756,
+   "waited": 101154
   },
   {
    "task": "cifar10",
    "array": "planes",
    "precision": "2/8 2/8 2/8 2/8 2/8",
-   "clocks": 71067,
+   "clocks": 71045,
    "sections": [
-    2600,
-    19109,
-    17645,
-    17389,
-    12266
+    2599,
+    19104,
+    17638,
+    17382,
+    12264
    ],
    "macs": 49725440,
    "resident": true,
@@ -778,20 +778,20 @@
    "words_picture": 1024,
    "words_out": 1025,
    "setup_words": 13440,
-   "full": 0.6832988588233638,
-   "waited": 62433
+   "full": 0.683510451122528,
+   "waited": 62412
   },
   {
    "task": "cifar10",
    "array": "planes",
    "precision": "2/4 2/4 2/4 2/4 2/4",
-   "clocks": 69669,
+   "clocks": 69647,
    "sections": [
-    2600,
-    18599,
-    17393,
-    17265,
-    12266
+    2599,
+    18594,
+    17386,
+    17258,
+    12264
    ],
    "macs": 49725440,
    "resident": true,
@@ -801,8 +801,8 @@
    "words_picture": 1024,
    "words_out": 513,
    "setup_words": 13440,
-   "full": 0.6970101479854741,
-   "waited": 61547
+   "full": 0.697230318606688,
+   "waited": 61526
   },
   {
    "task": "imagenette",
@@ -952,14 +952,14 @@
    "task": "imagenette",
    "array": "planes",
    "precision": "8/8 8/8 8/8 8/8 8/8 8/8",
-   "clocks": 550220,
+   "clocks": 550194,
    "sections": [
-    26034,
-    74554,
-    106615,
-    127415,
-    151466,
-    50526
+    26033,
+    74549,
+    106608,
+    127408,
+    151462,
+    50524
    ],
    "macs": 100761600,
    "resident": false,
@@ -969,21 +969,21 @@
    "words_picture": 12800,
    "words_out": 801,
    "setup_words": 0,
-   "full": 0.7153502235469449,
-   "waited": 350059
+   "full": 0.7153840281791514,
+   "waited": 350034
   },
   {
    "task": "imagenette",
    "array": "planes",
    "precision": "4/8 4/8 4/8 4/8 4/8 4/8",
-   "clocks": 286097,
+   "clocks": 286072,
    "sections": [
-    13171,
-    37758,
-    53820,
-    64060,
-    74142,
-    29536
+    13170,
+    37753,
+    53813,
+    64053,
+    74139,
+    29534
    ],
    "macs": 100761600,
    "resident": false,
@@ -993,21 +993,21 @@
    "words_picture": 12800,
    "words_out": 801,
    "setup_words": 0,
-   "full": 0.6878785866332048,
-   "waited": 175460
+   "full": 0.6879387007466652,
+   "waited": 175436
   },
   {
    "task": "imagenette",
    "array": "planes",
    "precision": "4/4 4/4 4/4 4/4 4/4 4/4",
-   "clocks": 284583,
+   "clocks": 284558,
    "sections": [
-    13171,
-    37359,
-    53422,
-    63822,
-    74063,
-    29536
+    13170,
+    37354,
+    53415,
+    63815,
+    74060,
+    29534
    ],
    "macs": 100761600,
    "resident": false,
@@ -1017,21 +1017,21 @@
    "words_picture": 12800,
    "words_out": 401,
    "setup_words": 0,
-   "full": 0.6915381452862609,
-   "waited": 174346
+   "full": 0.6915989007513407,
+   "waited": 174322
   },
   {
    "task": "imagenette",
    "array": "planes",
    "precision": "2/8 2/8 2/8 2/8 2/8 2/8",
-   "clocks": 173370,
+   "clocks": 173345,
    "sections": [
-    13174,
-    29765,
-    27437,
-    32397,
-    37941,
-    19046
+    13173,
+    29760,
+    27430,
+    32390,
+    37938,
+    19044
    ],
    "macs": 100761600,
    "resident": false,
@@ -1041,21 +1041,21 @@
    "words_picture": 12800,
    "words_out": 801,
    "setup_words": 0,
-   "full": 0.5675722443329295,
-   "waited": 107313
+   "full": 0.5676541002047939,
+   "waited": 107289
   },
   {
    "task": "imagenette",
    "array": "planes",
    "precision": "2/4 2/4 2/4 2/4 2/4 2/4",
-   "clocks": 171462,
+   "clocks": 171437,
    "sections": [
-    13174,
-    28967,
-    27041,
-    32161,
-    37863,
-    19046
+    13173,
+    28962,
+    27034,
+    32154,
+    37860,
+    19044
    ],
    "macs": 100761600,
    "resident": false,
@@ -1065,8 +1065,8 @@
    "words_picture": 12800,
    "words_out": 401,
    "setup_words": 0,
-   "full": 0.5738880918220947,
-   "waited": 105805
+   "full": 0.5739717797208304,
+   "waited": 105781
   }
  ],
  "cuts": [

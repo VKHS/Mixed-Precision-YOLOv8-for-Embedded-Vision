@@ -152,7 +152,8 @@ def packing():
 
 
 def planes():
-    c = Canvas(W, 5.45)
+    up = 1.95                                          # room for the third part
+    c = Canvas(W, 5.3 + up)
     x = [3, 12, 0, 7, 15, 1, 9, 4]
     w = [5, -3, 2, -6, 1, 7, -1, 4]
     bits = [[(v & 15) >> b & 1 for b in (3, 2, 1, 0)] for v in w]
@@ -160,8 +161,8 @@ def planes():
     total = -8 * col[0] + 4 * col[1] + 2 * col[2] + col[3]
     assert total == sum(p * q for p, q in zip(x, w))
     minus = lambda v: str(v).replace("-", "−")
-    c.text(0.1, 5.25, "Eight products without a multiplier, weights of four bits", size=BASE, bold=True, ha="left")
-    y0, dy = 4.5, 0.3
+    c.text(0.1, 5.1 + up, "Eight products without a multiplier, weights of four bits", size=BASE, bold=True, ha="left")
+    y0, dy = 4.35 + up, 0.3
     c.text(0.55, y0 + 0.34, "input x", size=NOTE)
     c.text(1.6, y0 + 0.34, "weight w", size=NOTE)
     for k, t in enumerate(("−8", "4", "2", "1")):
@@ -185,13 +186,13 @@ def planes():
         c.text(xx, yb - 0.74, str(col[k]), size=NOTE, bold=True)
     c.text(2.5, yb - 0.25, "adder trees", size=TICK, color=SOFT, ha="right")
     c.text(0.3, yb - 1.1, f"−8 × {col[0]} + 4 × {col[1]} + 2 × {col[2]} + {col[3]} = {minus(total)}  = Σ x w", size=NOTE, ha="left", bold=True)
-    c.lines(0.3, yb - 1.42, ["Multiplying by a power of two is a shift, and a shift is only wires.", "A tree is seven adders in look-up tables."], size=TICK, color=SOFT, ha="left", gap=0.2)
+    c.lines(0.3, yb - 1.42, ["Multiplying by a power of two is a shift, and a shift is only wires.", "Every column of bits has its own adder tree."], size=TICK, color=SOFT, ha="left", gap=0.2)
     # the 64 columns
     X = 5.65
-    c.text(X, 5.25, "64 trees per pixel, put together in three ways", size=BASE, bold=True, ha="left")
+    c.text(X, 5.1 + up, "64 trees per pixel, put together in three ways", size=BASE, bold=True, ha="left")
     unit = 4.2 / 64
     for r, (b, t, s) in enumerate(((8, "weights of 8 bits", "8 outputs"), (4, "weights of 4 bits", "16 outputs"), (2, "weights of 2 bits", "32 outputs"))):
-        y = 4.05 - 1.25 * r
+        y = 3.9 + up - 1.25 * r
         c.text(X, y + 0.72, t, size=NOTE, ha="left", bold=True, color=DARK["bits"])
         c.text(X + 4.2, y + 0.72, s + " per clock", size=NOTE, ha="right")
         for i in range(64):
@@ -200,7 +201,36 @@ def planes():
             x1, x2 = X + g * b * unit, X + (g + 1) * b * unit - 0.22 * unit
             c.ax.plot([x1, x1, x2, x2], [y + 0.28, y + 0.2, y + 0.2, y + 0.28], color=BITS[b], lw=1.3, zorder=4, solid_joinstyle="miter")
             c.rect((x1 + x2) / 2 - min(0.2, b * unit * 0.36), y - 0.02, 2 * min(0.2, b * unit * 0.36), 0.16, BITS[b])
-    c.lines(X, 1.1, ["The inputs may have eight bits in every mode: only the", "bits of the weights cost trees. With 64 trees for each of", "four pixels: 256, 512 or 1,024 products per clock."], size=TICK, color=SOFT, ha="left", gap=0.2)
+    c.lines(X, 0.95 + up, ["The inputs may have eight bits in every mode: only the", "bits of the weights cost trees. With 64 trees for each of", "four pixels: 256, 512 or 1,024 products per clock."], size=TICK, color=SOFT, ha="left", gap=0.2)
+    # one tree: the sums of neighbouring inputs are shared, two bits of the weights choose
+    c.text(0.1, 1.72, "One tree needs three adders, because the sums of pairs exist once for all 64: the column of the 4", size=BASE, bold=True, ha="left")
+    column, chosen = [q[1] for q in bits], []
+    for i in range(4):
+        u, v, s0, s1 = x[2 * i], x[2 * i + 1], column[2 * i], column[2 * i + 1]
+        X0, pick = 0.3 + 1.62 * i, 2 * s1 + s0
+        c.text(X0 + 0.62, 1.36, f"bits {s0} {s1}", size=NOTE, bold=True, color=DARK["planes"])
+        for k, t in enumerate(("0", str(u), str(v), str(u + v))):
+            on = k == pick
+            c.rect(X0 + 0.32 * k, 1.0, 0.28, 0.22, PLANES if on else "#f1f1f1", PLANES if on else "#cfcfcf", 0.8)
+            c.text(X0 + 0.32 * k + 0.14, 1.11, t, size=TICK, color=PAPER if on else FAINT, bold=on)
+        chosen.append((0, u, v, u + v)[pick])
+    assert sum(chosen) == col[1]
+    mid = [0.3 + 1.62 * i + 0.62 for i in range(4)]
+    c.lines(0.3 + 1.62 * 4 + 0.05, 1.3, ["0, a, b or a + b: the four numbers", "from which two bits choose. One", "look-up table per bit does it."], size=TICK, color=SOFT, ha="left", gap=0.2)
+    for j, (l, r) in enumerate(((0, 1), (2, 3))):
+        m = (mid[l] + mid[r]) / 2
+        for q in (l, r):
+            c.arrow([(mid[q], 0.98), (mid[q], 0.62), (m + (-0.14 if q == l else 0.14), 0.62)], color=SOFT)
+        c.ax.add_patch(Circle((m, 0.62), 0.13, fc=TINT["planes"], ec=PLANES, lw=1.1, zorder=5))
+        c.text(m, 0.62, "+", size=NOTE, bold=True, color=DARK["planes"])
+        c.text(m, 0.84, str(chosen[l] + chosen[r]), size=TICK, color=SOFT)
+    m = [(mid[0] + mid[1]) / 2, (mid[2] + mid[3]) / 2]
+    e = sum(m) / 2
+    for q, d in zip(m, (-0.14, 0.14)):
+        c.arrow([(q, 0.49), (q, 0.24), (e + d, 0.24)], color=SOFT)
+    c.ax.add_patch(Circle((e, 0.24), 0.13, fc=TINT["planes"], ec=PLANES, lw=1.1, zorder=5))
+    c.text(e, 0.24, "+", size=NOTE, bold=True, color=DARK["planes"])
+    c.text(e, 0.46, str(sum(chosen)), size=NOTE, bold=True)
     c.save("planes")
 
 
