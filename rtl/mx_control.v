@@ -35,7 +35,9 @@ module mx_control #(parameter FA = 11, WA = 12, CA = 9) (
     reg         busy;                            // a layer is at work
     assign o_state = busy ? 4'd15 : state;
     wire        beat = s_tvalid && s_tready;
-    assign s_tready = !rst && (state == HEAD || state == LOAD || state == DATA || state == RUN1 || state == RUN2 || state == RUN3);
+    reg         live;                            // the reset comes from far away and ends in this register
+    always @(posedge clk) live <= !rst;
+    assign s_tready = live && (state == HEAD || state == LOAD || state == DATA || state == RUN1 || state == RUN2 || state == RUN3);
 
     // ------------------------------------------------------------------ answers: a queue of 32 words
     reg  [64:0] queue [0:31];

@@ -54,12 +54,12 @@ module mx_pl #(parameter ARRAY = 1) (
     // LD0 to LD3 count the pictures. The two coloured LEDs are bright, so they are on for one clock in sixteen:
     // LD4 green while a picture is in work, LD4 red after a failed transfer, LD5 green blinks with the clock of the logic.
     reg [26:0] beat;
-    reg [20:0] glow;                              // keeps a short picture visible
+    reg [21:0] glow;                              // keeps a short picture visible: counts down as long as its highest bit is set
     always @(posedge clk) begin
         beat <= rst ? 27'b0 : beat + 1'b1;
-        glow <= rst ? 21'd0 : state != 0 || busy != 0 ? {21{1'b1}} : glow - (glow != 0);
+        glow <= rst ? 22'd0 : state != 0 || busy != 0 ? {22{1'b1}} : glow - glow[21];
         led  <= pictures[3:0];
-        lamp <= {beat[26], error, glow != 0} & {3{beat[3:0] == 4'd0}};
+        lamp <= {beat[26], error, glow[21]} & {3{beat[3:0] == 4'd0}};
     end
 endmodule
 

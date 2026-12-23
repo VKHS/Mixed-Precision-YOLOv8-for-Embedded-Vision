@@ -42,7 +42,7 @@ module mx_dma #(parameter LW = 23, parameter [7:0] KIND = 8'd2) (
 );
     localparam CR0 = 0, SR0 = 1, SA = 6, LEN0 = 10, CR1 = 12, SR1 = 13, DA = 18, LEN1 = 22, ID = 24, CLOCKS = 25, WORK = 26, STATE = 27, GIVE = 28, DONE = 29;
     reg clear, ask_reset;
-    reg        we, some;                        // some: the length is not zero
+    reg        we, some, len0, len1;            // some: the length is not zero; len0, len1: which channel it is for
     reg [7:2]  wa;
     reg [31:0] wd;
     always @(posedge clk) begin
@@ -50,6 +50,8 @@ module mx_dma #(parameter LW = 23, parameter [7:0] KIND = 8'd2) (
         wa   <= seta;
         wd   <= setd;
         some <= setd[LW-1:3] != 0;
+        len0 <= seta == LEN0;
+        len1 <= seta == LEN1;
     end
 
     // ---------------------------------------------------------------- memory to stream
@@ -111,7 +113,7 @@ module mx_dma #(parameter LW = 23, parameter [7:0] KIND = 8'd2) (
         if (rv && rr[1]) begin err0 <= rr[0] ? 3'b100 : 3'b010; end
         if (we && wa == CR0) run0 <= wd[0];
         if (we && wa == SA) sa <= wd;
-        if (we && wa == LEN0 && run0 && !act0 && some) begin
+        if (we && len0 && run0 && !act0 && some) begin
             a0 <= sa[31:3]; ask <= wd[LW-1:3]; give <= wd[LW-1:3]; act0 <= 1; idle0 <= 0;
         end
         if (rst || clear) begin
@@ -187,7 +189,7 @@ module mx_dma #(parameter LW = 23, parameter [7:0] KIND = 8'd2) (
         if (act1 && ended && level1 == 0 && s1 == 0 && open == 0 && !bv) begin act1 <= 0; idle1 <= 1; ended <= 0; end
         if (we && wa == CR1) run1 <= wd[0];
         if (we && wa == DA) da <= wd;
-        if (we && wa == LEN1 && run1 && !act1 && some) begin
+        if (we && len1 && run1 && !act1 && some) begin
             a1 <= da[31:3]; free <= wd[LW-1:3]; moved <= 0; act1 <= 1; idle1 <= 0; ended <= 0;
         end
         if (rst || clear) begin

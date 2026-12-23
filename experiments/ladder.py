@@ -52,7 +52,7 @@ def simulate(p, x, w, zero):
 def synthesise(top, files, parameters):
     """Cells of one module after synthesis for the Zynq, without routing and without pins."""
     chparam = " ".join(f"-set {k} {v}" for k, v in parameters.items())
-    script = f"read_verilog {' '.join(map(str, files))}; " + (f"chparam {chparam} {top}; " if chparam else "") + f"synth_xilinx -family xc7 -flatten -abc9 -noiopad -noclkbuf -top {top}; stat"
+    script = f"read_verilog {' '.join(map(str, files))}; " + (f"chparam {chparam} {top}; " if chparam else "") + f"synth_xilinx -family xc7 -flatten -noiopad -noclkbuf -top {top}; stat"
     log = subprocess.run(["yosys", "-p", script], cwd=ROOT / "rtl", capture_output=True, text=True, check=True).stdout
     cells = {k: int(v) for k, v in re.findall(r"^\s+(\w+)\s+(\d+)\s*$", log[log.rindex("Number of cells"):], re.M)}
     lut = sum(v for k, v in cells.items() if re.match(r"LUT\d$", k))
