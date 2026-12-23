@@ -274,6 +274,11 @@ def t_travelling():
     return table(["`packed`", "bits", "words, maps in the chip", "words, maps travel", "transfers", "transfers, maps travel", "clocks", "clocks, maps travel"], rows, ["---", "---"] + ["---:"] * 6)
 
 
+def whole(rows):
+    """Numbers and their units stay on one line, also in a narrow column."""
+    return [[re.sub(r"(?<=[\d*]) (?=(?:ms|min|MHz|%|×|→|\())|(?<=[×→]) (?=\d)", "&nbsp;", c) for c in r] for r in rows]
+
+
 def t_short():
     """One line per dataset: the processor, the logic with eight bits, and the logic with the bits of the precision map."""
     n, rows = networks(), []
@@ -282,9 +287,7 @@ def t_short():
         ps, all8, mixed = processor(t), ms(t, "packed", "8/8"), ms(t, "planes", text)
         rows.append([f"**{TITLE[t]}**, {Net(t).size} × {Net(t).size}", f"{pc(n[base]['accuracy'])} → {pc(n[name]['accuracy'])} %", f"{span(*ps)} ms", f"{time_(all8)} ms", f"**{time_(mixed)} ms**", num(1e3 / mixed),
                      f"**{span(ps[0] / mixed, ps[1] / mixed, '{:.0f}')} ×**"])
-    whole = lambda c: re.sub(r"(?<=[\d*]) (?=(?:ms|%|×|→))|(?<=[×→]) (?=\d)", "&nbsp;", c)              # numbers and their units stay on one line
-    return table(["dataset", "right, 8 bits → 4 and 2 bits", "two ARM cores", "logic, 8 bits", "logic, 4 and 2 bits", "pictures per second", "faster than the ARM cores"], [[whole(c) for c in r] for r in rows],
-                 ["---"] + ["---:"] * 6)
+    return table(["dataset", "right, 8 bits → 4 and 2 bits", "two ARM cores", "logic, 8 bits", "logic, 4 and 2 bits", "pictures per second", "faster than the ARM cores"], whole(rows), ["---"] + ["---:"] * 6)
 
 
 def t_resources():
@@ -313,7 +316,7 @@ def t_template():
     for d, products in (("fixed", "256, 256, 256"), ("packed", "256, 512, 512"), ("planes", "256, 512, 1,024"), ("own", "256, 256, 256")):
         r = b[d]
         rows.append([f"`{d}`" + (", the template" if d == "own" else ""), products, f"{num(r['lut'])} ({100 * r['lut'] / 53200:.0f} %)", num(r["ff"]), str(r["dsp"]), f"{int(r['mhz'])} MHz"])
-    return table(["array", "products per clock with 8, 4, 2 bits", "look-up tables", "flip-flops", "DSP slices", "possible clock"], rows, ["---"] + ["---:"] * 5)
+    return table(["array", "products per clock with 8, 4, 2 bits", "look-up tables", "flip-flops", "DSP slices", "possible clock"], whole(rows), ["---"] + ["---:"] * 5)
 
 
 def t_own():
@@ -321,7 +324,7 @@ def t_own():
     for r in load("own"):
         rows.append([f"{r['classes']} classes: {r['name']}, `{r['options']}`", num(r["train"]), num(r["test"]), f"{r['size']} × {r['size']}", f"{r['seconds'] / 60:.0f} min", f"{r['float']:.1f} %", f"{r['8/8']['accuracy']:.1f} %",
                      f"**{r['4/4']['accuracy']:.1f} %**", f"{r['4/4']['packed_ms']:.2f} ms"])
-    return table(["pictures", "to train", "to test", "size", "time, four cores", "floating point", "8 / 8 bits", "4 / 4 bits", "logic, 4 / 4 bits"], rows, ["---"] + ["---:"] * 8)
+    return table(["pictures", "to train", "to test", "size", "time, four cores", "floating point", "8 / 8 bits", "4 / 4 bits", "logic, 4 / 4 bits"], whole(rows), ["---"] + ["---:"] * 8)
 
 
 def t_parts():

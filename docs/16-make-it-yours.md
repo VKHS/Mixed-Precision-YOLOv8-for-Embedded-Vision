@@ -27,9 +27,9 @@ my_pictures/
 
 ```bash
 pip install -r requirements.txt torch opencv-python-headless
-python train/own.py --demo                                             # a first try with drawn shapes, two minutes on four cores
-python train/own.py my_pictures --published                            # yours
-python pynq/run.py my_pictures_w4a4 --images 50 --compare --simulate   # in the simulated logic, every sum compared with the processor
+python train/own.py --demo                                    # a first try: drawn shapes, two minutes
+python train/own.py my_pictures --published                   # yours
+python pynq/run.py my_pictures_w4a4 --compare --simulate --images 50       # the simulated logic
 ```
 
 The three overlays stay as they are. The engine is not built for one network: sizes, commands and weights come through the same stream as the pictures. On the board only two files are new, `weights/my_pictures_w4a4.npz` and, for the accuracy, `data/my_pictures_test.npz`.
@@ -39,8 +39,8 @@ These are the two examples that the workflow runs on GitHub's processors:
 <!-- table:own -->
 | pictures | to train | to test | size | time, four cores | floating point | 8 / 8 bits | 4 / 4 bits | logic, 4 / 4 bits |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 3 classes: photographs of dogs, churches and golf balls, `--published` | 450 | 1,203 | 160 × 160 | 10 min | 97.3 % | 97.3 % | **96.8 %** | 2.98 ms |
-| 4 classes: drawn circles, squares, stars and triangles, `--demo` | 4,800 | 1,200 | 64 × 64 | 2 min | 99.3 % | 99.6 % | **99.5 %** | 1.07 ms |
+| 3 classes: photographs of dogs, churches and golf balls, `--published` | 450 | 1,203 | 160&nbsp;×&nbsp;160 | 10&nbsp;min | 97.3&nbsp;% | 97.3&nbsp;% | **96.8&nbsp;%** | 2.98&nbsp;ms |
+| 4 classes: drawn circles, squares, stars and triangles, `--demo` | 4,800 | 1,200 | 64&nbsp;×&nbsp;64 | 2&nbsp;min | 99.3&nbsp;% | 99.6&nbsp;% | **99.5&nbsp;%** | 1.07&nbsp;ms |
 <!-- end -->
 
 One hundred and fifty photographs per class and ten minutes are enough, because the training does not begin with nothing. `--published` starts from what YOLOv8n has learnt on COCO.
@@ -82,20 +82,20 @@ This is the heart of the accelerator, and a good place for an idea of your own. 
 <!-- table:template -->
 | array | products per clock with 8, 4, 2 bits | look-up tables | flip-flops | DSP slices | possible clock |
 |---|---:|---:|---:|---:|---:|
-| `fixed` | 256, 256, 256 | 8,895 (17 %) | 9,928 | 144 | 158 MHz |
-| `packed` | 256, 512, 512 | 10,752 (20 %) | 12,075 | 144 | 150 MHz |
-| `planes` | 256, 512, 1,024 | 25,858 (49 %) | 27,506 | 16 | 134 MHz |
-| `own`, the template | 256, 256, 256 | 27,076 (51 %) | 13,120 | 144 | 88 MHz |
+| `fixed` | 256, 256, 256 | 8,895&nbsp;(17&nbsp;%) | 9,928 | 144 | 158&nbsp;MHz |
+| `packed` | 256, 512, 512 | 10,752&nbsp;(20&nbsp;%) | 12,075 | 144 | 150&nbsp;MHz |
+| `planes` | 256, 512, 1,024 | 25,858&nbsp;(49&nbsp;%) | 27,506 | 16 | 134&nbsp;MHz |
+| `own`, the template | 256, 256, 256 | 27,076&nbsp;(51&nbsp;%) | 13,120 | 144 | 88&nbsp;MHz |
 <!-- end -->
 
-So the template needs as much logic as `planes` and is as fast as `fixed`. There is room for a better idea.
+So the template needs as much logic as `planes`, and with it computes no more than `fixed`. There is room for a better idea.
 
 1. **Change** the part between the headings *the arithmetic* and *four outputs per clock leave*. `STAGES` is the number of clocks that your version takes.
-2. **Simulate** the engine with it. Ten networks, every word of every layer, 15 seconds:
+2. **Simulate** the engine with it. Ten networks, every word of every layer, 15 seconds. A wrong word is reported with its layer, row and column:
 
    ```bash
-   python sim/test_rtl.py --arrays own          # "356,408 words compared, 0 wrong", or the first wrong word: its layer, row and column
-   python sim/test_overlay.py --arrays own      # with registers and DMA, through the board's driver
+   python sim/test_rtl.py --arrays own       # 356,408 words compared, 0 wrong
+   python sim/test_overlay.py --arrays own   # with registers, DMA and driver
    ```
 
    If the way through your array has another length, the test prints the number that belongs into `y8mix/clocks.py`.
