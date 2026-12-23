@@ -1,0 +1,856 @@
+{
+ "clock_hz": 650000000.0,
+ "l2_ns": [
+  11.82,
+  50.8
+ ],
+ "ddr_ns": [
+  33.88,
+  136.6
+ ],
+ "two_core_speedup": 1.92,
+ "engine": {
+  "mnist 8/8 neon": {
+   "macs": 2064384,
+   "pipeline": 991123.0,
+   "stall_low": 30747.4,
+   "stall_high": 132146.0,
+   "instructions": 1078215,
+   "ms": [
+    1.57211,
+    1.72811
+   ],
+   "functions": {
+    "y8::kernel_w8": 643712,
+    "y8::Engine::rows": 314664,
+    "__memcpy_neon": 9155,
+    "y8::classify": 9045,
+    "y8::Engine::largest": 9018,
+    "y8::Engine::put_picture": 5271
+   }
+  },
+  "mnist 4/8 neon": {
+   "macs": 2064384,
+   "pipeline": 945669.0,
+   "stall_low": 30816.5,
+   "stall_high": 132443.0,
+   "instructions": 997140,
+   "ms": [
+    1.50229,
+    1.65863
+   ],
+   "functions": {
+    "y8::sum_w4": 498752,
+    "y8::Engine::rows": 314694,
+    "y8::kernel_w4": 99456,
+    "__memcpy_neon": 9155,
+    "y8::classify": 9045,
+    "y8::Engine::largest": 9018
+   }
+  },
+  "mnist 4/4 neon": {
+   "macs": 2064384,
+   "pipeline": 867735.0,
+   "stall_low": 30755.0,
+   "stall_high": 132179.0,
+   "instructions": 937784,
+   "ms": [
+    1.38229,
+    1.53833
+   ],
+   "functions": {
+    "y8::sum_w4": 498752,
+    "y8::Engine::rows": 314750,
+    "y8::kernel_w4": 21504,
+    "__memcpy_neon": 9155,
+    "y8::classify": 9045,
+    "y8::Engine::largest": 9018
+   }
+  },
+  "cifar10 8/8 neon": {
+   "macs": 49725440,
+   "pipeline": 18902100.0,
+   "stall_low": 765419.0,
+   "stall_high": 3267840.0,
+   "instructions": 20052133,
+   "ms": [
+    30.2578,
+    34.1076
+   ],
+   "functions": {
+    "y8::kernel_w8": 14181376,
+    "y8::Engine::rows": 4525940
+   }
+  },
+  "cifar10 4/8 neon": {
+   "macs": 49725440,
+   "pipeline": 17556100.0,
+   "stall_low": 769578.0,
+   "stall_high": 3285390.0,
+   "instructions": 17989767,
+   "ms": [
+    28.1933,
+    32.0638
+   ],
+   "functions": {
+    "y8::sum_w4": 3032064,
+    "y8::Engine::rows": 4525984,
+    "y8::kernel_w4": 1714176
+   }
+  },
+  "cifar10 4/4 neon": {
+   "macs": 49725440,
+   "pipeline": 15682200.0,
+   "stall_low": 767594.0,
+   "stall_high": 3276890.0,
+   "instructions": 16347382,
+   "ms": [
+    25.3074,
+    29.1678
+   ],
+   "functions": {
+    "y8::sum_w4": 10875392,
+    "y8::Engine::rows": 4526068,
+    "__memcpy_neon": 86163,
+    "y8::kernel_w4": 86016
+   }
+  },
+  "imagenette 8/8 neon": {
+   "macs": 100761600,
+   "pipeline": 39017100.0,
+   "stall_low": 2910990.0,
+   "stall_high": 12207300.0,
+   "instructions": 41398954,
+   "ms": [
+    64.5048,
+    78.8068
+   ],
+   "functions": {
+    "y8::kernel_w8": 29931200,
+    "y8::Engine::rows": 8595540,
+    "y8::Engine::put_picture": 226455
+   }
+  },
+  "imagenette 4/8 neon": {
+   "macs": 100761600,
+   "pipeline": 36369500.0,
+   "stall_low": 2912240.0,
+   "stall_high": 12212600.0,
+   "instructions": 37327742,
+   "ms": [
+    60.4335,
+    74.7418
+   ],
+   "functions": {
+    "y8::sum_w4": 9975360,
+    "y8::Engine::rows": 8595594,
+    "y8::kernel_w4": 3525120,
+    "y8::Engine::put_picture": 226455
+   }
+  },
+  "imagenette 4/4 neon": {
+   "macs": 100761600,
+   "pipeline": 32529700.0,
+   "stall_low": 2909210.0,
+   "stall_high": 12199600.0,
+   "instructions": 33721056,
+   "ms": [
+    54.5215,
+    68.8143
+   ],
+   "functions": {
+    "y8::sum_w4": 22906080,
+    "y8::Engine::rows": 8595698,
+    "y8::kernel_w4": 537600,
+    "y8::Engine::put_picture": 226455,
+    "__memcpy_neon": 163112
+   }
+  },
+  "mnist 8/8 compiler": {
+   "macs": 2064384,
+   "pipeline": 6999930.0,
+   "stall_low": 32237.9,
+   "stall_high": 138552.0,
+   "instructions": 8600882,
+   "ms": [
+    10.8187,
+    10.9823
+   ],
+   "functions": {
+    "y8::conv_compiler": 6879948,
+    "y8::Engine::run": 55898
+   }
+  },
+  "mnist 8/8 plain": {
+   "macs": 2064384,
+   "pipeline": 8013510.0,
+   "stall_low": 32245.6,
+   "stall_high": 138585.0,
+   "instructions": 13969048,
+   "ms": [
+    12.3781,
+    12.5417
+   ],
+   "functions": {
+    "y8::conv_plain": 7893553,
+    "y8::Engine::run": 55898
+   }
+  },
+  "cifar10 8/8 compiler": {
+   "macs": 49725440,
+   "pipeline": 134985000.0,
+   "stall_low": 4507420.0,
+   "stall_high": 19278300.0,
+   "instructions": 155768917,
+   "ms": [
+    214.604,
+    237.328
+   ],
+   "functions": {
+    "y8::conv_compiler": 133731649,
+    "y8::Engine::run": 707651
+   }
+  },
+  "cifar10 8/8 plain": {
+   "macs": 49725440,
+   "pipeline": 180288000.0,
+   "stall_low": 4501020.0,
+   "stall_high": 19250800.0,
+   "instructions": 309784563,
+   "ms": [
+    284.291,
+    306.983
+   ],
+   "functions": {
+    "y8::conv_plain": 179035228
+   }
+  }
+ },
+ "sections": {
+  "mnist 8/8": [
+   {
+    "macs": 65536,
+    "pipeline": 128869.0,
+    "stall_low": -22.022,
+    "stall_high": -88.79,
+    "instructions": 146040,
+    "ms": [
+     0.198226,
+     0.198123
+    ],
+    "functions": {
+     "y8::Engine::rows": 64896,
+     "y8::kernel_w8": 56832,
+     "y8::Engine::put_picture": 5271,
+     "__memcpy_neon": 918
+    }
+   },
+   {
+    "macs": 753664,
+    "pipeline": 376831.0,
+    "stall_low": 983.424,
+    "stall_high": 4226.56,
+    "instructions": 409211,
+    "ms": [
+     0.581254,
+     0.586243
+    ],
+    "functions": {
+     "y8::kernel_w8": 236544,
+     "y8::Engine::rows": 135512,
+     "__memcpy_neon": 3130
+    }
+   },
+   {
+    "macs": 1081344,
+    "pipeline": 394036.0,
+    "stall_low": 21052.9,
+    "stall_high": 90446.2,
+    "instructions": 423112,
+    "ms": [
+     0.638599,
+     0.745358
+    ],
+    "functions": {
+     "y8::kernel_w8": 300544,
+     "y8::Engine::rows": 89506,
+     "__memcpy_neon": 2017
+    }
+   },
+   {
+    "macs": 163840,
+    "pipeline": 91664.2,
+    "stall_low": 145.977,
+    "stall_high": 627.38,
+    "instructions": 100216,
+    "ms": [
+     0.141246,
+     0.141987
+    ],
+    "functions": {
+     "y8::kernel_w8": 49792,
+     "y8::Engine::rows": 24750,
+     "y8::Engine::largest": 9018,
+     "__memcpy_neon": 3110,
+     "y8::classify": 3015,
+     "memset": 549
+    }
+   }
+  ],
+  "mnist 4/4": [
+   {
+    "macs": 65536,
+    "pipeline": 139602.0,
+    "stall_low": 0.0,
+    "stall_high": 0.0,
+    "instructions": 154199,
+    "ms": [
+     0.214772,
+     0.214772
+    ],
+    "functions": {
+     "y8::Engine::rows": 64898,
+     "y8::sum_w4": 46080,
+     "y8::kernel_w4": 21504,
+     "y8::Engine::put_picture": 5271,
+     "__memcpy_neon": 918
+    }
+   },
+   {
+    "macs": 753664,
+    "pipeline": 324645.0,
+    "stall_low": 1021.84,
+    "stall_high": 4391.66,
+    "instructions": 354492,
+    "ms": [
+     0.501026,
+     0.506211
+    ],
+    "functions": {
+     "y8::sum_w4": 184320,
+     "y8::Engine::rows": 135542,
+     "__memcpy_neon": 3130
+    }
+   },
+   {
+    "macs": 1081344,
+    "pipeline": 323190.0,
+    "stall_low": 20905.4,
+    "stall_high": 89847.4,
+    "instructions": 341087,
+    "ms": [
+     0.529378,
+     0.635443
+    ],
+    "functions": {
+     "y8::sum_w4": 229760,
+     "y8::Engine::rows": 89548,
+     "__memcpy_neon": 1997
+    }
+   },
+   {
+    "macs": 163840,
+    "pipeline": 80484.8,
+    "stall_low": 108.589,
+    "stall_high": 472.55,
+    "instructions": 88219,
+    "ms": [
+     0.12399,
+     0.12455
+    ],
+    "functions": {
+     "y8::sum_w4": 38592,
+     "y8::Engine::rows": 24762,
+     "y8::Engine::largest": 9018,
+     "__memcpy_neon": 3110,
+     "y8::classify": 3015,
+     "memset": 549
+    }
+   }
+  ],
+  "cifar10 8/8": [
+   {
+    "macs": 442368,
+    "pipeline": 557210.0,
+    "stall_low": 407.732,
+    "stall_high": 1799.2,
+    "instructions": 618854,
+    "ms": [
+     0.857873,
+     0.860014
+    ],
+    "functions": {
+     "y8::kernel_w8": 294912,
+     "y8::Engine::rows": 259189
+    }
+   },
+   {
+    "macs": 12058624,
+    "pipeline": 5898380.0,
+    "stall_low": 84509.9,
+    "stall_high": 363189.0,
+    "instructions": 6311492,
+    "ms": [
+     9.20445,
+     9.63319
+    ],
+    "functions": {
+     "y8::kernel_w8": 3784704,
+     "y8::Engine::rows": 2074005,
+     "__memcpy_neon": 33966
+    }
+   },
+   {
+    "macs": 17301504,
+    "pipeline": 6174570.0,
+    "stall_low": 75000.4,
+    "stall_high": 322331.0,
+    "instructions": 6528004,
+    "ms": [
+     9.61472,
+     9.99523
+    ],
+    "functions": {
+     "y8::kernel_w8": 4808704,
+     "y8::Engine::rows": 1329754
+    }
+   },
+   {
+    "macs": 17301504,
+    "pipeline": 5255680.0,
+    "stall_low": 477498.0,
+    "stall_high": 2052190.0,
+    "instructions": 5513540,
+    "ms": [
+     8.82028,
+     11.2429
+    ],
+    "functions": {
+     "y8::kernel_w8": 4567040,
+     "y8::Engine::rows": 674250
+    }
+   },
+   {
+    "macs": 2621440,
+    "pipeline": 1016010.0,
+    "stall_low": 67572.0,
+    "stall_high": 290411.0,
+    "instructions": 1079580,
+    "ms": [
+     1.66705,
+     2.00988
+    ],
+    "functions": {
+     "y8::kernel_w8": 726016,
+     "y8::Engine::rows": 188742,
+     "y8::Engine::largest": 68274,
+     "y8::Engine::classify": 12852,
+     "y8::classify": 12683,
+     "__memcpy_neon": 10752
+    }
+   }
+  ],
+  "cifar10 4/4": [
+   {
+    "macs": 442368,
+    "pipeline": 584526.0,
+    "stall_low": 576.225,
+    "stall_high": 2476.5,
+    "instructions": 632444,
+    "ms": [
+     0.900158,
+     0.903081
+    ],
+    "functions": {
+     "y8::Engine::rows": 259191,
+     "y8::sum_w4": 235520,
+     "y8::kernel_w4": 86016
+    }
+   },
+   {
+    "macs": 12058624,
+    "pipeline": 5062570.0,
+    "stall_low": 84550.4,
+    "stall_high": 363375.0,
+    "instructions": 5434537,
+    "ms": [
+     7.91864,
+     8.3476
+    ],
+    "functions": {
+     "y8::sum_w4": 2949120,
+     "y8::Engine::rows": 2074035,
+     "__memcpy_neon": 33925
+    }
+   },
+   {
+    "macs": 17301504,
+    "pipeline": 5042200.0,
+    "stall_low": 74769.9,
+    "stall_high": 321340.0,
+    "instructions": 5217541,
+    "ms": [
+     7.87226,
+     8.2516
+    ],
+    "functions": {
+     "y8::sum_w4": 3676160,
+     "y8::Engine::rows": 1329796,
+     "__memcpy_neon": 29665
+    }
+   },
+   {
+    "macs": 17301504,
+    "pipeline": 4148890.0,
+    "stall_low": 478711.0,
+    "stall_high": 2057400.0,
+    "instructions": 4182591,
+    "ms": [
+     7.11939,
+     9.54814
+    ],
+    "functions": {
+     "y8::sum_w4": 3460096,
+     "y8::Engine::rows": 674292
+    }
+   },
+   {
+    "macs": 2621440,
+    "pipeline": 844396.0,
+    "stall_low": 67502.8,
+    "stall_high": 290114.0,
+    "instructions": 880743,
+    "ms": [
+     1.40292,
+     1.7454
+    ],
+    "functions": {
+     "y8::sum_w4": 554496,
+     "y8::Engine::rows": 188754,
+     "y8::Engine::largest": 68274,
+     "y8::Engine::classify": 12852,
+     "y8::classify": 12683,
+     "__memcpy_neon": 10752
+    }
+   }
+  ],
+  "imagenette 8/8": [
+   {
+    "macs": 4915200,
+    "pipeline": 4072970.0,
+    "stall_low": 137311.0,
+    "stall_high": 590133.0,
+    "instructions": 4543854,
+    "ms": [
+     6.47735,
+     7.174
+    ],
+    "functions": {
+     "y8::kernel_w8": 2240000,
+     "y8::Engine::rows": 1573440,
+     "y8::Engine::put_picture": 226455
+    }
+   },
+   {
+    "macs": 18841600,
+    "pipeline": 9226990.0,
+    "stall_low": 148603.0,
+    "stall_high": 638652.0,
+    "instructions": 9865802,
+    "ms": [
+     14.424,
+     15.1779
+    ],
+    "functions": {
+     "y8::kernel_w8": 5913600,
+     "y8::Engine::rows": 3232120,
+     "__memcpy_neon": 72480
+    }
+   },
+   {
+    "macs": 27033600,
+    "pipeline": 9635400.0,
+    "stall_low": 112349.0,
+    "stall_high": 482851.0,
+    "instructions": 10176527,
+    "ms": [
+     14.9965,
+     15.5665
+    ],
+    "functions": {
+     "y8::kernel_w8": 7513600,
+     "y8::Engine::rows": 2067650
+    }
+   },
+   {
+    "macs": 27033600,
+    "pipeline": 8201710.0,
+    "stall_low": 612197.0,
+    "stall_high": 2631100.0,
+    "instructions": 8595397,
+    "ms": [
+     13.5599,
+     16.6659
+    ],
+    "functions": {
+     "y8::kernel_w8": 7136000,
+     "y8::Engine::rows": 1044710
+    }
+   },
+   {
+    "macs": 18841600,
+    "pipeline": 6339480.0,
+    "stall_low": 1310610.0,
+    "stall_high": 5485540.0,
+    "instructions": 6608119,
+    "ms": [
+     11.7694,
+     18.1923
+    ],
+    "functions": {
+     "y8::kernel_w8": 5832960,
+     "y8::Engine::rows": 498640
+    }
+   },
+   {
+    "macs": 4096000,
+    "pipeline": 1540810.0,
+    "stall_low": 204790.0,
+    "stall_high": 880148.0,
+    "instructions": 1609444,
+    "ms": [
+     2.68553,
+     3.72454
+    ],
+    "functions": {
+     "y8::kernel_w8": 1295040,
+     "y8::Engine::rows": 178980,
+     "y8::Engine::largest": 40407,
+     "y8::classify": 12650,
+     "_int_malloc": 10864
+    }
+   }
+  ],
+  "imagenette 4/4": [
+   {
+    "macs": 4915200,
+    "pipeline": 4137170.0,
+    "stall_low": 137303.0,
+    "stall_high": 590100.0,
+    "instructions": 4493043,
+    "ms": [
+     6.57611,
+     7.27272
+    ],
+    "functions": {
+     "y8::sum_w4": 1766400,
+     "y8::Engine::rows": 1573442,
+     "y8::kernel_w4": 537600,
+     "y8::Engine::put_picture": 226455
+    }
+   },
+   {
+    "macs": 18841600,
+    "pipeline": 7921300.0,
+    "stall_low": 148792.0,
+    "stall_high": 639447.0,
+    "instructions": 8496031,
+    "ms": [
+     12.4155,
+     13.1704
+    ],
+    "functions": {
+     "y8::sum_w4": 4608000,
+     "y8::Engine::rows": 3232150,
+     "__memcpy_neon": 72460
+    }
+   },
+   {
+    "macs": 27033600,
+    "pipeline": 7865850.0,
+    "stall_low": 113063.0,
+    "stall_high": 485922.0,
+    "instructions": 8128617,
+    "ms": [
+     12.2753,
+     12.8489
+    ],
+    "functions": {
+     "y8::sum_w4": 5744000,
+     "y8::Engine::rows": 2067692,
+     "__memcpy_neon": 46080
+    }
+   },
+   {
+    "macs": 27033600,
+    "pipeline": 6472200.0,
+    "stall_low": 611082.0,
+    "stall_high": 2626300.0,
+    "instructions": 6515594,
+    "ms": [
+     10.8974,
+     13.9977
+    ],
+    "functions": {
+     "y8::sum_w4": 5406400,
+     "y8::Engine::rows": 1044752
+    }
+   },
+   {
+    "macs": 18841600,
+    "pipeline": 4907390.0,
+    "stall_low": 1308400.0,
+    "stall_high": 5476110.0,
+    "instructions": 4857478,
+    "ms": [
+     9.56275,
+     15.9746
+    ],
+    "functions": {
+     "y8::sum_w4": 4400640,
+     "y8::Engine::rows": 498670
+    }
+   },
+   {
+    "macs": 4096000,
+    "pipeline": 1226460.0,
+    "stall_low": 205059.0,
+    "stall_high": 881304.0,
+    "instructions": 1231304,
+    "ms": [
+     2.20233,
+     3.24271
+    ],
+    "functions": {
+     "y8::sum_w4": 980640,
+     "y8::Engine::rows": 178992,
+     "y8::Engine::largest": 40407,
+     "y8::classify": 12650,
+     "_int_malloc": 10864,
+     "__memcpy_neon": 6600
+    }
+   }
+  ]
+ },
+ "python": {
+  "loops": {
+   "instructions_per_mac": 787.944
+  },
+  "numpy mnist": {
+   "macs": 2064384,
+   "instructions": 24801267,
+   "ms": [
+    38.1558,
+    76.3116
+   ]
+  },
+  "loops mnist": {
+   "macs": 2064384,
+   "ms": [
+    2502.49,
+    5004.98
+   ]
+  },
+  "numpy cifar10": {
+   "macs": 49725440,
+   "instructions": 392797274,
+   "ms": [
+    604.303,
+    1208.61
+   ]
+  },
+  "loops cifar10": {
+   "macs": 49725440,
+   "ms": [
+    60278.3,
+    120557.0
+   ]
+  }
+ },
+ "inner_loop": {
+  "8": [
+   "ldr\tr4, [r0], #4",
+   "ldr\tr5, [r1], #4",
+   "mov\tr6, ip",
+   "vld1.8\t{d4-d5}, [r2 :128]!",
+   "vld1.8\t{d0-d1}, [r4]!",
+   "subs\tr6, r6, #16",
+   "vld1.8\t{d2-d3}, [r5]!",
+   "pld\t[r2, #192]\t@ 0xc0",
+   "vmull.s8\tq3, d4, d0",
+   "vmull.s8\tq4, d4, d2",
+   "vmlal.s8\tq3, d5, d1",
+   "vmlal.s8\tq4, d5, d3",
+   "vpadal.s16\tq11, q5",
+   "vpadal.s16\tq15, q6",
+   "vld1.8\t{d4-d5}, [r2 :128]!",
+   "vmull.s8\tq5, d4, d0",
+   "vmull.s8\tq6, d4, d2",
+   "vpadal.s16\tq8, q3",
+   "vpadal.s16\tq12, q4",
+   "vmlal.s8\tq5, d5, d1",
+   "vmlal.s8\tq6, d5, d3",
+   "vld1.8\t{d4-d5}, [r2 :128]!",
+   "vmull.s8\tq3, d4, d0",
+   "vmull.s8\tq4, d4, d2",
+   "vmlal.s8\tq3, d5, d1",
+   "vmlal.s8\tq4, d5, d3",
+   "vpadal.s16\tq9, q5",
+   "vpadal.s16\tq13, q6",
+   "vld1.8\t{d4-d5}, [r2 :128]!",
+   "vmull.s8\tq5, d4, d0",
+   "vmull.s8\tq6, d4, d2",
+   "vpadal.s16\tq10, q3",
+   "vpadal.s16\tq14, q4",
+   "vmlal.s8\tq5, d5, d1",
+   "vmlal.s8\tq6, d5, d3",
+   "bne\t116ac <y8::kernel_w8(signed char const* const*, signed char const* const*, signed char const*, int, int, int*, int*)+0x48>",
+   "subs\tr3, r3, #1",
+   "bne\t116a0 <y8::kernel_w8(signed char const* const*, signed char const* const*, signed char const*, int, int, int*, int*)+0x3c>"
+  ],
+  "4": [
+   "ldr\tr4, [r0], #4",
+   "ldr\tr5, [r1], #4",
+   "mov\tr6, ip",
+   "vld1.8\t{d0-d1}, [r4]!",
+   "vld1.8\t{d2-d3}, [r5]!",
+   "subs\tr6, r6, #16",
+   "vld1.8\t{d4-d7}, [r2 :128]!",
+   "vmlal.s8\tq8, d4, d0",
+   "vmlal.s8\tq12, d4, d2",
+   "vmlal.s8\tq9, d6, d0",
+   "vmlal.s8\tq13, d6, d2",
+   "vld1.8\t{d8-d11}, [r2 :128]!",
+   "pld\t[r2, #192]\t@ 0xc0",
+   "vmlal.s8\tq8, d5, d1",
+   "vmlal.s8\tq12, d5, d3",
+   "vmlal.s8\tq10, d8, d0",
+   "vmlal.s8\tq14, d8, d2",
+   "vmlal.s8\tq9, d7, d1",
+   "vmlal.s8\tq13, d7, d3",
+   "vmlal.s8\tq11, d10, d0",
+   "vmlal.s8\tq15, d10, d2",
+   "vmlal.s8\tq10, d9, d1",
+   "vmlal.s8\tq14, d9, d3",
+   "vmlal.s8\tq11, d11, d1",
+   "vmlal.s8\tq15, d11, d3",
+   "bne\t117c0 <y8::sum_w4(signed char const* const*, signed char const* const*, signed char const*, int, int, int*, int*)+0x40>",
+   "subs\tr3, r3, #1",
+   "bne\t117b4 <y8::sum_w4(signed char const* const*, signed char const* const*, signed char const*, int, int, int*, int*)+0x34>"
+  ]
+ },
+ "head": {
+  "mnist": [
+   0.00683285,
+   0.00755189
+  ],
+  "cifar10": [
+   0.0287566,
+   0.0287566
+  ],
+  "imagenette": [
+   0.0268278,
+   0.0269447
+  ]
+ }
+}
