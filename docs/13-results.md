@@ -10,7 +10,7 @@ Up means more right answers, left means faster. The three arrays compute the sam
 
 <!-- note:pareto -->
 * **Four bits everywhere** cost between 0.1 and 1.0 points (Imagenette) and make `packed` 1.5 to 1.9 times faster.
-* **The mixed assignments for `planes`** lose 0.1 to 0.5 points against eight bits and are 1.8 to 2.8 times faster. Their weights have two bits only in the sections that tolerate them.
+* **The mixed assignments for `planes`** lose 0.1 to 4.2 points against eight bits and are 1.8 to 2.8 times faster. Their weights have two bits only in the sections that tolerate them.
 * **Two-bit weights in every section** are hardly faster than the mixed assignment, because the first sections cannot fill 32 outputs, and lose 0.3 to 3.4 points.
 * **`fixed` stays where it is.** For it the network with four bits is only less accurate, not faster.
 <!-- end -->
@@ -30,8 +30,8 @@ Up means more right answers, left means faster. The three arrays compute the sam
 |  | `4/8 4/8 4/4 4/4 4/4` | 92.3 % |  | `packed` | **1.47 ms** | 681 | 11 to 12 × |
 |  | `4/8 4/8 2/8 2/8 2/8` | 92.0 % |  | `planes` | **0.76 ms** | 1,313 | 21 to 23 × |
 | Imagenette | 8 / 8 | 93.4 % | 33.6 to 41.0 ms | `packed` | **5.50 ms** | 182 | 6 to 7 × |
-|  | `8/8 4/4 4/4 4/4 4/4 4/4` | 92.8 % |  | `packed` | **3.12 ms** | 321 | 11 to 13 × |
-|  | `4/8 4/8 4/8 2/8 2/8 2/8` | 93.3 % |  | `planes` | **2.08 ms** | 481 | 16 to 20 × |
+|  | `8/8 4/4 4/4 4/4 4/4 4/4` | 88.2 % |  | `packed` | **3.12 ms** | 321 | 11 to 13 × |
+|  | `4/8 4/8 4/8 2/8 2/8 2/8` | 89.2 % |  | `planes` | **2.08 ms** | 481 | 16 to 20 × |
 <!-- end -->
 
 The processor column is the best version of [chapter 6](06-processor.md), hand-written NEON code on both cores. With eight bits the logic is 6 to 8 times faster, although its clock is six times slower. With bits chosen for every section it is up to 23 times faster. Even photographs leave room at more than 300 pictures per second, for larger pictures or for the rest of a detector, and the processor is free while the engine works.
@@ -69,6 +69,8 @@ The processor column is the best version of [chapter 6](06-processor.md), hand-w
 |  | `8/8 4/4 4/4 4/4 4/4 4/4` | 92.76 | 634 KB | – | 311,993 | – |
 |  | `4/8 4/8 4/8 2/8 2/8 2/8` | 93.32 | 337 KB | – | – | 207,718 |
 <!-- end -->
+
+The networks for Imagenette in this table begin with the published backbone. Those in [`weights/`](../weights/README.md) begin with random numbers, take the same number of clocks, and are right for 88 to 89 % of the photographs.
 
 ## 13.4 How well the array is used
 

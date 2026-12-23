@@ -370,6 +370,14 @@ def t_all():
     return table(["dataset", "bits, weights / maps", "test pictures, %", "weights", "clocks, `fixed`", "clocks, `packed`", "clocks, `planes`"], rows, ["---", "---", "---:", "---:", "---:", "---:", "---:"])
 
 
+def t_files():
+    rows, n = [], networks()
+    for t in TITLE:
+        for name in sorted(k for k in n if n[k]["task"] == t and (ROOT / "weights" / f"{k}.npz").exists() and "published" not in k):
+            rows.append([f"`{name}`", bits(n[name]["precision"]), pc(n[name]["accuracy"], 2) + " %", f"{(ROOT / 'weights' / f'{name}.npz').stat().st_size / 1e3:.0f} KB"])
+    return table(["file", "bits, weights / maps", "test pictures", "size"], rows, ["---", "---", "---:", "---:"])
+
+
 def t_used():
     rows = []
     for t in ("mnist", "cifar10", "imagenette"):

@@ -37,6 +37,7 @@ twice as fast as the separate operations of PyTorch.
 |---|---:|---:|
 | published backbone, only the classifier trained | – | 87.64 |
 | published backbone, everything trained | 60 | 93.55 |
+| from random numbers | 240 | 88.97 |
 <!-- end -->
 
 The files of the published weights are licensed under AGPL-3.0, so networks derived from them are not stored in this repository. `python train/train.py imagenette --published` downloads the original file, checks it, and trains them on your computer in about half an hour. The Imagenette networks in `weights/` start from random numbers.

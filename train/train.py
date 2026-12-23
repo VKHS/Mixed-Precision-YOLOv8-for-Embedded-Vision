@@ -197,8 +197,8 @@ def run(a):
             phase(net, loader, a.quantised, a.lr_quantised, a, log, "integers", held)
             settle(net, loader)
             report("integers, statistics settled")
-        name = a.tag or "_".join(sorted({q.replace("/", "a") for q in text.split()}, reverse=True))
-        save(folder / f"{a.task}_w{name}.pt")
+        kinds = sorted({q.replace("/", "a") for q in text.split()}, reverse=True)
+        save(folder / ("_".join([a.task] + [a.tag] * bool(a.tag) + ["w" + "_".join(kinds)] * (len(kinds) == 1 or not a.tag)) + ".pt"))
         net.set_precision("")
 
 
@@ -219,5 +219,5 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--resume")
-    ap.add_argument("--tag", default="")
+    ap.add_argument("--tag", default="", help="part of the file names: cifar10_planes.pt, imagenette_published_w8a8.pt")
     run(ap.parse_args())

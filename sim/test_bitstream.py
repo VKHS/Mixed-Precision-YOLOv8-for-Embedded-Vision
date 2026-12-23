@@ -24,10 +24,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("bit", type=Path)
     ap.add_argument("--database", required=True)
-    ap.add_argument("--networks", nargs="+", default=["mnist_w8a8", "mnist_w4a4", "fashion_w4a8"])
+    ap.add_argument("--networks", nargs="+", help="default: eight bits, four bits, four and eight, and for the array without multipliers two bits as well")
     ap.add_argument("--pictures", type=int, default=2)
     a = ap.parse_args()
     name, t = a.bit.stem, time.time()
+    a.networks = a.networks or ["mnist_w8a8", "mnist_w4a4", "fashion_w4a8"] + ["fashion_planes"] * ("planes" in name)
     net = ROOT / "build" / f"readback_{name}.v"
     net.parent.mkdir(exist_ok=True)
     info = readback(a.bit, a.database, net, LEDS)

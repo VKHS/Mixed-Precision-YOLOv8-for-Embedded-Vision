@@ -29,7 +29,7 @@ MHZ = 100
 def mixed(task, array):
     """Assignments with bits of their own for every section that have been trained for this array."""
     rows = json.loads((ROOT / "results" / "accuracy.json").read_text())
-    return [r["precision"] for r in rows if r["task"] == task and r["name"].endswith("_" + array)]
+    return list(dict.fromkeys(r["precision"] for r in rows if r["task"] == task and r["name"].endswith("_" + array)))
 
 
 def peak(array, wbits, abits):
