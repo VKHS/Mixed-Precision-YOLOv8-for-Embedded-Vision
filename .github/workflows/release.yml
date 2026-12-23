@@ -1,4 +1,5 @@
-# A tag v1.2.3 becomes a release: the files for a board as one .zip, tried in an empty folder, with the text of CHANGELOG.md.
+# The packages of a release. Releases -> Draft a new release -> a new tag such as v1.0.0 -> Publish: this workflow then adds the files for a board as one .zip, tried in
+# an empty folder, the overlays as another, and, if the text was left empty, the text of CHANGELOG.md. A tag that is pushed without a release gets one.
 name: release
 on:
   workflow_dispatch:
@@ -27,4 +28,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           awk -v v="## ${GITHUB_REF_NAME#v}" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
-          gh release create "$GITHUB_REF_NAME" out/y8mix-board.zip out/y8mix-overlays.zip --title "$GITHUB_REF_NAME" --notes-file notes.md
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" out/*.zip --clobber
+            [ -n "$(gh release view "$GITHUB_REF_NAME" --json body -q .body)" ] || gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" out/*.zip --title "$GITHUB_REF_NAME" --notes-file notes.md
+          fi

@@ -11,7 +11,7 @@ python3 pynq/setup_board.py                 # compiles the C++ engine, downloads
 python3 pynq/setup_board.py cifar10         # more pictures: 170 MB are downloaded, 30 MB are kept
 ```
 
-Without git, the file `y8mix-board.zip` of the [latest release](https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/releases) contains everything that the board needs: upload it in Jupyter and unpack it with `python3 -m zipfile -e y8mix-board.zip .` in the terminal.
+Without git, or without a network for the board: download [the repository as a .zip](https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/archive/refs/heads/main.zip) on your computer, upload it in Jupyter, and unpack it in the terminal with `python3 -m zipfile -e Mixed-Precision-YOLOv8-for-Embedded-Vision-main.zip .`
 
 Over ssh there is one step more: `sudo -i`, then `source /etc/profile.d/pynq_venv.sh`.
 
