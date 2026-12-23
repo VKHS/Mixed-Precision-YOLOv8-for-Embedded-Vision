@@ -1,14 +1,13 @@
-# Trains networks and asks how many bits they need, on the processors of GitHub's runners. The list of jobs is train/jobs.json: a push that changes it, or "Run
-# workflow", starts all of them side by side. Every job keeps its checkpoints and results as an artifact and in the branch "runs". A job may continue from
-# what earlier jobs have left there ("from").
+# Trains the networks on the processors of GitHub's runners, from the pictures to the integers: floating point, precision map, rounding in the loop, export, accuracy
+# on the test pictures. The list of jobs is train/jobs.json: "Run workflow", or a push that changes it, starts all of them side by side. Checkpoints, integer
+# networks and results are artifacts of the run. The digits take twenty minutes, CIFAR-10 five and a half hours.
 name: training
 on:
   workflow_dispatch:
   push:
     paths: [train/jobs.json]
 permissions:
-  contents: write
-  actions: read
+  contents: read
 jobs:
   list:
     runs-on: ubuntu-24.04
@@ -27,8 +26,6 @@ jobs:
       fail-fast: false
       matrix:
         job: ${{ fromJson(needs.list.outputs.jobs) }}
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -40,21 +37,12 @@ jobs:
           pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
           lscpu | head -20
       - name: Keep the pictures between runs
-        if: matrix.job.task
         uses: actions/cache@v5
         with:
           path: data
           key: pictures-${{ matrix.job.task }}-1
       - name: Pictures
-        if: matrix.job.task
         run: python -m y8mix.data ${{ matrix.job.task }}
-      - name: Checkpoints of earlier runs
-        if: matrix.job.from
-        run: |
-          mkdir -p build/train weights results /tmp/from
-          git fetch -q --depth 1 origin runs
-          for n in ${{ join(matrix.job.from, ' ') }}; do git archive FETCH_HEAD "$n" | tar x --strip-components=1 -C /tmp/from; done
-          cd /tmp/from && { cp -f ./*.pt "$GITHUB_WORKSPACE/build/train/" || true; } ; { cp -f ./*.npz "$GITHUB_WORKSPACE/weights/" || true; } ; { cp -f ./*.json "$GITHUB_WORKSPACE/results/" || true; } ; ls -la
       - name: Run
         run: |
           mkdir -p results
@@ -66,7 +54,7 @@ jobs:
           name: trained-${{ matrix.job.name }}
           path: |
             build/train/*.pt
-            weights/*.npz
-            results/*.json
-      - name: Results into the branch "runs"
-        run: .github/keep.sh ${{ matrix.job.name }} build/train/*.pt weights/*.npz results/*.json
+            weights/${{ matrix.job.name }}_*.npz
+            results/training_${{ matrix.job.name }}_*.json
+            results/precision_map_${{ matrix.job.name }}.json
+            results/accuracy.json
