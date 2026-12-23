@@ -16,7 +16,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from y8mix.program import ARRAYS
+from y8mix.program import KINDS
 
 BASE, REGISTERS = 0x10000000, 0x40400000
 
@@ -31,7 +31,7 @@ def compile_overlay(array="packed", sources=None, name=None):
         out.mkdir(parents=True, exist_ok=True)
         r = subprocess.run(["verilator", "--cc", "--exe", "--build", "-j", "2", "-O3", "-CFLAGS", "-O3 -march=native -std=c++17", "--prefix", "Vtop", "--x-assign", "fast",
                             "--x-initial", "fast", "--noassert", "-Wno-fatal", "-Wno-WIDTH", "-Wno-BLKSEQ", "-Wno-DECLFILENAME", "-Wno-SELRANGE",
-                            *([] if sources else [f"-GARRAY={ARRAYS.index(array)}"]), "--Mdir", str(out), "--top-module", "mx_overlay", *files, *bench, "-o", "tb_overlay"],
+                            *([] if sources else [f"-GARRAY={KINDS[array]}"]), "--Mdir", str(out), "--top-module", "mx_overlay", *files, *bench, "-o", "tb_overlay"],
                            capture_output=True, text=True, cwd=ROOT / "rtl")
         if r.returncode:
             raise RuntimeError("\n".join(l for l in (r.stdout + r.stderr).splitlines() if "rror" in l)[:3000])

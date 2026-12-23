@@ -2,6 +2,7 @@
 //     0  fixed    DSP slices, always eight outputs per clock
 //     1  packed   DSP slices, sixteen outputs if weights and inputs have four bits
 //     2  planes   look-up tables, one adder tree per bit of the weights: 8, 16 or 32 outputs
+//     3  own      a template for an array of your own
 module mx_core #(parameter ARRAY = 1, FA = 11, WA = 12, CA = 9) (
     input  wire        clk, rst,
     input  wire [63:0] s_tdata,
@@ -71,6 +72,9 @@ module mx_core #(parameter ARRAY = 1, FA = 11, WA = 12, CA = 9) (
     generate
         if (ARRAY == 2) begin : lut
             mx_array_lut #(WA) u_array (.clk(clk), .rst(rst), .mode(cfg[9:8]), .ld(ld), .lwe(lwe[0]), .lbeat(lbeat), .lrow(lrow), .wrow(wrow), .wodd(wodd),
+                .x(x), .valid(f_conv[4]), .first(f_first[4]), .last(f_last[4]), .pre(pre), .run(run), .phase(phase), .a(a));
+        end else if (ARRAY == 3) begin : own
+            mx_array_own #(WA) u_array (.clk(clk), .rst(rst), .mode(cfg[9:8]), .ld(ld), .lwe(lwe[0]), .lbeat(lbeat), .lrow(lrow), .wrow(wrow), .wodd(wodd),
                 .x(x), .valid(f_conv[4]), .first(f_first[4]), .last(f_last[4]), .pre(pre), .run(run), .phase(phase), .a(a));
         end else begin : dsp
             mx_array_dsp #(ARRAY, WA) u_array (.clk(clk), .rst(rst), .mode(cfg[9:8]), .ld(ld), .lwe(lwe[0]), .lbeat(lbeat), .lrow(lrow), .wrow(wrow), .wodd(wodd),

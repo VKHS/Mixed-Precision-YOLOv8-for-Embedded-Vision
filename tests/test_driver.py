@@ -45,6 +45,19 @@ def test_batch_and_processor(board, net):
     assert (Classifier(board, net).run_batch(x) == Classifier(None, net).run_batch(x)).all()
 
 
+def test_two_networks_take_turns(board, net):
+    """Both keep their weights in the chip, in the same places. The one that comes back has to load them again."""
+    from y8board import Classifier
+
+    other = vectors.network("mnist", "2/8", seed=9)
+    a, b, x = Classifier(board, net), Classifier(board, other), vectors.pictures(net, 3, seed=5)
+    assert a.logic.program.resident and b.logic.program.resident
+    want = [classify(n, run(n, x)) for n in (net, other)]
+    for k in range(3):
+        assert (a.run(x[k]) == want[0][k]).all() and (b.run(x[k]) == want[1][k]).all()
+    assert (a.run_batch(x) == want[0]).all() and (b.run_batch(x) == want[1]).all()
+
+
 def test_a_long_batch_is_divided(board, net, monkeypatch):
     """The length register of the DMA has 23 bits. Twenty colour pictures with their weights are longer than that."""
     from y8board import Channel, Classifier

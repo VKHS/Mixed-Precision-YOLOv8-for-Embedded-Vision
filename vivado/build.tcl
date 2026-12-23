@@ -1,9 +1,9 @@
 # Bitstream for the PYNQ-Z2 with AMD's tools: a block design with the AXI DMA and two SmartConnects around the accelerator.
 #   vivado -mode batch -source vivado/build.tcl -tclargs packed 100
-# Arguments: the array (fixed, packed or planes) and the clock in MHz. Writes overlay/vivado/<name>.bit and .hwh.
+# Arguments: the array (fixed, packed, planes or own) and the clock in MHz. Writes overlay/vivado/<name>.bit and .hwh.
 set design [expr {$argc > 0 ? [lindex $argv 0] : "packed"}]
 set mhz    [expr {$argc > 1 ? [lindex $argv 1] : 100}]
-set array  [dict get {fixed 0 packed 1 planes 2} $design]
+set array  [dict get {fixed 0 packed 1 planes 2 own 3} $design]
 set name   y8mix_$design
 set root   [file normalize [file join [file dirname [info script]] ..]]
 set work   [file join $root build vivado $design]

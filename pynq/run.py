@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("networks", nargs="+", help="names of files in weights/")
-    ap.add_argument("--array", default="packed", choices=["fixed", "packed", "planes"], help="arithmetic of the overlay")
+    ap.add_argument("--array", default="packed", choices=["fixed", "packed", "planes", "own"], help="arithmetic of the overlay; own: overlay/y8mix_own.bit, built from your rtl/mx_array_own.v")
     ap.add_argument("--sections", type=int, help="sections of the backbone in the logic (default: all)")
     ap.add_argument("--processor", action="store_true", help="without the logic")
     ap.add_argument("--compare", action="store_true", help="time the version without the logic as well and compare every sum")

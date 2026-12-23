@@ -5,12 +5,11 @@ import numpy as np
 import pytest
 
 import vectors
-from y8mix.clocks import frame_clocks
 from y8mix.engine import Engine, prepare, words
 from y8mix.integers import classify, run
 from y8mix.program import Program
 
-ARRAYS = ("fixed", "packed", "planes")
+ARRAYS = ("fixed", "packed", "planes", "own")
 verilator = pytest.mark.skipif(not shutil.which("verilator"), reason="needs Verilator")
 
 
@@ -62,14 +61,12 @@ def test_verilog(array):
 
 @verilator
 def test_clock_model():
-    import rtl
+    from test_rtl import duration
 
     net = vectors.network("mnist", "4/4", seed=6)
     for array in ARRAYS:
-        p = Program(net, array)
-        answer = rtl.run(np.concatenate([p.setup, p.frame(vectors.pictures(net)[0])]), exe=rtl.compile_core(array))[0][0]
-        setup = len(p.setup)
-        assert (int(answer[-1]) & 0xFFFFFFFF) - setup == frame_clocks(p)
+        real, model = duration(net, array, vectors.pictures(net)[0])
+        assert real == model
 
 
 def test_hls():

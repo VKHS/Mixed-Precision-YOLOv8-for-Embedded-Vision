@@ -27,6 +27,7 @@ from .integers import SHIFT_MIN, first_map
 BANK_WORDS, WEIGHT_ROWS, CONSTANT_ROWS, SLOTS = 2048, 4096, 512, 2
 LOAD, DATA, RUN, READ, END = 1, 2, 3, 4, 5
 ARRAYS = ("fixed", "packed", "planes")
+KINDS = {"fixed": 0, "packed": 1, "planes": 2, "own": 3}                # the parameter ARRAY of rtl/mx_core.v; own: a template, rtl/mx_array_own.v
 OUTPUTS = {0: 8, 1: 8, 2: 16, 3: 32}                                   # outputs per clock of the four ways to read a row of weights
 U = np.uint64
 
@@ -237,7 +238,7 @@ class Program:
     """
 
     def __init__(self, net, array="packed", sections=None, weight_rows_available=WEIGHT_ROWS):
-        assert array in ARRAYS
+        assert array in KINDS
         self.net, self.array = net, array
         ops = self.ops = net.ops if sections is None else [o for o in net.ops if o.section < sections]
         self.places, self.runs, tables = place(ops), [], []

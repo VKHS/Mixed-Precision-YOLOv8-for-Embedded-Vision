@@ -11,6 +11,7 @@ from pathlib import Path
 from xml.sax.saxutils import quoteattr
 
 DMA_BASE, DMA_RANGE, IO_PLL = 0x40400000, 0x10000, 1000.0
+DESIGNS = ("fixed", "packed", "planes", "own")
 CONTROL = [("RS", 0, 1, "read-write", "run"), ("Reset", 2, 1, "read-write", "clears both channels and the accelerator, returns to 0")]
 STATUS = [("Halted", 0, 1, "read-only", "not running"), ("Idle", 1, 1, "read-only", "the last transfer is complete"),
           ("DMAIntErr", 4, 1, "read-only", "packet longer than the buffer"), ("DMASlvErr", 5, 1, "read-only", "memory system: slave error"),
@@ -85,7 +86,7 @@ def hwh(mhz=100.0, design="packed", stamp=None):
                tag("BUSINTERFACES", {}, bus("S_AXI", "SLAVE", "ps_M_AXI_GP0", 32), bus("M_AXI", "MASTER", "dma_M_AXI", 64),
                    bus("M_AXIS", "INITIATOR", "dma_M_AXIS", 64, stream), bus("S_AXIS", "TARGET", "backbone_M_AXIS", 64, stream), indent=3),
                tag("MEMORYMAP", {}, tag("MEMRANGE", hp, indent=4), indent=3), tag("PERIPHERALS", {}, tag("PERIPHERAL", dict(INSTANCE="ps"), indent=4), indent=3)),
-        module("backbone", "vkhs:overlay:mx_core:1.0", "mx_core", parameters({"ARRAY": ("fixed", "packed", "planes").index(design), "FA": 11, "WA": 12, "CA": 9}, 3),
+        module("backbone", "vkhs:overlay:mx_core:1.0", "mx_core", parameters({"ARRAY": DESIGNS.index(design), "FA": 11, "WA": 12, "CA": 9}, 3),
                tag("PORTS", {}, port("I", "clk", "ps_FCLK_CLK0", ("ps", "FCLK_CLK0"), kind="clk", CLKFREQUENCY=f"{real * 1e6:.0f}"), indent=3),
                tag("BUSINTERFACES", {}, bus("S_AXIS", "TARGET", "dma_M_AXIS", 64, stream), bus("M_AXIS", "INITIATOR", "backbone_M_AXIS", 64, stream), indent=3)),
         module("ps", "xilinx.com:ip:processing_system7:5.5", "processing_system7",
@@ -109,6 +110,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("--mhz", type=float, default=100)
-    ap.add_argument("--design", default="packed", choices=("fixed", "packed", "planes"))
+    ap.add_argument("--design", default="packed", choices=DESIGNS)
     a = ap.parse_args()
     Path(a.out).write_text(hwh(a.mhz, a.design))

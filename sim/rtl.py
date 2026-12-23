@@ -2,14 +2,17 @@
 import json
 import os
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from y8mix.program import ARRAYS, KINDS
+
 FLAGS = ["-O3", "--x-assign", "fast", "--x-initial", "fast", "--noassert", "-Wno-fatal", "-Wno-WIDTH", "-Wno-DECLFILENAME"]
-KINDS = {"fixed": 0, "packed": 1, "planes": 2}
 
 
 def compile_core(array="packed", sources=None, name=None, top="mx_core", bench="tb_core.cpp", params=None):
@@ -44,8 +47,9 @@ def run(words, answers=1, exe=None, **options):
 
 
 def store(name, rows, key):
-    """Rows into results/<name>: a run of a part of the tests replaces its own rows and leaves the others."""
+    """Rows into results/<name>: a run of a part of the tests replaces its own rows and leaves the others. Results of an array of your own are not kept there."""
     path = ROOT / "results" / name
+    rows = [r for r in rows if r["array"] in ARRAYS]
     new = {tuple(r[k] for k in key): r for r in rows}
     old = json.loads(path.read_text()) if path.exists() else []
     out = [new.pop(tuple(r[k] for k in key), r) for r in old] + [r for r in rows if tuple(r[k] for k in key) in new]

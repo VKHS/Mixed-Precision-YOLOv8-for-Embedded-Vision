@@ -1,5 +1,5 @@
 // Everything between the ports of the processing system: registers, DMA, accelerator. sim/board.py simulates this
-// module; mx_overlay.v connects it to the PS7 block. ARRAY chooses the arithmetic of the accelerator (rtl/mx_core.v): 0 fixed, 1 packed, 2 planes.
+// module; mx_overlay.v connects it to the PS7 block. ARRAY chooses the arithmetic of the accelerator (rtl/mx_core.v): 0 fixed, 1 packed, 2 planes, 3 own.
 module mx_pl #(parameter ARRAY = 1) (
     input  wire        clk, rst,
     input  wire [11:0] gp_awid, input wire [31:0] gp_awaddr, input wire gp_awvalid, output wire gp_awready,

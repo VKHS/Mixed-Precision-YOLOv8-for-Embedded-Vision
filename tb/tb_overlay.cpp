@@ -26,10 +26,13 @@
 #include <random>
 
 #include "Vtop.h"
+#if __has_include("Vtop___024root.h")
 #include "Vtop___024root.h"
-#include "verilated.h"
-
 #define PS(name) top->rootp->mx_overlay__DOT__u_ps7__DOT__##name
+#else                                                                    // Verilator 4, for example in Ubuntu 22.04
+#define PS(name) top->mx_overlay__DOT__u_ps7__DOT__##name
+#endif
+#include "verilated.h"
 
 double sc_time_stamp() { return 0; }
 

@@ -2,7 +2,7 @@
 # One of the three overlays, from the Verilog sources to the bitstream, with open-source tools only: synthesis (Yosys), place and route
 # (nextpnr-himbaechel with overlay/nextpnr.patch), bitstream (overlay/bitstream.py and the Project X-Ray database).
 #
-#   NEXTPNR=/path/to/nextpnr-himbaechel PRJXRAY_DB=/path/to/prjxray-db overlay/build.sh fixed|packed|planes [target MHz] [seed]
+#   NEXTPNR=/path/to/nextpnr-himbaechel PRJXRAY_DB=/path/to/prjxray-db overlay/build.sh fixed|packed|planes|own [target MHz] [seed]
 #
 # Writes build/overlay/<design>[_s<seed>]/y8mix_<design>.bit and .hwh and compares the bits with the routed design. Ten to twenty minutes on one core.
 # KEEP=1 uses the netlist of the last run again and only repeats place and route.
@@ -13,11 +13,12 @@
 # ("dense") are packed tightly, and everything else gets the room "loose".
 set -euo pipefail
 cd "$(dirname "$0")/.."
-design=${1:?which design: fixed, packed or planes}; freq=${2:-125}; seed=${3:-1}
+design=${1:?which design: fixed, packed, planes or own}; freq=${2:-125}; seed=${3:-1}
 case $design in
   fixed)  array=0; spread=${SPREAD:-2.0} ;;
   packed) array=1; spread=${SPREAD:-3.0} ;;
   planes) array=2; spread=${SPREAD:-1.3}; dense=${DENSE-u_array}; loose=${LOOSE:-3.0}; estimate=${ESTIMATE:-2} ;;
+  own)    array=3; spread=${SPREAD:-2.0} ;;                       # rtl/mx_array_own.v
   *) echo "unknown design $design"; exit 1 ;;
 esac
 name=y8mix_$design

@@ -22,7 +22,7 @@ from y8board import Classifier
 from y8mix import data
 from y8mix.clocks import frame_clocks
 from y8mix.integers import WEIGHTS, Network, classify, run
-from y8mix.program import ARRAYS
+from y8mix.program import ARRAYS, KINDS
 
 # networks of the tests: a file in weights/ if it is there, otherwise random weights with the same shapes and precisions
 PRECISIONS = {"mnist": ["8/8", "4/4"], "fashion": ["8/8", "4/4"], "cifar10": ["8/8", "4/4"], "imagenette": ["8/8", "8/8 4/8 4/4 4/4 4/4 8/8"]}
@@ -75,7 +75,7 @@ def exercise(board, net, x, batch=0, maps=True, cuts=True, sections=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--arrays", nargs="+", default=list(ARRAYS), choices=list(ARRAYS))
+    ap.add_argument("--arrays", nargs="+", default=list(ARRAYS), choices=list(KINDS))
     ap.add_argument("--tasks", nargs="+", default=["mnist", "fashion"])
     ap.add_argument("--pictures", type=int, default=2)
     ap.add_argument("--batch", type=int, default=4)
@@ -105,7 +105,7 @@ def main():
     old = json.loads(file.read_text()) if file.exists() else []
     key = lambda r: (r["array"], r["bus"], r["task"], r["precision"], r["sections"])
     new = {key(r) for r in out}
-    file.write_text(json.dumps([r for r in old if key(r) not in new] + out, indent=1) + "\n")
+    file.write_text(json.dumps([r for r in old if key(r) not in new] + [r for r in out if r["array"] in ARRAYS], indent=1) + "\n")
     print("all values equal" if not wrong else f"{wrong} ERRORS")
     return wrong != 0
 

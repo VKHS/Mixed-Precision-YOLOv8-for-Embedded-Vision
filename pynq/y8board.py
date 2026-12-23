@@ -30,7 +30,7 @@ sys.path.insert(0, str(ROOT))
 from y8mix import data, engine
 from y8mix.data import CLASSES
 from y8mix.integers import Network
-from y8mix.program import ARRAYS, END, Program, unpack
+from y8mix.program import END, KINDS, Program, unpack
 
 
 def open_board(array="packed", **options):
@@ -55,9 +55,8 @@ class Board:
                               "terminal of Jupyter. On a PC: set Y8MIX_SIMULATE=1.") from e
         self.array = array
         self.overlay = Overlay(str(bitfile or ROOT / "overlay" / f"y8mix_{array}.bit"))
-        if mhz:
-            Clocks.fclk0_mhz = mhz
-        self.mhz = Clocks.fclk0_mhz
+        self.clocks = Clocks
+        self.clock(mhz)
         # The logic uses the high-performance port 0 with 64 bits. Its width is a setting of the processing system that the
         # boot image has made, and loading an overlay does not touch it: bit 0 of two control registers means 32 bits.
         port = MMIO(0xF8008000, 0x1000)
@@ -65,6 +64,13 @@ class Board:
             port.write(control, port.read(control) & ~1)
         self.mmio = self.overlay.dma.mmio                                # registers of the DMA
         self.allocate = allocate                                         # physically contiguous memory
+
+    def clock(self, mhz=None):
+        """Another clock for the logic, while it rests. Returns the one that the generator can make: 1,000 MHz divided by a whole number."""
+        if mhz:
+            self.clocks.fclk0_mhz = mhz
+        self.mhz = self.clocks.fclk0_mhz
+        return self.mhz
 
 
 class Channel:
@@ -107,18 +113,18 @@ class Accelerator:
         ident = self.mmio.read(0x60)
         if ident and ident >> 8 != 0x4D5838:
             raise RuntimeError(f"no backbone accelerator at the registers (identification {ident:#x})")
-        self.array = ARRAYS[(ident & 255) - 1] if ident else board.array       # AMD's DMA has no such register and answers 0
+        self.array = list(KINDS)[(ident & 255) - 1] if ident else board.array  # AMD's DMA has no such register and answers 0
         self.send, self.receive = (Channel(self.mmio, base, board.patience) for base in (0x00, 0x30))
         p = self.program = Program(net, self.array, sections)
         self.reset()
         self.answer = self._buffer(p.answer_words + 1)
-        self.setup_clocks = 0
+        self.tables, self.setup_clocks = None, 0
         if len(p.setup):
-            tables = self._buffer(len(p.setup) + 1)
-            tables[:-1] = p.setup
-            tables[-1] = END                                            # the chip answers when everything has arrived
-            tables.flush()
-            self.setup_clocks = int(self._transfer(tables, 1)[0]) & 0xFFFFFFFF
+            self.tables = self._buffer(len(p.setup) + 1)
+            self.tables[:-1] = p.setup
+            self.tables[-1] = END                                       # the chip answers when everything has arrived
+            self.tables.flush()
+        self.load()
         commands = p.commands()
         self.words = p.places["picture"].size ** 2 * p.places["picture"].pitch
         self.frame = self._buffer(1 + self.words + len(commands))
@@ -138,6 +144,12 @@ class Accelerator:
         answer.invalidate()
         return np.array(answer[:words])
 
+    def load(self):
+        """The weights go into the chip, if they fit. This happens again by itself when another network has been at work there."""
+        if self.tables is not None:
+            self.setup_clocks = int(self._transfer(self.tables, 1)[0]) & 0xFFFFFFFF
+        self.board.network = self
+
     def reset(self):
         """Back to the state after loading, also when a transfer hangs. The tables in the chip survive."""
         self.mmio.write(0x00, 4)
@@ -152,6 +164,8 @@ class Accelerator:
 
     def __call__(self, picture):
         """A picture [size, size, colours] of bytes -> the last map as codes [n, n, channels]. self.clocks: clocks in the logic."""
+        if self.board.network is not self:
+            self.load()
         engine.words(self.net, picture, 8 * self.program.places["picture"].pitch, self.pixels)
         self.frame.flush()
         features, self.clocks, self.work = self.program.features(self._transfer(self.frame, len(self.answer)))
@@ -168,6 +182,8 @@ class Accelerator:
                 clocks += self.clocks
             self.clocks = clocks
             return np.concatenate(parts)
+        if self.board.network is not self:
+            self.load()
         words, n = self.program.batch(pictures), self.program.answer_words
         data_, answer = self._buffer(len(words)), self._buffer(n * len(pictures) + 1)
         data_[:] = words
@@ -181,6 +197,8 @@ class Accelerator:
 
     def maps(self, picture):
         """For checks: after every layer the buffer that it writes comes back. Returns {layer: codes [n, n, channels of the layer]}."""
+        if self.board.network is not self:
+            self.load()
         p = self.program
         words, sizes = p.frame(picture, read_all=True), [r.dst.size ** 2 * r.dst.pitch for r in p.runs]
         data_, answer = self._buffer(len(words)), self._buffer(sum(sizes) + 1)

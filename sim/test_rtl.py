@@ -17,7 +17,7 @@ import numpy as np
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 import rtl
 import vectors
-from y8mix import data
+from y8mix import clocks, data
 from y8mix.integers import Network, run
 from y8mix.program import Program, map_words
 
@@ -53,6 +53,13 @@ def compare(net, array, picture, exe=None, **options):
     return words, wrong, int(a[-1]) & 0xFFFFFFFF
 
 
+def duration(net, array, picture):
+    """Clocks of one picture without interruptions: those of the Verilog, and those of the model."""
+    p = Program(net, array)
+    answer = rtl.run(np.concatenate([p.setup, p.frame(picture)]), exe=rtl.compile_core(array))[0][0]
+    return (int(answer[-1]) & 0xFFFFFFFF) - len(p.setup), clocks.frame_clocks(p)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--arrays", nargs="+", default=["fixed", "packed", "planes"])
@@ -74,11 +81,21 @@ if __name__ == "__main__":
             total, wrong = 0, 0
             for i, q in enumerate(x):
                 for options in [{}, dict(gap=0.3, block=0.3, seed=i)][: 2 if net.task == "mnist" else 1]:
-                    n, w, clocks = compare(net, array, q, **options)
+                    n, w, _ = compare(net, array, q, **options)
                     total, wrong = total + n, wrong + w
             bad += wrong
             rows.append(dict(array=array, network=t, precision=net.precision, words=total, wrong=wrong))
             print(f"{array:7s} {t:14s} {net.precision:28s} {total:9,} words, {wrong} wrong, {time.time() - start:.0f} s", flush=True)
+    for array in a.arrays:
+        net = vectors.network("mnist", "4/4", 0)
+        real, model = duration(net, array, vectors.pictures(net)[0])
+        print(f"{array}: {real:,} clocks for a picture of 32 x 32, {'as' if real == model else f'not {model:,} as'} the model says")
+        if real != model:                                           # an array of your own with a longer or shorter way through it
+            for n in range(200):
+                clocks.WAY[array] = dict.fromkeys(range(4), n)
+                if clocks.frame_clocks(Program(net, array)) == real:
+                    print(f'    the way of a sum takes {n} clocks: write WAY["{array}"] = {{0: {n}, 1: {n}}} into y8mix/clocks.py')
+            bad += 1
     rtl.store("rtl_trained.json" if a.trained else "rtl_random.json", rows, ("array", "network", "precision"))
     print(f"{sum(r['words'] for r in rows):,} words compared, {bad} wrong")
     sys.exit(bad > 0)

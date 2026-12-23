@@ -1,5 +1,5 @@
 // The accelerator as a block for a Vivado block design: two AXI streams, a clock, a reset.
-// ARRAY chooses the arithmetic: 0 fixed, 1 packed, 2 planes.
+// ARRAY chooses the arithmetic: 0 fixed, 1 packed, 2 planes, 3 own.
 module y8mix_axis #(parameter ARRAY = 1) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 aclk CLK", X_INTERFACE_PARAMETER = "ASSOCIATED_BUSIF s_axis:m_axis, ASSOCIATED_RESET aresetn" *)
     input  wire        aclk,
