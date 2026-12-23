@@ -7,6 +7,10 @@
 
 enum { MAXC = 1024, BLOCK = 1024 };
 
+// 1 / (1 + exp(-v)). The limit keeps the exponential finite: fast division turns 1 / infinity into not-a-number on some processors.
+#pragma omp declare simd
+static inline float sigmoid(float v) { return 1 / (1 + expf(v < -60 ? 60 : -v)); }
+
 // mean and (biased) variance of every channel
 void moments(const float *x, int64_t n, int c, double *mean, double *var) {
     double s1[MAXC] = {0}, s2[MAXC] = {0};
@@ -40,13 +44,13 @@ void forward(const float *x, float *y, int64_t n, int c, const float *a, const f
 #pragma omp simd
             for (int k = 0; k < c; k++) {
                 const float v = p[k] * a[k] + d[k];
-                float t = v / (1 + expf(-v)) * r;
+                float t = v * sigmoid(v) * r;
                 t = t < lo ? lo : t > hi ? hi : t;
                 q[k] = nearbyintf(t) * s;
             }
         } else {
 #pragma omp simd
-            for (int k = 0; k < c; k++) { const float v = p[k] * a[k] + d[k]; q[k] = v / (1 + expf(-v)); }
+            for (int k = 0; k < c; k++) { const float v = p[k] * a[k] + d[k]; q[k] = v * sigmoid(v); }
         }
     }
 }
@@ -68,7 +72,7 @@ void backward(const float *x, const float *g, float *dx, int64_t n, int c, const
                 float *o = dx + i * c;
 #pragma omp simd
                 for (int k = 0; k < c; k++) {
-                    const float h = (p[k] - mean[k]) * inv[k], v = h * gam[k] + bet[k], sg = 1 / (1 + expf(-v));
+                    const float h = (p[k] - mean[k]) * inv[k], v = h * gam[k] + bet[k], sg = sigmoid(v);
                     float w = q[k];
                     if (s > 0) {
                         const float t = v * sg * r;

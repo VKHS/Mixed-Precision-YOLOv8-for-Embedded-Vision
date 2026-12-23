@@ -55,7 +55,7 @@ TEST_DIGEST = {                                                    # the same fo
     "mnist": "c3f9adf9c66efb572b1f9326c3a511b45910c7173b97be66ceceeeeaef6b802b",
     "fashion": "9f1ec356a747bfe4ebab3cfb722d3694c9ca737e2570f6f90cf31d7b6fd689d4",
     "cifar10": "8193b3fbce55bec361cd1b8fd4880cb1649832dc4d6de6da1e7a21847a4843aa",
-    "imagenette": "",
+    "imagenette": "4598c4dd6561a548eb6ebbb53ae21b798d285a1fcbf8cd0dd1aa362e566fe0c8",
 }
 TRAIN_SIZE = 192                                                   # training photographs are kept a little larger, so that crops can move and zoom
 

@@ -65,6 +65,7 @@ def run(a):
     out = ROOT / "build" / "train" / f"{a.task}_probe.pt"
     out.parent.mkdir(parents=True, exist_ok=True)
     torch.save(dict(state=net.state_dict(), task=a.task, precision="", log=[row], args=vars(a)), out)
+    (ROOT / "weights").mkdir(exist_ok=True)
     np.savez(ROOT / "weights" / f"{a.task}_classifier.npz", weight=net.fc.weight.detach().numpy(), bias=net.fc.bias.detach().numpy())
 
 

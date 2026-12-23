@@ -1,0 +1,160 @@
+// The same place in the pipeline, without a single multiplier: every *bit* of the weights has an adder tree of its own.
+//
+//     sum of w x  =  - 2^(W-1) (sum of the x whose weight has bit W-1)  + ... +  2 (... bit 1)  +  (... bit 0)
+//
+// A row of the weights has 64 bits per input. Each of the 64 columns of bits selects, for each of the four pixels, among eight inputs, and a tree of seven
+// adders sums them up. Behind the trees two, four or eight neighbouring columns are put together, so the same 64 columns are
+//
+//     mode 0: 8 weights of eight bits    mode 2: 16 of four bits    mode 3: 32 of two bits
+//
+// and the inputs may have eight bits in every mode.
+module mx_array_lut #(parameter WA = 12) (
+    input  wire          clk, rst,
+    input  wire [1:0]    mode,
+    input  wire [63:0]   ld,
+    input  wire          lwe,
+    input  wire [2:0]    lbeat,
+    input  wire [WA-1:0] lrow,
+    input  wire [WA-1:0] wrow,
+    input  wire          wodd,                   // not used: a row holds one step
+    input  wire [255:0]  x,
+    input  wire          valid, first, last,
+    output wire          pre,
+    output reg           run,
+    output reg  [2:0]    phase,
+    output reg  [399:0]  a
+);
+    genvar i, j, n, s;
+    integer k;
+    reg          we;
+    reg [2:0]    wb;
+    reg [WA-1:0] wt;
+    reg [63:0]   wd;
+    always @(posedge clk) begin we <= lwe && !rst; wb <= lbeat; wt <= lrow; wd <= ld; end
+
+    // ------------------------------------------------------------------ weights: all inputs at once
+    reg  [WA-1:0] wa [1:4];
+    always @(posedge clk) begin
+        wa[1] <= wrow;
+        for (k = 2; k <= 4; k = k + 1) wa[k] <= wa[k-1];
+    end
+    wire [511:0] w;                              // [64 n + i]: input i, column n
+    generate
+        for (i = 0; i < 8; i = i + 1) begin : input_
+            (* keep *) reg [WA-1:0] ra;
+            always @(posedge clk) ra <= wa[4];
+            wire [63:0] q;
+            mx_weights #(WA) u_low  (.clk(clk), .we(we && wb == i), .wa(wt), .wd(wd[31:0]),  .ra(ra), .q(q[31:0]));
+            mx_weights #(WA) u_high (.clk(clk), .we(we && wb == i), .wa(wt), .wd(wd[63:32]), .ra(ra), .q(q[63:32]));
+            reg [63:0] r, r2;
+            always @(posedge clk) begin r <= q; r2 <= r; end
+            for (n = 0; n < 64; n = n + 1) begin : turn
+                assign w[8*n + i] = r2[n];
+            end
+        end
+    endgenerate
+
+    // ------------------------------------------------------------------ trees: 64 columns x 4 pixels
+    wire [4*64*11-1:0] t;
+    generate
+        for (j = 0; j < 4; j = j + 1) begin : pixel
+            for (s = 0; s < 4; s = s + 1) begin : block                    // a copy of the pixel for sixteen columns
+                (* keep *) reg [63:0] c;
+                always @(posedge clk) c <= x[64*j +: 64];
+                for (n = 16 * s; n < 16 * s + 16; n = n + 1) begin : column
+                    mx_tree u_tree (.clk(clk), .x(c), .w(w[8*n +: 8]), .y(t[(64*j + n)*11 +: 11]));
+                end
+            end
+        end
+    endgenerate
+
+    // ------------------------------------------------------------------ columns put together. Byte o of a row holds output o and, in its upper bits, o + 8 ...
+    // valid x | copy 1 | tree 2, 3, 4 | pairs 5 | nibbles 6 | bytes 7
+    reg [10:1] v, f, e;
+    always @(posedge clk) begin
+        v <= {v[9:1], valid};
+        f <= {f[9:1], first};
+        e <= {e[9:1], last && valid};
+        if (rst) begin v <= 0; e <= 0; end
+    end
+    wire [4*32*22-1:0] sums;                     // [j][output]; outputs 0 to 7 have three more bits
+    wire [4*8*3-1:0]   over;
+    generate
+        for (j = 0; j < 4; j = j + 1) begin : merge
+            for (n = 0; n < 8; n = n + 1) begin : byte_
+                reg  signed [13:0] d [0:3];      // two bits each
+                reg  signed [15:0] h [0:1];      // four bits
+                reg  signed [19:0] g;            // eight bits
+                for (s = 0; s < 4; s = s + 1) begin : two
+                    wire [10:0] p0 = t[(64*j + 8*n + 2*s)*11 +: 11], p1 = t[(64*j + 8*n + 2*s + 1)*11 +: 11];
+                    wire minus = mode == 2'd3 || (mode == 2'd2 && s % 2 == 1) || s == 3;   // the highest bit of a weight counts negative
+                    always @(posedge clk) d[s] <= $signed({3'b0, p0}) + ($signed({2'b0, p1, 1'b0}) ^ {14{minus}}) + $signed({13'b0, minus});
+                    // the sum of this output: bytes in place 0, nibbles in places 0 and 1, pairs in all four
+                    wire signed [21:0] add_ = mode == 2'd3 ? {{8{d[s][13]}}, d[s]} : s < 2 && mode == 2'd2 ? {{6{h[s%2][15]}}, h[s%2]} : {{2{g[19]}}, g};
+                    reg  signed [24:0] acc;
+                    (* keep *) reg add, load;
+                    always @(posedge clk) begin
+                        add  <= mode == 2'd3 ? v[4] : mode == 2'd2 ? v[5] : v[6];
+                        load <= mode == 2'd3 ? f[4] : mode == 2'd2 ? f[5] : f[6];
+                        if (add) acc <= add_ + (load ? 25'sd0 : acc);
+                    end
+                    assign sums[(32*j + 8*s + n)*22 +: 22] = acc[21:0];
+                    if (s == 0) begin : tall
+                        assign over[(8*j + n)*3 +: 3] = acc[24:22];
+                    end
+                end
+                always @(posedge clk) begin
+                    h[0] <= $signed({{2{d[0][13]}}, d[0]}) + $signed({d[1], 2'b0});
+                    h[1] <= $signed({{2{d[2][13]}}, d[2]}) + $signed({d[3], 2'b0});
+                    g    <= $signed({{4{h[0][15]}}, h[0]}) + $signed({h[1], 4'b0});
+                end
+            end
+        end
+    endgenerate
+
+    // ------------------------------------------------------------------ four outputs per clock; the first four leave at once, the others wait
+    assign pre = mode == 2'd3 ? e[5] : mode == 2'd2 ? e[6] : e[7];
+    wire [2:0] top = mode == 2'd3 ? 3'd7 : mode == 2'd2 ? 3'd3 : 3'd1;
+    reg  [4*32*22-1:0] hold;
+    reg  [4*8*3-1:0]   hover;
+    always @(posedge clk) begin
+        if (pre) begin
+            run   <= 1'b1;
+            phase <= 3'd0;
+        end else if (run) begin
+            phase <= phase + 3'd1;
+            if (phase == top) run <= 1'b0;
+        end
+        if (phase == 3'd0) begin hold <= sums; hover <= over; end
+        if (rst) run <= 1'b0;
+    end
+    generate
+        for (j = 0; j < 4; j = j + 1) begin : away
+            for (n = 0; n < 4; n = n + 1) begin : lane
+                wire [21:0] low = phase == 0 ? sums[(32*j + n)*22 +: 22] : hold[(32*j + 4*phase + n)*22 +: 22];
+                wire [2:0]  up  = phase == 0 ? over[(8*j + n)*3 +: 3] : phase == 1 ? hover[(8*j + 4 + n)*3 +: 3] : {3{low[21]}};
+                always @(*) a[25*(4*j + n) +: 25] = {up, low};
+            end
+        end
+    endgenerate
+endmodule
+
+// The sum of the x[i] with w[i] = 1. Three clocks.
+module mx_tree (
+    input  wire        clk,
+    input  wire [63:0] x,
+    input  wire [7:0]  w,
+    output reg  [10:0] y
+);
+    reg [8:0] a, b, c, d;
+    reg [9:0] e, f;
+    always @(posedge clk) begin
+        a <= (x[7:0]   & {8{w[0]}}) + (x[15:8]  & {8{w[1]}});
+        b <= (x[23:16] & {8{w[2]}}) + (x[31:24] & {8{w[3]}});
+        c <= (x[39:32] & {8{w[4]}}) + (x[47:40] & {8{w[5]}});
+        d <= (x[55:48] & {8{w[6]}}) + (x[63:56] & {8{w[7]}});
+        e <= a + b;
+        f <= c + d;
+        y <= e + f;
+    end
+endmodule

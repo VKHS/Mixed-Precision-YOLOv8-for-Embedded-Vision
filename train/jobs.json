@@ -1,6 +1,4 @@
 [
-  {"name": "cifar10_float", "task": "cifar10", "run": "train/train.py cifar10 --epochs 48"},
   {"name": "imagenette_probe", "task": "imagenette", "run": "train/probe.py imagenette"},
-  {"name": "imagenette_published", "task": "imagenette", "run": "train/train.py imagenette --published --epochs 16 --lr 0.02 --batch 64 --tag published"},
-  {"name": "imagenette_scratch", "task": "imagenette", "run": "train/train.py imagenette --epochs 60 --lr 0.05 --batch 64 --tag scratch"}
+  {"name": "imagenette_published", "task": "imagenette", "run": "train/train.py imagenette --published --epochs 16 --lr 0.02 --batch 64 --tag published"}
 ]
