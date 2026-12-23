@@ -1,4 +1,5 @@
 """The accelerator's Verilog as a function: 64-bit words in, 64-bit words out (Verilator, tb/tb_core.cpp)."""
+import json
 import os
 import subprocess
 import tempfile
@@ -40,3 +41,12 @@ def run(words, answers=1, exe=None, **options):
         w = np.fromfile(b, np.uint64).reshape(-1, 2)
     ends = np.flatnonzero(w[:, 1]) + 1
     return [p[:, 0].copy() for p in np.split(w, ends)[:-1]], int(r.stdout.split()[0])
+
+
+def store(name, rows, key):
+    """Rows into results/<name>: a run of a part of the tests replaces its own rows and leaves the others."""
+    path = ROOT / "results" / name
+    new = {tuple(r[k] for k in key): r for r in rows}
+    old = json.loads(path.read_text()) if path.exists() else []
+    out = [new.pop(tuple(r[k] for k in key), r) for r in old] + [r for r in rows if tuple(r[k] for k in key) in new]
+    path.write_text(json.dumps(out, indent=1) + "\n")

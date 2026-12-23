@@ -8,7 +8,6 @@ The accelerator sends back every map behind its layer. Interruptions of both str
 the model y8mix/clocks.py.
 """
 import argparse
-import json
 import sys
 import time
 from pathlib import Path
@@ -80,7 +79,6 @@ if __name__ == "__main__":
             bad += wrong
             rows.append(dict(array=array, network=t, precision=net.precision, words=total, wrong=wrong))
             print(f"{array:7s} {t:14s} {net.precision:28s} {total:9,} words, {wrong} wrong, {time.time() - start:.0f} s", flush=True)
-    out = ROOT / "results" / ("rtl_trained.json" if a.trained else "rtl_random.json")
-    out.write_text(json.dumps(rows, indent=1) + "\n")
+    rtl.store("rtl_trained.json" if a.trained else "rtl_random.json", rows, ("array", "network", "precision"))
     print(f"{sum(r['words'] for r in rows):,} words compared, {bad} wrong")
     sys.exit(bad > 0)

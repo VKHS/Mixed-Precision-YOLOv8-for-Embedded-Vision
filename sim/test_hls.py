@@ -4,7 +4,6 @@
     python sim/test_hls.py --keep build/hls.bin      # writes the words of one picture for Vitis HLS (hls/run_hls.tcl)
 """
 import argparse
-import json
 import subprocess
 import sys
 from pathlib import Path
@@ -58,5 +57,5 @@ if __name__ == "__main__":
             rows.append(dict(array=array, task=t, precision=net.precision, words=n, wrong=bad, iterations=int(once[-1]) & 0xFFFFFFFF, checked=t == "mnist"))
             print(f"{array:7s} {t:8s} {net.precision:28s} {n:7,} words, {bad} wrong, {rows[-1]['iterations']:8,} loop iterations per picture" + (", widths checked" if t == "mnist" else ""), flush=True)
     print(f"{total:,} words compared, {wrong} wrong")
-    (ROOT / "results" / "hls.json").write_text(json.dumps(rows, indent=1) + "\n")
+    rtl.store("hls.json", rows, ("array", "task", "precision"))
     sys.exit(wrong > 0)

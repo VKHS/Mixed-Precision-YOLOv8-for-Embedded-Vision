@@ -1,5 +1,75 @@
 [
  {
+  "array": "fixed",
+  "network": "mnist",
+  "precision": "8/8 8/8 8/8 8/8",
+  "words": 8448,
+  "wrong": 0
+ },
+ {
+  "array": "fixed",
+  "network": "mnist",
+  "precision": "4/4 4/4 4/4 4/4",
+  "words": 4224,
+  "wrong": 0
+ },
+ {
+  "array": "fixed",
+  "network": "mnist",
+  "precision": "4/8 4/4 8/4 4/4",
+  "words": 4736,
+  "wrong": 0
+ },
+ {
+  "array": "fixed",
+  "network": "mnist",
+  "precision": "2/8 2/8 2/8 2/8",
+  "words": 8448,
+  "wrong": 0
+ },
+ {
+  "array": "fixed",
+  "network": "mnist",
+  "precision": "2/4 4/4 8/8 2/4",
+  "words": 5376,
+  "wrong": 0
+ },
+ {
+  "array": "fixed",
+  "network": "cifar10",
+  "precision": "8/8 8/8 8/8 8/8 8/8",
+  "words": 61440,
+  "wrong": 0
+ },
+ {
+  "array": "fixed",
+  "network": "cifar10",
+  "precision": "4/4 4/4 4/4 4/4 4/4",
+  "words": 30720,
+  "wrong": 0
+ },
+ {
+  "array": "fixed",
+  "network": "cifar10",
+  "precision": "8/8 4/8 4/4 4/4 8/8",
+  "words": 47616,
+  "wrong": 0
+ },
+ {
+  "array": "fixed",
+  "network": "imagenette",
+  "precision": "8/8 8/8 8/8 8/8 8/8 8/8",
+  "words": 106000,
+  "wrong": 0
+ },
+ {
+  "array": "fixed",
+  "network": "imagenette",
+  "precision": "8/8 4/8 4/4 4/4 4/4 8/8",
+  "words": 79400,
+  "wrong": 0
+ },
+ {
   "array": "packed",
   "network": "mnist",
   "precision": "8/8 8/8 8/8 8/8",
@@ -32,6 +102,111 @@
   "network": "mnist",
   "precision": "2/4 4/4 8/8 2/4",
   "words": 5376,
+  "wrong": 0
+ },
+ {
+  "array": "packed",
+  "network": "cifar10",
+  "precision": "8/8 8/8 8/8 8/8 8/8",
+  "words": 61440,
+  "wrong": 0
+ },
+ {
+  "array": "packed",
+  "network": "cifar10",
+  "precision": "4/4 4/4 4/4 4/4 4/4",
+  "words": 30720,
+  "wrong": 0
+ },
+ {
+  "array": "packed",
+  "network": "cifar10",
+  "precision": "8/8 4/8 4/4 4/4 8/8",
+  "words": 47616,
+  "wrong": 0
+ },
+ {
+  "array": "packed",
+  "network": "imagenette",
+  "precision": "8/8 8/8 8/8 8/8 8/8 8/8",
+  "words": 106000,
+  "wrong": 0
+ },
+ {
+  "array": "packed",
+  "network": "imagenette",
+  "precision": "8/8 4/8 4/4 4/4 4/4 8/8",
+  "words": 79400,
+  "wrong": 0
+ },
+ {
+  "array": "planes",
+  "network": "mnist",
+  "precision": "8/8 8/8 8/8 8/8",
+  "words": 8448,
+  "wrong": 0
+ },
+ {
+  "array": "planes",
+  "network": "mnist",
+  "precision": "4/4 4/4 4/4 4/4",
+  "words": 4224,
+  "wrong": 0
+ },
+ {
+  "array": "planes",
+  "network": "mnist",
+  "precision": "4/8 4/4 8/4 4/4",
+  "words": 4736,
+  "wrong": 0
+ },
+ {
+  "array": "planes",
+  "network": "mnist",
+  "precision": "2/8 2/8 2/8 2/8",
+  "words": 8448,
+  "wrong": 0
+ },
+ {
+  "array": "planes",
+  "network": "mnist",
+  "precision": "2/4 4/4 8/8 2/4",
+  "words": 5376,
+  "wrong": 0
+ },
+ {
+  "array": "planes",
+  "network": "cifar10",
+  "precision": "8/8 8/8 8/8 8/8 8/8",
+  "words": 61440,
+  "wrong": 0
+ },
+ {
+  "array": "planes",
+  "network": "cifar10",
+  "precision": "4/4 4/4 4/4 4/4 4/4",
+  "words": 30720,
+  "wrong": 0
+ },
+ {
+  "array": "planes",
+  "network": "cifar10",
+  "precision": "8/8 4/8 4/4 4/4 8/8",
+  "words": 47616,
+  "wrong": 0
+ },
+ {
+  "array": "planes",
+  "network": "imagenette",
+  "precision": "8/8 8/8 8/8 8/8 8/8 8/8",
+  "words": 106000,
+  "wrong": 0
+ },
+ {
+  "array": "planes",
+  "network": "imagenette",
+  "precision": "8/8 4/8 4/4 4/4 4/4 8/8",
+  "words": 79400,
   "wrong": 0
  }
 ]
