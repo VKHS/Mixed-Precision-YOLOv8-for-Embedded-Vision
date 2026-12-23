@@ -83,6 +83,10 @@ module mx_dma #(parameter LW = 23, parameter [7:0] KIND = 8'd2) (
         few0     <= ask[LW-4:4] == 0;
         some0    <= ask != 0;
         warm0    <= act0;
+        if (claim) begin                        // the burst is on its way; the bus' answer does not have to reach these registers
+            a0  <= a0 + n0;
+            ask <= ask - n0;
+        end
         case (s0)
             0: if (act0 && warm0 && some0 && run0 && !ask_reset) begin
                 n0 <= few0 && ask[3:0] < to_edge0 ? {1'b0, ask[3:0]} : to_edge0;
@@ -98,9 +102,7 @@ module mx_dma #(parameter LW = 23, parameter [7:0] KIND = 8'd2) (
             end
             2: if (arready) begin
                 arvalid <= 0;
-                a0  <= a0 + n0;
-                ask <= ask - n0;
-                s0  <= 3;
+                s0      <= 3;
             end
             3: s0 <= 0;
         endcase

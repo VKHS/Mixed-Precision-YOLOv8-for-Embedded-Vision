@@ -29,13 +29,18 @@ module mx_pl #(parameter ARRAY = 1) (
     wire [3:0]  state;
     wire [15:0] pictures;
     wire [1:0]  busy;
+    wire [63:0] hw_data;
+    wire        hw_last, hw_valid, hw_ready;
     mx_dma #(.KIND(ARRAY + 1)) u_dma (.clk(clk), .rst(rst), .set(we), .seta(wa), .setd(wd), .ra(ra), .rd(rd),
         .araddr(hp_araddr), .arlen(hp_arlen), .arvalid(hp_arvalid), .arready(hp_arready),
         .rdata(hp_rdata), .rresp(hp_rresp), .rvalid(hp_rvalid), .rready(hp_rready),
         .awaddr(hp_awaddr), .awlen(hp_awlen), .awvalid(hp_awvalid), .awready(hp_awready),
-        .wdata(hp_wdata), .wlast(hp_wlast), .wvalid(hp_wvalid), .wready(hp_wready), .bresp(hp_bresp), .bvalid(hp_bvalid), .bready(hp_bready),
+        .wdata(hw_data), .wlast(hw_last), .wvalid(hw_valid), .wready(hw_ready), .bresp(hp_bresp), .bvalid(hp_bvalid), .bready(hp_bready),
         .m_tdata(f_data), .m_tvalid(f_valid), .m_tready(f_ready), .s_tdata(w_data), .s_tlast(w_last), .s_tvalid(w_valid), .s_tready(w_ready),
         .core_rst(core_rst), .core_state(state), .busy(busy), .error(error), .pictures(pictures));
+
+    // the port's "ready" comes late in the clock, so it reaches only the registers of a slice that sits beside the port
+    mx_slice #(65) u_hp (.clk(clk), .rst(rst), .d({hw_last, hw_data}), .dv(hw_valid), .dr(hw_ready), .q({hp_wlast, hp_wdata}), .qv(hp_wvalid), .qr(hp_wready));
 
     // the accelerator sits away from the edge of the processing system: register slices on the way
     reg c_rst, d_rst;

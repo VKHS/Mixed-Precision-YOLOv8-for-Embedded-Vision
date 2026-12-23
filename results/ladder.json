@@ -135,12 +135,12 @@
   "wrong": 0,
   "weight_port": 512,
   "map_port": 128,
-  "lut_cells": 22403,
-  "logic_cells": 16958,
+  "lut_cells": 20230,
+  "logic_cells": 14973,
   "lut_memory": 13,
-  "ff": 18531,
+  "ff": 18083,
   "dsp": 0,
-  "carry": 4017,
+  "carry": 3953,
   "bram36": 64.0
  },
  {
@@ -153,12 +153,12 @@
   "wrong": 0,
   "weight_port": 512,
   "map_port": 128,
-  "lut_cells": 22403,
-  "logic_cells": 16958,
+  "lut_cells": 20230,
+  "logic_cells": 14973,
   "lut_memory": 13,
-  "ff": 18531,
+  "ff": 18083,
   "dsp": 0,
-  "carry": 4017,
+  "carry": 3953,
   "bram36": 64.0
  }
 ]

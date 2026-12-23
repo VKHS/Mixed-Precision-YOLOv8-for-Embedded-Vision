@@ -1,5 +1,7 @@
 // Behind the array: sixteen lanes turn sums into codes, add the input of a bottleneck, and write four pixels x eight channels at a time. The maximum
 // filter has its own short way into the same write port.
+//
+// Registers with many loads exist once per pixel. The settings of a layer rest while it runs, so their copies may come a clock later.
 module mx_back #(parameter FA = 11, CA = 9) (
     input  wire          clk, rst, go,
     input  wire [255:0]  cfg,
@@ -75,42 +77,54 @@ module mx_back #(parameter FA = 11, CA = 9) (
     end
 
     // ------------------------------------------------------------------ addend: a queue of sixteen words; a word lasts two phases, or four if it holds the sixteen outputs of a group
-    reg  [255:0] queue [0:15];
-    reg  [3:0]   wp, rp;
-    wire [255:0] head = queue[rp];
     wire         pop = v[8] && c_skip && (c_out4 && c_mode[1] ? &ph[8][1:0] : ph[8][0]);
     reg  [127:0] sk;
-    always @(posedge clk) begin
-        if (push) begin queue[wp] <= raw; wp <= wp + 4'd1; end
-        if (pop) rp <= rp + 4'd1;
-        if (rst || go) begin wp <= 0; rp <= 0; end
-    end
     generate
         for (j = 0; j < 4; j = j + 1) begin : addend
+            reg  [63:0] queue [0:15];
+            (* keep *) reg [3:0] wp, rp;
+            (* keep *) reg [1:0] now;            // phase
+            (* keep *) reg       skip, out4;
+            wire [63:0] head = queue[rp];
+            always @(posedge clk) begin
+                if (push) begin queue[wp] <= raw[64*j +: 64]; wp <= wp + 4'd1; end
+                if (pop) rp <= rp + 4'd1;
+                if (rst || go) begin wp <= 0; rp <= 0; end
+                now  <= ph[7][1:0];
+                skip <= c_skip;
+                out4 <= c_out4;
+            end
             for (c = 0; c < 4; c = c + 1) begin : lane
-                wire [7:0] b = ph[8][0] ? head[64*j + 32 + 8*c +: 8] : head[64*j + 8*c +: 8];
-                wire [3:0] n = head[64*j + 4*c + 16*ph[8][1:0] +: 4];
-                always @(posedge clk) sk[8*(4*j + c) +: 8] <= !c_skip ? 8'd0 : c_out4 ? {4'd0, n} : b;
+                wire [7:0] b = now[0] ? head[32 + 8*c +: 8] : head[8*c +: 8];
+                wire [3:0] n = head[4*c + 16*now +: 4];
+                always @(posedge clk) sk[8*(4*j + c) +: 8] <= !skip ? 8'd0 : out4 ? {4'd0, n} : b;
             end
         end
     endgenerate
 
     // ------------------------------------------------------------------ y + x' - z, limited to the range of the codes; two phases make a word
     reg  [127:0] hold;                           // outputs 0 to 3 of a group of eight
-    wire [127:0] z;
+    reg  [127:0] z;
     generate
-        for (j = 0; j < 16; j = j + 1) begin : sum
-            reg [8:0] s;
-            reg [7:0] r;
-            wire signed [9:0] d = $signed({1'b0, s}) - $signed({2'b0, c_skip ? c_zero : 8'd0});
+        for (j = 0; j < 4; j = j + 1) begin : sum
+            (* keep *) reg [7:0] zero;
+            (* keep *) reg       out4, open;
             always @(posedge clk) begin
-                s <= y[8*j +: 8] + sk[8*j +: 8];
-                r <= d < 0 ? 8'd0 : c_out4 ? (d > 15 ? 8'd15 : d[7:0]) : d > 255 ? 8'd255 : d[7:0];
+                zero <= c_skip ? c_zero : 8'd0;
+                out4 <= c_out4;
+                open <= !ph[10][0];
+                if (open) hold[32*j +: 32] <= z[32*j +: 32];
             end
-            assign z[8*j +: 8] = r;
+            for (c = 0; c < 4; c = c + 1) begin : lane
+                reg [8:0] s;
+                wire signed [9:0] d = $signed({1'b0, s}) - $signed({2'b0, zero});
+                always @(posedge clk) begin
+                    s <= y[8*(4*j + c) +: 8] + sk[8*(4*j + c) +: 8];
+                    z[8*(4*j + c) +: 8] <= d < 0 ? 8'd0 : out4 ? (d > 15 ? 8'd15 : d[7:0]) : d > 255 ? 8'd255 : d[7:0];
+                end
+            end
         end
     endgenerate
-    always @(posedge clk) if (!ph[11][0]) hold <= z;
 
     // ------------------------------------------------------------------ maximum of the window
     reg  [255:0] m;
@@ -154,9 +168,14 @@ module mx_back #(parameter FA = 11, CA = 9) (
     end
     generate
         for (j = 0; j < 4; j = j + 1) begin : out
-            wire [63:0] b = c_max ? m[64*j +: 64] : {z[32*j +: 32], hold[32*j +: 32]};
+            (* keep *) reg maxi, out4;
+            wire [63:0] b = maxi ? m[64*j +: 64] : {z[32*j +: 32], hold[32*j +: 32]};
             wire [31:0] n = {b[59:56], b[51:48], b[43:40], b[35:32], b[27:24], b[19:16], b[11:8], b[3:0]};
-            always @(posedge clk) wd[64*j +: 64] <= c_out4 ? {n, n} : b;
+            always @(posedge clk) begin
+                maxi <= c_max;
+                out4 <= c_out4;
+                wd[64*j +: 64] <= out4 ? {n, n} : b;
+            end
         end
     endgenerate
 endmodule

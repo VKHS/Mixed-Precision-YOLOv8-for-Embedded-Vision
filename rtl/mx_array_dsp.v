@@ -26,15 +26,17 @@ module mx_array_dsp #(parameter PACK = 1, WA = 12) (
 );
     genvar i, o, u, j;
     integer k;
-    wire two = PACK && mode == 2'd2;
+    // The mode rests while a layer runs, so copies of it may come a clock later: one stands beside every group of its many loads.
+    reg [2:0] top;
+    always @(posedge clk) top <= PACK && mode == 2'd2 ? 3'd3 : 3'd1;
 
     // ------------------------------------------------------------------ rows of the weights on their way
     reg [WA-1:0] wa [1:14];
-    reg [15:1]   od;
+    reg [13:1]   od;
     always @(posedge clk) begin
         wa[1] <= wrow;
         for (k = 2; k <= 14; k = k + 1) wa[k] <= wa[k-1];
-        od <= {od[14:1], wodd};
+        od <= {od[12:1], wodd};
     end
     reg          we;
     reg [2:0]    wb;
@@ -50,11 +52,14 @@ module mx_array_dsp #(parameter PACK = 1, WA = 12) (
             for (u = 0; u < 2; u = u + 1) begin : side
                 wire [31:0] q;
                 mx_weights #(WA) u_weights (.clk(clk), .we(we && wb == i), .wa(wt), .wd(wd[32*u +: 32]), .ra(wa[5+i+u]), .q(q));
+                (* keep *) reg [1:0] mode_;
+                (* keep *) reg       odd;
+                always @(posedge clk) begin mode_ <= mode; odd <= od[5+i+u]; end
                 for (o = 0; o < 4; o = o + 1) begin : out
                     wire [7:0]  b = q[8*o +: 8];
-                    wire [3:0]  n = od[6+i+u] ? b[7:4] : b[3:0];
+                    wire [3:0]  n = odd ? b[7:4] : b[3:0];
                     reg  [17:0] v;
-                    always @(posedge clk) v <= mode == 2'd0 ? {{10{b[7]}}, b} : two ? {{4{b[7]}}, b[7:4], {6{b[3]}}, b[3:0]} : {{14{n[3]}}, n};
+                    always @(posedge clk) v <= mode_ == 2'd0 ? {{10{b[7]}}, b} : PACK && mode_ == 2'd2 ? {{4{b[7]}}, b[7:4], {6{b[3]}}, b[3:0]} : {{14{n[3]}}, n};
                     assign ww[(u*32 + o*8 + i)*18 +: 18] = v;
                 end
             end
@@ -88,12 +93,13 @@ module mx_array_dsp #(parameter PACK = 1, WA = 12) (
     wire [2*16*25-1:0] hi;
     generate
         for (u = 0; u < 2; u = u + 1) begin : half
-            (* keep *) reg add, load, done;      // copies close to the adders
-            always @(posedge clk) begin add <= v[11+u]; load <= f[11+u]; done <= e[12+u]; end
             for (o = 0; o < 4; o = o + 1) begin : out
                 for (j = 0; j < 2; j = j + 1) begin : pair
                     wire signed [18:0] a0, a1;
                     wire signed [11:0] b0, b1;
+                    (* keep *) reg add, load;    // copies close to the adders
+                    always @(posedge clk) begin add <= v[11+u]; load <= f[11+u]; end
+                    wire two;
                     mx_chain #(PACK) u_chain (.clk(clk), .two(two), .w(ww[(u*32 + o*8)*18 +: 8*18]), .x0(xx[(u*32 + 2*j*8)*8 +: 64]), .x1(xx[(u*32 + (2*j+1)*8)*8 +: 64]),
                                               .a0(a0), .a1(a1), .b0(b0), .b1(b1));
                     reg signed [24:0] s0, s1;
@@ -105,7 +111,11 @@ module mx_array_dsp #(parameter PACK = 1, WA = 12) (
                     assign lo[(u*16 + 4*(2*j+1) + o)*25 +: 25] = s1;
                     if (PACK) begin : second
                         reg signed [21:0] t0, t1, h0, h1;
+                        (* keep *) reg done, both;
+                        assign two = both;
                         always @(posedge clk) begin
+                            done <= e[12+u];
+                            both <= mode == 2'd2;
                             if (add) begin
                                 t0 <= b0 + (load ? 22'sd0 : t0);
                                 t1 <= b1 + (load ? 22'sd0 : t1);
@@ -115,6 +125,7 @@ module mx_array_dsp #(parameter PACK = 1, WA = 12) (
                         assign hi[(u*16 + 4*(2*j)   + o)*25 +: 25] = {{3{h0[21]}}, h0};
                         assign hi[(u*16 + 4*(2*j+1) + o)*25 +: 25] = {{3{h1[21]}}, h1};
                     end else begin : none
+                        assign two = 1'b0;
                         assign hi[(u*16 + 4*(2*j)   + o)*25 +: 25] = 25'd0;
                         assign hi[(u*16 + 4*(2*j+1) + o)*25 +: 25] = 25'd0;
                     end
@@ -124,7 +135,6 @@ module mx_array_dsp #(parameter PACK = 1, WA = 12) (
     endgenerate
 
     // ------------------------------------------------------------------ four outputs per clock
-    wire [2:0] top = two ? 3'd3 : 3'd1;
     always @(posedge clk) begin
         if (pre) begin
             run   <= 1'b1;
@@ -135,11 +145,19 @@ module mx_array_dsp #(parameter PACK = 1, WA = 12) (
         end
         if (rst) run <= 1'b0;
     end
-    always @(*)
-        case (phase[1:0])
-            2'd0:    a = lo[0 +: 400];
-            2'd1:    a = lo[400 +: 400];
-            2'd2:    a = hi[0 +: 400];
-            default: a = hi[400 +: 400];
-        endcase
+    generate
+        for (j = 0; j < 4; j = j + 1) begin : away
+            (* keep *) reg [1:0] now;            // the phase, once more for every pixel
+            always @(posedge clk)
+                if (pre) now <= 2'd0;
+                else if (run) now <= now + 2'd1;
+            always @(*)
+                case (now)
+                    2'd0:    a[100*j +: 100] = lo[100*j +: 100];
+                    2'd1:    a[100*j +: 100] = lo[400 + 100*j +: 100];
+                    2'd2:    a[100*j +: 100] = hi[100*j +: 100];
+                    default: a[100*j +: 100] = hi[400 + 100*j +: 100];
+                endcase
+        end
+    endgenerate
 endmodule

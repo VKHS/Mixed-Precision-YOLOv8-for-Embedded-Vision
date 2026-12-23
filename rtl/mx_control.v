@@ -25,7 +25,7 @@ module mx_control #(parameter FA = 11, WA = 12, CA = 9) (
     output reg  [2:0]    fbank,
     output reg  [FA-1:0] fwa,
     output reg  [63:0]   fwd,
-    output wire          reading,
+    output wire          writing, reading,       // the state, one clock before the first word
     output reg  [2:0]    rbank,
     output reg  [FA-1:0] rda,
     input  wire [63:0]   rdd                     // follows rda by two clocks
@@ -60,6 +60,7 @@ module mx_control #(parameter FA = 11, WA = 12, CA = 9) (
     wire          room  = level < 6'd20;         // up to five words are under way
     wire          step  = state == DATA ? beat : state == READ && room;
     wire          endw  = w == words, endx = x == wid, endy = y == hei;
+    assign        writing = state == DATA;
     assign        reading = state == READ || state == DRAIN;
     reg  [2:0]    way;                           // a word of the map is under way
     always @(posedge clk) begin
@@ -115,6 +116,13 @@ module mx_control #(parameter FA = 11, WA = 12, CA = 9) (
         put   <= way[2];
         putl  <= 1'b0;
         putd  <= rdd;
+        // the words themselves are taken over in every clock of their state, and the last one, which was valid, stays: many registers that need not know "beat"
+        ld <= state == HALF ? {32'd0, keep} : s_tdata;
+        if (state == LOAD) keep <= s_tdata[63:32];
+        if (state == HEAD) next[63:0]    <= s_tdata;
+        if (state == RUN1) next[127:64]  <= s_tdata;
+        if (state == RUN2) next[191:128] <= s_tdata;
+        if (state == RUN3) next[255:192] <= s_tdata;
         if (beat) alive <= 1'b1;
         clocks <= alive ? clocks + 32'd1 : 32'd1;
         work   <= !alive ? 32'd0 : work + {31'd0, busy};
@@ -126,7 +134,6 @@ module mx_control #(parameter FA = 11, WA = 12, CA = 9) (
                 lr     <= s_tdata[16 +: WA];
                 count  <= s_tdata[55:32];
                 lb     <= 3'd0;
-                next[63:0] <= s_tdata;
                 case (s_tdata[3:0])
                     4'd1: state <= LOAD;
                     4'd2: begin state <= WAIT; then <= DATA; end
@@ -137,8 +144,6 @@ module mx_control #(parameter FA = 11, WA = 12, CA = 9) (
                 endcase
             end
             LOAD: if (beat) begin
-                ld    <= s_tdata;
-                keep  <= s_tdata[63:32];
                 lwe[memory] <= 1'b1;
                 lb    <= lb == beats ? 3'd0 : lb + 3'd1;
                 if (lb == beats) lr <= lr + 1'b1;
@@ -146,7 +151,6 @@ module mx_control #(parameter FA = 11, WA = 12, CA = 9) (
                 state <= memory == 2'd2 ? HALF : count == 24'd1 ? HEAD : LOAD;
             end
             HALF: begin                          // the SiLU tables take four codes per clock: the upper half of the word follows
-                ld    <= {32'd0, keep};
                 lwe[2] <= 1'b1;
                 lr    <= lr + 1'b1;
                 state <= count == 24'd0 ? HEAD : LOAD;
@@ -155,9 +159,9 @@ module mx_control #(parameter FA = 11, WA = 12, CA = 9) (
             DATA: if (beat && endw && endx && endy) state <= HEAD;
             READ: if (step && endw && endx && endy) state <= DRAIN;
             DRAIN: if (way == 3'd0 && !put) state <= HEAD;
-            RUN1: if (beat) begin next[127:64]  <= s_tdata; state <= RUN2; end
-            RUN2: if (beat) begin next[191:128] <= s_tdata; state <= RUN3; end
-            RUN3: if (beat) begin next[255:192] <= s_tdata; state <= START; end
+            RUN1: if (beat) state <= RUN2;
+            RUN2: if (beat) state <= RUN3;
+            RUN3: if (beat) state <= START;
             START: if (go_now) begin
                 cfg   <= next;
                 state <= HEAD;

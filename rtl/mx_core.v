@@ -12,7 +12,7 @@ module mx_core #(parameter ARRAY = 1, FA = 11, WA = 12, CA = 9) (
     input  wire        m_tready,
     output wire [3:0]  o_state
 );
-    wire           go, done, reading, cwe, wide, half, conv, maxi, add, first, last, lastgroup, wodd, pre, run;
+    wire           go, done, reading, writing, cwe, wide, half, conv, maxi, add, first, last, lastgroup, wodd, pre, run;
     wire [255:0]   cfg, raw, x, bwd;
     wire [63:0]    ld, cwd;
     wire [2:0]     lwe, lbeat, cbank, rbank, lo, phase;
@@ -25,23 +25,40 @@ module mx_core #(parameter ARRAY = 1, FA = 11, WA = 12, CA = 9) (
     wire [511:0]   q;
     mx_control #(FA, WA, CA) u_control (.clk(clk), .rst(rst), .s_tdata(s_tdata), .s_tvalid(s_tvalid), .s_tready(s_tready),
         .m_tdata(m_tdata), .m_tvalid(m_tvalid), .m_tlast(m_tlast), .m_tready(m_tready), .o_state(o_state), .go(go), .cfg(cfg), .done(done),
-        .ld(ld), .lwe(lwe), .lbeat(lbeat), .lrow(lrow), .fwe(cwe), .fbank(cbank), .fwa(cwa), .fwd(cwd), .reading(reading), .rbank(rbank), .rda(rda), .rdd(raw[63:0]));
+        .ld(ld), .lwe(lwe), .lbeat(lbeat), .lrow(lrow), .fwe(cwe), .fbank(cbank), .fwa(cwa), .fwd(cwd), .writing(writing), .reading(reading), .rbank(rbank), .rda(rda), .rdd(raw[63:0]));
     mx_issue #(FA, WA) u_issue (.clk(clk), .rst(rst), .go(go), .cfg(cfg), .ba(ba), .lo(lo), .wide(wide), .half(half), .out(out),
         .conv(conv), .maxi(maxi), .add(add), .first(first), .last(last), .lastgroup(lastgroup), .wrow(wrow), .wodd(wodd));
 
     // ------------------------------------------------------------------ feature memory
+    // The stream owns it only while no layer runs, and the state says so a clock before the first word: one copy of the decision per pixel and per bank.
     reg  [15:0]    we;
     reg  [FA-1:0]  wa;
     reg  [255:0]   wd;
+    wire [8*FA-1:0] ra;
+    genvar k;
     always @(posedge clk) begin
         we <= cwe ? 16'd3 << {cbank, 1'b0} : bwe;
         wa <= cwe ? cwa : bwa;
-        wd <= cwe ? {4{cwd}} : bwd;
         if (rst) we <= 0;
     end
-    mx_features #(FA) u_features (.clk(clk), .we(we), .wa(wa), .wd(wd), .ra(reading ? {8{rda}} : ba), .q(q));
-    wire           pair = ARRAY == 1 && cfg[9:8] == 2'd2;
-    mx_window u_window (.clk(clk), .q(q), .lo(reading ? rbank : lo), .wide(wide && !reading), .half(half), .four(cfg[6]), .pair(pair), .out(out), .zero(cfg[128+24 +: 8]), .raw(raw), .x(x));
+    generate
+        for (k = 0; k < 4; k = k + 1) begin : write
+            (* keep *) reg stream;
+            always @(posedge clk) begin
+                stream <= writing;
+                wd[64*k +: 64] <= stream ? cwd : bwd[64*k +: 64];
+            end
+        end
+        for (k = 0; k < 8; k = k + 1) begin : read
+            (* keep *) reg stream;
+            always @(posedge clk) stream <= reading;
+            assign ra[FA*k +: FA] = stream ? rda : ba[FA*k +: FA];
+        end
+    endgenerate
+    (* keep *) reg away;
+    always @(posedge clk) away <= reading;
+    mx_features #(FA) u_features (.clk(clk), .we(we), .wa(wa), .wd(wd), .ra(ra), .q(q));
+    mx_window #(ARRAY == 1) u_window (.clk(clk), .q(q), .lo(away ? rbank : lo), .wide(wide && !away), .half(half), .four(cfg[6]), .pair(cfg[9:8] == 2'd2), .out(out), .zero(cfg[128+24 +: 8]), .raw(raw), .x(x));
 
     // ------------------------------------------------------------------ flags, up to the operands: four clocks behind the addresses
     reg [4:1] f_conv, f_max, f_add, f_first, f_last;
