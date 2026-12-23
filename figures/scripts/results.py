@@ -108,7 +108,7 @@ def grid():
         ax.set_yticks(range(7), range(2, 9) if ax is axes[0, 0] else [""] * 7)
         ax.set_xlabel("bits of the maps")
         ax.set_title(TITLES[t], fontsize=NOTE, fontweight="bold", loc="left", pad=6)
-        for w, a in ((8, 8), (4, 8), (4, 4)):
+        for w, a in ((8, 8), (4, 8), (4, 4), (2, 8), (2, 4)):
             ax.add_patch(Rectangle((a - 2.5, w - 2.5), 1, 1, fc="none", ec=INK, lw=1.6, zorder=5, clip_on=False))
     axes[0, 0].set_ylabel("bits of the weights")
     fig.text(0.065, 0.94, "Points lost when all sections are rounded and nothing is trained. Frames: the precisions of the integer networks", fontsize=NOTE, va="center")
@@ -264,7 +264,7 @@ def pl_ladder():
         ax[1].text(x["dsp"] + 5, i, f"{x['dsp']}", va="center", fontsize=TICK) if x["dsp"] != 256 else ax[1].text(110, i, "256", va="center", ha="center", fontsize=TICK, color=PAPER, zorder=5)
         ax[2].text(x["lut_cells"] / 1e3 + 0.7, i, f"{x['lut_cells'] / 1e3:.1f}", va="center", fontsize=TICK)
     ax[1].set_xlim(0, 275), ax[1].set_xticks([0, 100, 200])
-    ax[2].set_xlim(0, 41), ax[2].set_xticks([0, 10, 20, 30])
+    ax[2].set_xlim(0, 28), ax[2].set_xticks([0, 10, 20])
     for a in ax:
         a.set_ylim(len(r) - 0.5, -1.1)
         a.grid(axis="y", visible=False), a.grid(axis="x", visible=True)

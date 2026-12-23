@@ -6,8 +6,9 @@
     grid        weights and activations of all sections, every pair of 2 to 8 bits
     mixed       every assignment of 8, 4 or 2 bits for weights and 8 or 4 for activations that is worth it for one of the arrays
 
-After every rounding the statistics of the normalisations are measured again on training pictures; this takes seconds and no label. All accuracies here are
-those of the held-out training pictures, because the results decide something. The test pictures come later.
+After every rounding the statistics of the normalisations are measured again on training pictures, shifted and mirrored as in training; this takes seconds and
+no label. The reference without rounding goes through the same step, so a difference is due to rounding alone. All accuracies here are those of the held-out
+training pictures, because the results decide something. The test pictures come later.
 """
 import argparse
 import itertools
@@ -21,8 +22,8 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "train")]
-from model import Model, accuracy, best_step, picture, samples
-from train import _scale, split
+from model import Model, accuracy, best_step, samples
+from train import Loader, _scale, split
 from y8mix.clocks import frame_clocks
 from y8mix.integers import Constants, Network
 from y8mix.nets import Net
@@ -44,8 +45,9 @@ class Rounded:
         x = train[0][np.sort(g.choice(len(train[0]), 2000, replace=False))]
         if x.shape[1] != self.held[0].shape[1]:
             x = np.stack([_scale(p, self.held[0].shape[1]) for p in x])
-        self.x = x[g.permutation(len(x))]
-        v = samples(self.net, self.x[:1000])
+        v = samples(self.net, x[g.permutation(len(x))][:1000])
+        n = 2000 if task == "imagenette" else 5000
+        self.fresh = [(b * 255).round().byte() for (b, _), _ in zip(Loader(*train, task, 125, 1), range(n // 125))]      # the pictures for the statistics
         self.steps = {n: {b: best_step(v[n], b) for b in BITS} for n in v}
         self.state = {k: t.clone() for k, t in self.net.state_dict().items()}
 
@@ -62,8 +64,8 @@ class Rounded:
                 m.bn.momentum = None
                 m.bn.reset_running_stats()
             net.train()
-            for k in range(0, len(self.x), 125):
-                net(picture(self.x[k:k + 125]))
+            for b in self.fresh:
+                net(b.float().div_(255).contiguous(memory_format=torch.channels_last))
         return accuracy(net, *self.held)
 
 
@@ -80,9 +82,10 @@ def blank(task, text):
 def run(a):
     start, ask = time.time(), Rounded(a.checkpoint, a.task, a.threads)
     n = Net(a.task)
-    base = accuracy(ask.net, *ask.held)
-    print(f"floating point {100 * base:.2f} % of {len(ask.held[0]):,} held-out pictures", flush=True)
-    out = dict(task=a.task, held_out=len(ask.held[0]), float=base, names=n.section_names(), sections=[], grid=[], plain=[], mixed=[])
+    trained = accuracy(ask.net, *ask.held)
+    base = ask("0/0")
+    print(f"floating point {100 * base:.2f} % of {len(ask.held[0]):,} held-out pictures (statistics of the training: {100 * trained:.2f} %)", flush=True)
+    out = dict(task=a.task, held_out=len(ask.held[0]), float=base, trained=trained, names=n.section_names(), sections=[], grid=[], plain=[], mixed=[])
     alone = lambda s, w, x: " ".join(f"{w}/{x}" if i == s else "0/0" for i in range(n.sections))
     for s in range(n.sections):
         row = dict(section=s, weights={b: ask(alone(s, b, 0)) for b in BITS}, activations={b: ask(alone(s, 0, b)) for b in BITS})

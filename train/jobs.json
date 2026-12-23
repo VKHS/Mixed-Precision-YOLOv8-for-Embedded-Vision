@@ -1,3 +1,6 @@
 [
-  {"name": "imagenette_published_integers", "task": "imagenette", "from": ["imagenette_published_high", "imagenette_published_low", "imagenette_published_mixed"], "run": "for n in 8a8:w8a8 4a8:w4a8 4a4:w4a4 2a8:w2a8 2a4:w2a4 packed:packed planes:planes; do python train/export.py build/train/imagenette_wpublished_${n%%:*}.pt weights/imagenette_published_${n##*:}.npz; done && python experiments/accuracy.py --threads $THREADS $(cd weights && ls imagenette_published_*.npz | sed 's/.npz//')"}
+  {"name": "mnist_map2", "task": "mnist", "from": ["mnist_float"], "run": "python experiments/precision_map.py mnist build/train/mnist.pt --threads $THREADS"},
+  {"name": "fashion_map2", "task": "fashion", "from": ["fashion_float"], "run": "python experiments/precision_map.py fashion build/train/fashion.pt --threads $THREADS"},
+  {"name": "cifar10_map2", "task": "cifar10", "from": ["cifar10_map"], "run": "python experiments/precision_map.py cifar10 build/train/cifar10.pt --threads $THREADS"},
+  {"name": "imagenette_map2", "task": "imagenette", "from": ["imagenette_published"], "run": "python experiments/precision_map.py imagenette build/train/imagenette_published.pt --threads $THREADS --name imagenette_published"}
 ]

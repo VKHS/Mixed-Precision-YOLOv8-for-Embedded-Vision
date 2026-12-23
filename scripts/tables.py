@@ -404,8 +404,8 @@ def n_sections():
     m, out = maps(), []
     f = lambda t, s, what, b: 100 * (m[t]["float"] - m[t]["sections"][s][what][str(b)])
     hard = max(((f(t, s, w, 2), t, s, w) for t in m for s in range(len(m[t]["sections"])) for w in ("weights", "activations")))
-    four = max(((f(t, s, w, 4), t, s, w) for t in m for s in range(len(m[t]["sections"])) for w in ("weights", "activations")))
-    out.append(f"* **From eight to five bits nothing happens**, in no section and for no dataset. **Four bits** cost at most {four[0]:.1f} points in a single section ({TITLE[four[1]]}, section {four[2] + 1}).")
+    many = max(((f(t, s, w, b), t, s, w, b) for t in m for s in range(len(m[t]["sections"])) for w in ("weights", "activations") for b in range(4, 9)))
+    out.append(f"* **From eight to four bits hardly anything happens.** No single section of any network loses more than {many[0]:.1f} points ({TITLE[many[1]]}, section {many[2] + 1}).")
     out.append(f"* **Two bits are the limit**, and here the sections differ. The most sensitive place is section {hard[2] + 1} of the {TITLE[hard[1]]} network, {hard[0]:.1f} points for its {'weights' if hard[3] == 'weights' else 'maps'}.")
     early = [t for t in m if max(range(len(m[t]["sections"])), key=lambda s: f(t, s, "weights", 2)) == 1]
     out.append(f"* **The second section is the most delicate one for weights** ({', '.join(TITLE[t] for t in early)}). It is the first with a C2f block, has only 16 to 48 channels, and everything behind it has to work with its result.")

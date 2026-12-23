@@ -12,7 +12,7 @@ classified.
 **How to read it.** A number is the loss in points of accuracy against the network without rounding. The held-out sets have 5,000 pictures, for photographs 1,000, so differences of a few tenths of a point, for photographs of up to one point, are chance.
 
 <!-- note:sections -->
-* **From eight to five bits nothing happens**, in no section and for no dataset. **Four bits** cost at most 0.8 points in a single section (Imagenette, section 3).
+* **From eight to four bits hardly anything happens.** No single section of any network loses more than 1.0 points (Fashion-MNIST, section 1).
 * **Two bits are the limit**, and here the sections differ. The most sensitive place is section 2 of the Imagenette network, 8.4 points for its weights.
 * **The second section is the most delicate one for weights** (MNIST, Fashion-MNIST, Imagenette). It is the first with a C2f block, has only 16 to 48 channels, and everything behind it has to work with its result.
 * **The deep sections and SPPF tolerate most.** They have many channels, and errors in one are compensated by others. They also contain most of the weights, so two bits save most where they hurt least.
@@ -22,7 +22,7 @@ classified.
 
 <p align="center"><img src="../figures/results/grid.png" width="100%"></p>
 
-The second map rounds all sections in the same way. It has the shape of a corner: as long as weights and maps both have at least five bits, nothing happens. At four bits the loss begins, and at two bits it is large in both directions. Losses do not add up exactly; two harmless roundings in a row can do harm, because the second sees the
+The second map rounds all sections in the same way. It has the shape of a corner: as long as weights and maps both have at least five bits, hardly anything happens. At four bits the loss begins, and at two bits it is large in both directions. Losses do not add up exactly; two harmless roundings in a row can do harm, because the second sees the
 distortions of the first.
 
 ## 7.3 From the map to an assignment
