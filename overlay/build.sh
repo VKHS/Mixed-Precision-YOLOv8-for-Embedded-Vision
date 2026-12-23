@@ -33,7 +33,7 @@ plan=${PLAN-overlay/floorplan_$design.txt}
 begin=$SECONDS
 # shellcheck disable=SC2046
 "${NEXTPNR:-nextpnr-himbaechel}" --device xc7z020clg400-1 -o xdc=overlay/pynq_z2.xdc --json "$net/top.json" --router router2 --freq "$freq" --seed "$seed" \
-    --timing-allow-fail --report "$out/report.json" --write "$out/placed.json" -o fasm="$out/top.fasm" --vopt spread="$spread" ${anneal:+--vopt anneal=$anneal} $([ -s "$plan" ] && echo --vopt floorplan="$plan") > "$out/pnr.log" 2>&1
+    --timing-allow-fail --report "$out/report.json" --write "$out/placed.json" -o fasm="$out/top.fasm" --vopt spread="$spread" ${anneal:+--vopt anneal=$anneal} ${ESTIMATE:+--vopt estimate=$ESTIMATE} $([ -s "$plan" ] && echo --vopt floorplan="$plan") > "$out/pnr.log" 2>&1
 echo "place and route: $((SECONDS - begin)) s" >> "$out/pnr.log"
 grep -E "Max frequency" "$out/pnr.log" | tail -1
 python3 overlay/bitstream.py write "$out/top.fasm" "$out/$name.bit" --database "$PRJXRAY_DB"

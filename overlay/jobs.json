@@ -1,10 +1,11 @@
 [
-  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.3, "anneal": "0.000004", "plan": "", "tag": "_t4"},
-  {"design": "planes", "mhz": 120, "seed": 2, "spread": 1.3, "anneal": "0.000004", "plan": "", "tag": "_t4"},
-  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.5, "anneal": "0.000004", "plan": "", "tag": "_t4"},
-  {"design": "planes", "mhz": 120, "seed": 2, "spread": 1.5, "anneal": "0.000004", "plan": "", "tag": "_t4"},
-  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.3, "anneal": "0.000007", "plan": "", "tag": "_t7"},
-  {"design": "planes", "mhz": 120, "seed": 2, "spread": 1.3, "anneal": "0.000007", "plan": "", "tag": "_t7"},
-  {"design": "planes", "mhz": 120, "seed": 1, "spread": 1.5, "anneal": "0.000007", "plan": "", "tag": "_t7"},
-  {"design": "planes", "mhz": 120, "seed": 2, "spread": 1.5, "anneal": "0.000007", "plan": "", "tag": "_t7"}
+  {"design": "planes", "mhz": 118, "seed": 1, "spread": 1.4, "anneal": "0.000005", "estimate": "1.5", "plan": "", "tag": "_e1.5"},
+  {"design": "planes", "mhz": 118, "seed": 2, "spread": 1.5, "anneal": "0.000005", "estimate": "1.5", "plan": "", "tag": "_e1.5"},
+  {"design": "planes", "mhz": 118, "seed": 3, "spread": 1.6, "anneal": "0.000005", "estimate": "1.5", "plan": "", "tag": "_e1.5"},
+  {"design": "planes", "mhz": 118, "seed": 1, "spread": 1.4, "anneal": "0.000005", "estimate": "2.5", "plan": "", "tag": "_e2.5"},
+  {"design": "planes", "mhz": 118, "seed": 2, "spread": 1.5, "anneal": "0.000005", "estimate": "2.5", "plan": "", "tag": "_e2.5"},
+  {"design": "planes", "mhz": 118, "seed": 3, "spread": 1.6, "anneal": "0.000005", "estimate": "2.5", "plan": "", "tag": "_e2.5"},
+  {"design": "planes", "mhz": 118, "seed": 1, "spread": 1.4, "anneal": "0.000005", "estimate": "4", "plan": "", "tag": "_e4"},
+  {"design": "planes", "mhz": 118, "seed": 2, "spread": 1.5, "anneal": "0.000005", "estimate": "4", "plan": "", "tag": "_e4"},
+  {"design": "planes", "mhz": 118, "seed": 3, "spread": 1.6, "anneal": "0.000005", "estimate": "4", "plan": "", "tag": "_e4"}
 ]

@@ -43,7 +43,7 @@ jobs:
     name: ${{ matrix.job.design }}, ${{ matrix.job.mhz }} MHz, seed ${{ matrix.job.seed }}, spread ${{ matrix.job.spread }}${{ matrix.job.tag }}
     needs: tools
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
@@ -76,6 +76,7 @@ jobs:
           SPREAD: ${{ matrix.job.spread }}
           PLAN: ${{ matrix.job.plan }}
           ANNEAL: ${{ matrix.job.anneal }}
+          ESTIMATE: ${{ matrix.job.estimate }}
         run: PRJXRAY_DB=$PWD/prjxray-db overlay/build.sh ${{ matrix.job.design }} ${{ matrix.job.mhz }} ${{ matrix.job.seed }}
       - name: Reports
         if: always()
