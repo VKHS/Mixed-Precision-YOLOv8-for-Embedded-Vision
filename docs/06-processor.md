@@ -2,7 +2,7 @@
 
 How fast is the classifier without any logic? The answer depends more on the program than on the processor. The same picture of CIFAR-10 takes between a minute and a sixtieth of a second:
 
-<p align="center"><img src="../figures/results/ps_ladder.png" width="100%"></p>
+<p align="center"><img src="../figures/results/ps_ladder.png" width="100%" alt="Bar chart: time for a CIFAR-10 picture on the processor, from a Python loop with a minute to NEON code on two cores with 17 milliseconds"></p>
 
 Every version computes the same integers. The bars are ranges because the speed of the DRAM is only known within limits; [Section 6.6](#66-how-the-times-were-obtained) explains the model.
 
@@ -22,7 +22,7 @@ more, that a weight never exceeds 127 and a code never 128 after shifting, is no
 
 The third version is written for the NEON unit of the Cortex-A9. The unit holds 16 registers of 16 bytes, starts one instruction per clock, and multiplies eight pairs of bytes into eight numbers of 16 bits.
 
-<p align="center"><img src="../figures/diagrams/neon.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/neon.png" width="100%" alt="The innermost loop in NEON: sixteen input channels of two pixels times the weights of four outputs, 128 products per pass"></p>
 
 One pass of the loop takes 16 input channels of two neighbouring pixels and multiplies them with the weights of four outputs: 128 products. Four outputs at once, because then each pixel is loaded once and used four times. Two pixels at once, because then the weights are used twice. More does not fit into the registers.
 
@@ -50,7 +50,7 @@ This is all that a processor can make of fewer bits. The time falls by a sixth, 
 
 ## 6.4 Around the loop
 
-<p align="center"><img src="../figures/diagrams/ps_engine.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/ps_engine.png" width="100%" alt="One layer on two cores: each core computes half of the rows; for every row three lines of the source and four filters go into the NEON loop, then the sums through position and table"></p>
 
 **Lines.** For every row of the result, the three rows of the source are copied into a small buffer, with a border around them and only the channels that the layer reads. The copy pays for itself: the loop then runs over contiguous memory in the fastest cache, and the border needs no special cases.
 

@@ -2,7 +2,7 @@
 
 How do we know that the bits in the file compute the network? By comparing integers, at every step from the training to the bitstream. There is one definition of what is right, [`y8mix/integers.py`](../y8mix/integers.py), and everything else is compared with it.
 
-<p align="center"><img src="../figures/diagrams/checks.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/checks.png" width="100%" alt="The chain of checks from the training over Python, C++, Verilog and HLS to the gates read back from the bitstream"></p>
 
 ## 12.1 The reference
 

@@ -1,6 +1,6 @@
 # 2 · The PYNQ-Z2
 
-<p align="center"><img src="../figures/diagrams/zynq.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/zynq.png" width="100%" alt="Block diagram of the Zynq XC7Z020 on the PYNQ-Z2: two ARM cores with caches and DRAM, and the programmable logic with look-up tables, DSP slices and block memories"></p>
 
 The PYNQ-Z2 carries a Zynq XC7Z020: two ARM cores and a field of programmable logic on the same piece of silicon. Linux runs on the cores, and with it Python, Jupyter and the `pynq` package, which loads a bitstream into the logic and gives access to its registers.
 

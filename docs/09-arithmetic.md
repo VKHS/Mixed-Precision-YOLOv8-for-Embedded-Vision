@@ -14,7 +14,7 @@ A network with four bits is smaller. Whether it is also faster depends on the ar
 
 A row of the weight memory has 64 bits for each of the eight inputs, and 512 bits in total. With eight-bit weights this is one weight for each of eight outputs:
 
-<p align="center"><img src="../figures/diagrams/words.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/words.png" width="100%" alt="How a row of the weight memory holds eight weights of eight bits, sixteen of four bits or thirty-two of two bits for each input"></p>
 
 The first array is built for this case. A DSP slice gets two neighbouring pixels and one weight. The pixels stand in the wide operand, 16 bits apart, and one multiplication gives both products, one in the lower bits, one in the upper bits:
 
@@ -29,7 +29,7 @@ Weights of four bits run on this array at the speed of eight. They need half the
 
 ## 9.2 `packed`: four products per slice
 
-<p align="center"><img src="../figures/diagrams/packing.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/packing.png" width="100%" alt="Four products of four-bit numbers in one DSP slice: how the operands are placed, and how the four results are taken apart"></p>
 
 If weights and pixels have four bits, two of each fit into the operands of the same slice, and one multiplication gives four products [[18]](references.md)[[19]](references.md):
 
@@ -44,7 +44,7 @@ The price of the second mode is <!-- v:cost.packed.lut -->1,776<!-- /v --> look-
 
 ## 9.3 `planes`: no multipliers
 
-<p align="center"><img src="../figures/diagrams/planes.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/planes.png" width="100%" alt="An array without multipliers: every bit of the weights selects pixels for an adder tree of its own, and the sums are shifted and added"></p>
 
 The third array does not multiply. A weight is a sum of powers of two, and the products with eight pixels can be sorted by these powers: first add up all pixels whose weight has bit 0 set, then all pixels whose weight has bit 1 set, and so on. Each of these *planes* of bits is a selection and an adder tree. In the end the sums of the planes are
 shifted and added; the highest plane counts negative [[20]](references.md).
@@ -63,7 +63,7 @@ The price is space. The array needs <!-- v:cost.planes.lut -->19,956<!-- /v --> 
 
 ## 9.4 What each saves
 
-<p align="center"><img src="../figures/results/resources.png" width="100%"></p>
+<p align="center"><img src="../figures/results/resources.png" width="100%" alt="Bar chart: look-up tables, flip-flops, DSP slices and block memories of the three overlays"></p>
 
 <!-- table:resources -->
 | overlay with DMA | look-up tables | flip-flops | DSP slices | block memories | largest clock rate |

@@ -38,6 +38,13 @@ def test_every_figure_is_used():
     assert not [f.name for f in (ROOT / "figures").glob("*/*.png") if f.name not in text]
 
 
+def test_every_picture_has_a_description():
+    """For readers who cannot see it."""
+    bad = [f"{p.relative_to(ROOT)}: {i}" for p in DOCS for i in re.findall(r"<img [^>]*>", p.read_text()) if not re.search(r'alt="[^"]{20,}"', i)]
+    bad += [f"{p.relative_to(ROOT)}: {i}" for p in DOCS for i in re.findall(r"!\[\]\([^)]*\)", p.read_text())]
+    assert not bad, "\n".join(bad)
+
+
 def test_references():
     listed = set(map(int, re.findall(r"^(\d+)\. ", (ROOT / "docs" / "references.md").read_text(), re.M)))
     used = {int(n) for p in DOCS for n in re.findall(r"\[\[(\d+)\]\]", p.read_text())}

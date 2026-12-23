@@ -14,7 +14,7 @@ Weights have one step per output channel, maps one step for the whole map.
 
 ## 5.2 One output, from the sum to the code
 
-<p align="center"><img src="../figures/diagrams/integers.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/integers.png" width="100%" alt="From a sum of products to a code: offset, factor, shift and the SiLU table, with the number of bits after every step"></p>
 
 ```
 a = sum of w · x                          25 bits

@@ -1,6 +1,6 @@
 # 11 · Processor and logic together
 
-<p align="center"><img src="../figures/diagrams/system.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/system.png" width="100%" alt="Block diagram of processor and logic: Python and C++ on the ARM cores, two buffers in the DRAM, a DMA with two channels, and the engine"></p>
 
 ## 11.1 Two buffers, two transfers
 
@@ -41,7 +41,7 @@ The overlay consists of three parts: a small set of registers on the GP port, a 
 
 It does not have to be all of it. `Classifier(board, net, sections=2)` computes the first two sections in the logic and the rest on the processor. This is how such a system grows: first one verified layer, then a block, then a section, and after each step the complete classifier still works and gives the same sums.
 
-<p align="center"><img src="../figures/results/cuts.png" width="100%"></p>
+<p align="center"><img src="../figures/results/cuts.png" width="100%" alt="Bar chart: time for a picture when one, two, up to all sections of the backbone run in the logic and the rest on the processor"></p>
 
 **Every section pays.** At no point is the way back to the processor so expensive that a smaller part in the logic would be better. The picture with one section in the logic is hardly faster than none, because the first section has few products, but its result is a large map.
 

@@ -76,7 +76,7 @@ Which section deserves its bits? `experiments/precision_map.py` asks each of the
 
 This is the heart of the accelerator, and a good place for an idea of your own. An array gets the weights of eight inputs for eight outputs and four pixels with these eight inputs, 256 products in every clock, and it has to deliver the right sums. The rest of the engine does not ask how.
 
-<p align="center"><img src="../figures/diagrams/own.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/own.png" width="100%" alt="Timing diagram of an array: the row of the weights comes seven clocks before the pixels, and the sums leave some clocks after the last step, four outputs per clock"></p>
 
 [`rtl/mx_array_own.v`](../rtl/mx_array_own.v) is such an array in its plainest form: three of the four pixels get their products from DSP slices, one multiplier each, the fourth from look-up tables, because the chip has no more slices; behind them stands a tree of adders with a register in every row. It passes every test, and it can be built and used as it is:
 

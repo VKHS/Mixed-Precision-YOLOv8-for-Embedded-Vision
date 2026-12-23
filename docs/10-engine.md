@@ -2,7 +2,7 @@
 
 One engine computes every layer of the backbone, one after the other. This chapter describes it from the outside to the inside: what it is told, where the numbers are, and what happens in every clock.
 
-<p align="center"><img src="../figures/diagrams/engine.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/engine.png" width="100%" alt="Block diagram of the engine: control, loops, memory of maps, window, array with weights, lanes with SiLU tables, and the way back into the memory"></p>
 
 ## 10.1 Five commands
 
@@ -25,7 +25,7 @@ This has a pleasant consequence. **Mixed precision needs no support beyond a fie
 
 ## 10.2 The memory of maps
 
-<p align="center"><img src="../figures/diagrams/memory.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/memory.png" width="100%" alt="The memory of the maps: eight banks, so that four neighbouring pixels can be read from any column in one clock"></p>
 
 All maps of a picture live in one memory of 128 KB. It consists of eight banks, each 2,048 words of 64 bits. Two decisions about its order do most of the work.
 
@@ -64,7 +64,7 @@ The maximum filter uses the same loops, the same window and the same way back. I
 
 The memory of the weights holds 256 KB. The CIFAR-10 network has 391 KB with eight bits and 196 KB with four, the one for photographs 1,268 KB and 634 KB.
 
-<p align="center"><img src="../figures/results/timeline.png" width="100%"></p>
+<p align="center"><img src="../figures/results/timeline.png" width="100%" alt="Timeline of a picture in the engine: layers one after the other, and the transfers of weights that run beside them"></p>
 
 If the weights do not fit, every picture brings them along, layer by layer. The memory is then used from both ends in turn: while a layer reads its weights at the bottom, those of the next arrive at the top. As long as the transfer is shorter than the layer, it costs nothing. In the deep layers it is longer, because their maps are small and their weights many. In the upper
 half of the figure the engine waits three times for the weights of the next layer. A layer with more than half a memory of weights is divided into two or three parts, each with some of the outputs.
@@ -105,7 +105,7 @@ It is the better start for changes. A new kind of layer or another width is a fe
 The clock may not be faster than the longest way between two registers, and in a chip like this one most of that way is wire. A look-up table takes an eighth of a nanosecond. A wire from one side of the logic to the other takes five to ten. So the clock rate is a question of distances: where the parts lie, and how many places a register has
 to reach.
 
-<p align="center"><img src="../figures/results/trials.png" width="100%"></p>
+<p align="center"><img src="../figures/results/trials.png" width="100%" alt="Two plots: wires that two nets still claim after every pass of the router, and the clock rate of every run of place and route, before and after registers were copied"></p>
 
 For `fixed` and `packed` the first good placement was enough for 100 MHz. The third array fills half of the chip with adders and needed four steps. The last three of them then helped the other two arrays as well.
 

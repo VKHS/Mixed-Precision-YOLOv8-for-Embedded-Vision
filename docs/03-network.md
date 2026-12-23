@@ -2,7 +2,7 @@
 
 The classifier is the backbone of YOLOv8n, layer by layer and with the same names, followed by an average and a linear layer. For small pictures it is cut short.
 
-<p align="center"><img src="../figures/diagrams/network.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/network.png" width="100%" alt="The layers of the backbone of YOLOv8n, section by section, and how they are cut short for small pictures"></p>
 
 ## 3.1 Three blocks
 

@@ -2,7 +2,7 @@
 
 The processor needs 16 to 18 ms for a CIFAR-10 picture. What can the logic do with the same integers? This chapter climbs a ladder. Every rung is a circuit that exists as Verilog, was simulated with a real layer, and was synthesised, so that speed and cost can be read side by side.
 
-<p align="center"><img src="../figures/results/pl_ladder.png" width="100%"></p>
+<p align="center"><img src="../figures/results/pl_ladder.png" width="100%" alt="Bar chart: one convolution with growing parallelism, from one multiplier to 1,024 products per clock, with the time and the resources of every step"></p>
 
 The layer is the first convolution inside the first bottleneck of the CIFAR-10 network: 32 × 32 pixels, 16 inputs, 16 outputs, 3 × 3, together 2,359,296 products. The first five rungs are one file, [`strategies/ladder.v`](../strategies/ladder.v), with different parameters. The last four are the arrays of the accelerator.
 
@@ -18,7 +18,7 @@ This is already the best that one multiplier can do, a hundred million products 
 
 A convolution consists of six loops. Executing several passes of a loop at the same time is called *unrolling*. Which loop is chosen decides what the copies of the circuit can share, and what each of them needs for itself [[21]](references.md).
 
-<p align="center"><img src="../figures/diagrams/loops.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/loops.png" width="100%" alt="The six loops of a convolution, and the block of eight inputs, eight outputs and four pixels that the hardware computes in every clock: 256 products"></p>
 
 **Eight inputs.** Eight pixel channels and eight weights are read as words of 64 bits, multiplied, and added by a tree of seven adders. A factor of eight for eight multipliers, and hardly any other cost.
 

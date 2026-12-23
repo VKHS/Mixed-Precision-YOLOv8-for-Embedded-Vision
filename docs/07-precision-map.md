@@ -4,7 +4,7 @@ How many bits does each section need? The question is answered by asking the net
 
 ## 7.1 One section at a time
 
-<p align="center"><img src="../figures/results/sections.png" width="100%"></p>
+<p align="center"><img src="../figures/results/sections.png" width="100%" alt="Precision map: accuracy that each section of the backbone loses when its weights or its maps are rounded to eight, seven, down to two bits, for four datasets"></p>
 
 `experiments/precision_map.py` makes these maps without training anything. The step of every map is the one with the smallest squared error on a few hundred pictures, the statistics of the normalisation are measured again after each rounding ([Section 4.3](04-training.md#43-rounding-in-the-loop)), and then the held-out pictures are
 classified. The reference without rounding goes through the same step, so that the numbers show rounding and nothing else.
@@ -20,7 +20,7 @@ classified. The reference without rounding goes through the same step, so that t
 
 ## 7.2 All sections together
 
-<p align="center"><img src="../figures/results/grid.png" width="100%"></p>
+<p align="center"><img src="../figures/results/grid.png" width="100%" alt="Precision map for all sections together: points lost for two to eight bits of the weights and two to eight bits of the maps, on four datasets"></p>
 
 The second map rounds all sections in the same way. It has the shape of a corner: as long as weights and maps both have at least five bits, hardly anything happens. At four bits the loss begins, and at two bits it is large in both directions. Losses do not add up exactly; two harmless roundings in a row can do harm, because the second sees the
 distortions of the first.
@@ -70,7 +70,7 @@ The second phase of training repairs most of the damage and changes the picture:
 
 ## 7.5 What fewer bits do to a map
 
-<p align="center"><img src="../figures/results/rounding.png" width="100%"></p>
+<p align="center"><img src="../figures/results/rounding.png" width="100%" alt="Maps of three layers for a picture of a shoe, with 8 / 8, 4 / 4 and 2 / 4 bits: edges and shapes survive"></p>
 
 With four bits a map has 16 levels, and the eye can count them. Edges and shapes survive. What disappears are weak answers near zero, and small differences between strong ones. The class is decided by averages over many channels, in which such errors cancel. [Notebook 3](../pynq/notebooks/3_simple_datasets.ipynb) looks at the pictures whose
 answer changes when eight bits become four: they are the ones for which the two best classes had been close before.

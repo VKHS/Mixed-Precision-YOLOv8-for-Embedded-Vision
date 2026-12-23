@@ -35,7 +35,7 @@ The logic runs at 100 MHz, and its times are the clocks of the simulated Verilog
 
 Two bits instead of eight are worth nothing by themselves. They pay because the array that computes with them has [no multiplier at all](docs/09-arithmetic.md#93-planes-no-multipliers): every bit of the weights has an adder tree of its own, and weights with fewer bits leave more trees for more outputs.
 
-<p align="center"><a href="docs/13-results.md"><img src="figures/results/pareto.png" width="100%"></a></p>
+<p align="center"><a href="docs/13-results.md"><img src="figures/results/pareto.png" width="100%" alt="Accuracy against time in the logic for four datasets, three arrays and all precisions: the mixed assignments for adder trees are the fastest with little loss"></a></p>
 
 ## Start
 
@@ -72,7 +72,7 @@ print(classify(picture))                                                        
 
 ## Step by step: from the processor to the logic, from digits to photographs
 
-<p align="center"><img src="figures/diagrams/overview.png" width="100%"></p>
+<p align="center"><img src="figures/diagrams/overview.png" width="100%" alt="Overview: a picture passes the backbone of YOLOv8n, which runs first on the processor and then in the programmable logic, and ends in a class"></p>
 
 | step | where | input | question | run it |
 |---|---|---|---|---|
@@ -82,7 +82,7 @@ print(classify(picture))                                                        
 | 3 | whole backbone in the logic | **MNIST**, **Fashion-MNIST** (simple) | does it give the same answers, and what do fewer bits change? | [`3_simple_datasets.ipynb`](pynq/notebooks/3_simple_datasets.ipynb) |
 | 4 | divided between both | **CIFAR-10**, **Imagenette** (average) | which section deserves its bits, and where is the best cut? | [`4_average_datasets.ipynb`](pynq/notebooks/4_average_datasets.ipynb) |
 
-<p align="center"><a href="docs/01-task.md#13-from-simple-to-average"><img src="figures/results/samples.png" width="100%"></a></p>
+<p align="center"><a href="docs/01-task.md#13-from-simple-to-average"><img src="figures/results/samples.png" width="100%" alt="Test pictures of the four datasets MNIST, Fashion-MNIST, CIFAR-10 and Imagenette"></a></p>
 
 ## The chapters
 
@@ -112,41 +112,41 @@ print(classify(picture))                                                        
 
 The reference that the logic has to beat is not a slow program. Between a Python loop and NEON code on both cores lies a factor of several thousand:
 
-<p align="center"><a href="docs/06-processor.md"><img src="figures/results/ps_ladder.png" width="100%"></a></p>
-<p align="center"><a href="docs/06-processor.md#63-the-innermost-loop"><img src="figures/diagrams/neon.png" width="100%"></a></p>
+<p align="center"><a href="docs/06-processor.md"><img src="figures/results/ps_ladder.png" width="100%" alt="Bar chart: time for a CIFAR-10 picture on the processor, from a Python loop with a minute to NEON code on two cores with 17 milliseconds"></a></p>
+<p align="center"><a href="docs/06-processor.md#63-the-innermost-loop"><img src="figures/diagrams/neon.png" width="100%" alt="The innermost loop in NEON: sixteen input channels of two pixels times the weights of four outputs, 128 products per pass"></a></p>
 
 ### Which section needs its bits?
 
-<p align="center"><a href="docs/07-precision-map.md"><img src="figures/results/sections.png" width="100%"></a></p>
+<p align="center"><a href="docs/07-precision-map.md"><img src="figures/results/sections.png" width="100%" alt="Precision map: accuracy that each section of the backbone loses when its weights or its maps are rounded to eight, seven, down to two bits, for four datasets"></a></p>
 
 ### From one multiplier to 1,024 products per clock
 
-<p align="center"><a href="docs/08-strategies.md#82-which-loops-to-unroll"><img src="figures/diagrams/loops.png" width="100%"></a></p>
-<p align="center"><a href="docs/08-strategies.md"><img src="figures/results/pl_ladder.png" width="100%"></a></p>
+<p align="center"><a href="docs/08-strategies.md#82-which-loops-to-unroll"><img src="figures/diagrams/loops.png" width="100%" alt="The six loops of a convolution, and the block of eight inputs, eight outputs and four pixels that the hardware computes in every clock: 256 products"></a></p>
+<p align="center"><a href="docs/08-strategies.md"><img src="figures/results/pl_ladder.png" width="100%" alt="Bar chart: one convolution with growing parallelism, from one multiplier to 1,024 products per clock, with the time and the resources of every step"></a></p>
 
 ### Three ways to turn fewer bits into fewer clocks
 
 Four products of four-bit numbers in one DSP slice, exactly:
 
-<p align="center"><a href="docs/09-arithmetic.md#92-packed-four-products-per-slice"><img src="figures/diagrams/packing.png" width="100%"></a></p>
+<p align="center"><a href="docs/09-arithmetic.md#92-packed-four-products-per-slice"><img src="figures/diagrams/packing.png" width="100%" alt="Four products of four-bit numbers in one DSP slice: how the operands are placed, and how the four results are taken apart"></a></p>
 
 Or an adder tree for every bit of the weights:
 
-<p align="center"><a href="docs/09-arithmetic.md#93-planes-no-multipliers"><img src="figures/diagrams/planes.png" width="100%"></a></p>
+<p align="center"><a href="docs/09-arithmetic.md#93-planes-no-multipliers"><img src="figures/diagrams/planes.png" width="100%" alt="An array without multipliers: every bit of the weights selects pixels for an adder tree of its own, and the sums are shifted and added"></a></p>
 
 ### One engine for every layer
 
-<p align="center"><a href="docs/10-engine.md"><img src="figures/diagrams/engine.png" width="100%"></a></p>
-<p align="center"><a href="docs/10-engine.md#102-the-memory-of-maps"><img src="figures/diagrams/memory.png" width="100%"></a></p>
+<p align="center"><a href="docs/10-engine.md"><img src="figures/diagrams/engine.png" width="100%" alt="Block diagram of the engine: control, loops, memory of maps, window, array with weights, lanes with SiLU tables, and the way back into the memory"></a></p>
+<p align="center"><a href="docs/10-engine.md#102-the-memory-of-maps"><img src="figures/diagrams/memory.png" width="100%" alt="The memory of the maps: eight banks, so that four neighbouring pixels can be read from any column in one clock"></a></p>
 
 ### Processor and logic together
 
-<p align="center"><a href="docs/11-system.md"><img src="figures/diagrams/system.png" width="100%"></a></p>
-<p align="center"><a href="docs/11-system.md#113-how-much-of-the-backbone-goes-into-the-logic"><img src="figures/results/cuts.png" width="100%"></a></p>
+<p align="center"><a href="docs/11-system.md"><img src="figures/diagrams/system.png" width="100%" alt="Block diagram of processor and logic: Python and C++ on the ARM cores, two buffers in the DRAM, a DMA with two channels, and the engine"></a></p>
+<p align="center"><a href="docs/11-system.md#113-how-much-of-the-backbone-goes-into-the-logic"><img src="figures/results/cuts.png" width="100%" alt="Bar chart: time for a picture when one, two, up to all sections of the backbone run in the logic and the rest on the processor"></a></p>
 
 ### On the chip
 
-<p align="center"><a href="docs/13-results.md#136-the-three-overlays"><img src="figures/diagrams/floorplan.png" width="100%"></a></p>
+<p align="center"><a href="docs/13-results.md#136-the-three-overlays"><img src="figures/diagrams/floorplan.png" width="100%" alt="The three placed designs on the chip, cell by cell, with a colour for each part of the engine"></a></p>
 
 ## Checked from the training to the bits in the file
 

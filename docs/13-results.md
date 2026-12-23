@@ -4,7 +4,7 @@ Every number in this chapter is computed from the files in [`results/`](../resul
 
 ## 13.1 Accuracy against time
 
-<p align="center"><img src="../figures/results/pareto.png" width="100%"></p>
+<p align="center"><img src="../figures/results/pareto.png" width="100%" alt="Accuracy against time in the logic for four datasets, three arrays and all precisions: the mixed assignments for adder trees are the fastest with little loss"></p>
 
 Up means more right answers, left means faster. The three arrays compute the same network with the same result, so a network appears at the same height three times.
 
@@ -107,7 +107,7 @@ Halving the bits halves the weights. For the CIFAR-10 network this is the step f
 
 ## 13.6 The three overlays
 
-<p align="center"><img src="../figures/diagrams/floorplan.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/floorplan.png" width="100%" alt="The three placed designs on the chip, cell by cell, with a colour for each part of the engine"></p>
 
 <!-- table:resources2 -->
 | overlay with DMA | look-up tables | flip-flops | DSP slices | block memories | largest clock rate |

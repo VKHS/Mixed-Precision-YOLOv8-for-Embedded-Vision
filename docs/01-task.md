@@ -5,7 +5,7 @@ moves into programmable logic.
 
 This repository builds the classifier first. It keeps the backbone of YOLOv8n and replaces everything behind it by the simplest possible end: an average over the last map, and one row of weights per class.
 
-<p align="center"><img src="../figures/diagrams/task.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/task.png" width="100%" alt="The detector YOLOv8n and the classifier made of the same backbone with an average and a linear layer behind it"></p>
 
 ## 1.1 Why begin with a classifier
 
@@ -28,7 +28,7 @@ The two halves belong together. An answer in accuracy alone is not enough, becau
 
 Four datasets, each harder than the one before:
 
-<p align="center"><img src="../figures/results/samples.png" width="100%"></p>
+<p align="center"><img src="../figures/results/samples.png" width="100%" alt="Test pictures of the four datasets MNIST, Fashion-MNIST, CIFAR-10 and Imagenette"></p>
 
 <!-- table:datasets -->
 | dataset | content | pictures | training / test |  |
