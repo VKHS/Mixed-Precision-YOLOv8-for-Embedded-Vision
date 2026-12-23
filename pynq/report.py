@@ -101,8 +101,10 @@ def fastest(board, trials, limit, steps, usual):
 def about(simulated):
     """Names and versions, nothing that identifies the machine or its owner."""
     def run(*cmd):
-        r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
-        return r.stdout.strip() if r.returncode == 0 else ""
+        try:
+            return subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, check=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):                # no git, or a copy that did not come through git
+            return ""
 
     d = dict(board="simulated overlay" if simulated else os.environ.get("BOARD", ""), python=platform.python_version(), linux=platform.release(), repository=run("git", "rev-parse", "--short", "HEAD") or "?")
     if not simulated:
