@@ -304,7 +304,9 @@ jobs:
       - name: What it costs to move the maps
         run: python experiments/transfers.py
       - name: Draw everything from the results
-        run: for f in figures/scripts/diagrams_*.py figures/scripts/results.py; do python $f; done
+        run: |
+          for f in figures/scripts/diagrams_*.py figures/scripts/results.py; do python $f; done
+          git status --short figures              # a picture in this list is older than the results that it shows, or was drawn with other fonts
       - uses: actions/upload-artifact@v6
         with:
           name: figures
