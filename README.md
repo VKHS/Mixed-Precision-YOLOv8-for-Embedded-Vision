@@ -1,6 +1,6 @@
 # Mixed-Precision YOLOv8 for Embedded Vision
 
-**YOLOv8's backbone on the small FPGA of a PYNQ-Z2, quantised to 8, 4 and 2 bits. First on the ARM cores, then in the logic: one picture in 0.8 ms instead of 17 ms, for half a point of accuracy.** Image classification from MNIST to photographs, with finished bitstreams, the Verilog and HLS C++ behind them, notebooks, sixteen illustrated chapters, and every integer checked.
+**YOLOv8's backbone on the small FPGA of a PYNQ-Z2, quantised to 8, 4 and 2 bits. First on the ARM cores, then in the logic, where a CIFAR-10 picture takes 0.8 ms instead of 17 ms in the simulation, for half a point of accuracy.** Image classification from MNIST to photographs, with finished bitstreams, the Verilog and HLS C++ behind them, notebooks, sixteen illustrated chapters, and every integer checked.
 
 [![verification](https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/actions/workflows/ci.yml/badge.svg)](https://github.com/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/actions/workflows/ci.yml)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VKHS/Mixed-Precision-YOLOv8-for-Embedded-Vision/blob/main/pynq/notebooks/0_try_it_in_the_browser.ipynb)
@@ -30,6 +30,8 @@ Each section of the backbone gets its own bits, for the weights and for the maps
 | **CIFAR-10**, 32&nbsp;×&nbsp;32 | 92.5&nbsp;→&nbsp;92.0&nbsp;% | 15.8 to 17.8&nbsp;ms | 2.15&nbsp;ms | **0.76&nbsp;ms** | 1,313 | **21 to 23&nbsp;×** |
 | **Imagenette**, 160&nbsp;×&nbsp;160 | 93.4&nbsp;→&nbsp;93.3&nbsp;% | 33.6 to 41.0&nbsp;ms | 5.50&nbsp;ms | **2.08&nbsp;ms** | 481 | **16 to 20&nbsp;×** |
 <!-- end -->
+
+The logic runs at 100 MHz, and its times are the clocks of the simulated Verilog. Those of the ARM cores come from a [model](docs/06-processor.md#66-how-the-times-were-obtained) that executes the real machine code.
 
 Two bits instead of eight are worth nothing by themselves. They pay because the array that computes with them has [no multiplier at all](docs/09-arithmetic.md#93-planes-no-multipliers): every bit of the weights has an adder tree of its own, and weights with fewer bits leave more trees for more outputs.
 
@@ -154,7 +156,7 @@ Python, C++, NEON, three versions of the Verilog and the HLS code compute the sa
 * **<!-- v:checked.bits -->205,000<!-- /v --> values** from the gates that were read back out of the three `.bit` files, with the board's own driver in front of them;
 * the clocks of the simulation with a model, which agrees to the clock.
 
-Clocks are therefore those of the simulated Verilog at 100 MHz, and the times of the processor come from a [model of the Cortex-A9](docs/06-processor.md#66-how-the-times-were-obtained) that executes the real machine code. The next step belongs to a real board: **if you have a PYNQ-Z2, `python3 pynq/report.py` fills the first row of [this table](docs/14-board.md#145-reports-from-boards) in two minutes.**
+The next step belongs to a real board: **if you have a PYNQ-Z2, `python3 pynq/report.py` fills the first row of [this table](docs/14-board.md#145-reports-from-boards) in two minutes.**
 
 ## The repository
 
@@ -162,12 +164,12 @@ Clocks are therefore those of the simulated Verilog at 100 MHz, and the times of
 |---|---|
 | [`docs/`](docs/README.md) | the sixteen chapters |
 | `y8mix/` | the backbone, its integers, the program that turns a network into commands, the clock model |
-| [`train/`](train/README.md) | training in floating point and with rounding |
+| [`train/`](train/README.md) | training in floating point and with rounding; `own.py` for your pictures |
 | [`ps/`](ps/README.md) | the processor-only engine in C++ and NEON |
 | [`strategies/`](strategies/README.md) | one convolution with growing parallelism |
-| [`rtl/`](rtl/README.md), [`hls/`](hls/README.md) | the engine in Verilog with three arrays, and in HLS C++ |
+| [`rtl/`](rtl/README.md), [`hls/`](hls/README.md) | the engine in Verilog with three arrays and a template for yours, and in HLS C++ |
 | [`overlay/`](overlay/README.md), [`vivado/`](vivado/README.md) | bitstreams, the circuit around the engine, two ways to build them |
-| [`pynq/`](pynq/README.md) | the program on the board: driver, command line, notebooks |
+| [`pynq/`](pynq/README.md) | the program on the board: driver, command line, report, notebooks |
 | [`sim/`](sim/README.md), `tb/`, `tests/` | every version against the reference |
 | [`experiments/`](experiments/README.md), [`results/`](results/README.md) | the scripts behind the numbers, and the numbers |
 | [`figures/`](figures/README.md) | the programs that draw every figure |
