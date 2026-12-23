@@ -5,6 +5,8 @@
 // in the order in which the sixteen lanes behind the array take them: four outputs of four pixels per clock.
 //
 //     phase 0: outputs 0 ... 3    1: 4 ... 7    2: 8 ... 11    3: 12 ... 15
+//
+// "keep" marks copies of one register for loads that lie far apart; for Yosys it stands at the process, for Vivado at the register.
 module mx_array_dsp #(parameter PACK = 1, WA = 12) (
     input  wire          clk, rst,
     input  wire [1:0]    mode,                   // 0 eight-bit weights, 1 four bits and eight outputs, 2 four bits and sixteen outputs
@@ -54,7 +56,7 @@ module mx_array_dsp #(parameter PACK = 1, WA = 12) (
                 mx_weights #(WA) u_weights (.clk(clk), .we(we && wb == i), .wa(wt), .wd(wd[32*u +: 32]), .ra(wa[5+i+u]), .q(q));
                 (* keep *) reg [1:0] mode_;
                 (* keep *) reg       odd;
-                always @(posedge clk) begin mode_ <= mode; odd <= od[5+i+u]; end
+                (* keep *) always @(posedge clk) begin mode_ <= mode; odd <= od[5+i+u]; end
                 for (o = 0; o < 4; o = o + 1) begin : out
                     wire [7:0]  b = q[8*o +: 8];
                     wire [3:0]  n = odd ? b[7:4] : b[3:0];
@@ -98,7 +100,7 @@ module mx_array_dsp #(parameter PACK = 1, WA = 12) (
                     wire signed [18:0] a0, a1;
                     wire signed [11:0] b0, b1;
                     (* keep *) reg add, load;    // copies close to the adders
-                    always @(posedge clk) begin add <= v[11+u]; load <= f[11+u]; end
+                    (* keep *) always @(posedge clk) begin add <= v[11+u]; load <= f[11+u]; end
                     wire two;
                     mx_chain #(PACK) u_chain (.clk(clk), .two(two), .w(ww[(u*32 + o*8)*18 +: 8*18]), .x0(xx[(u*32 + 2*j*8)*8 +: 64]), .x1(xx[(u*32 + (2*j+1)*8)*8 +: 64]),
                                               .a0(a0), .a1(a1), .b0(b0), .b1(b1));
@@ -113,9 +115,11 @@ module mx_array_dsp #(parameter PACK = 1, WA = 12) (
                         reg signed [21:0] t0, t1, h0, h1;
                         (* keep *) reg done, both;
                         assign two = both;
-                        always @(posedge clk) begin
+                        (* keep *) always @(posedge clk) begin
                             done <= e[12+u];
                             both <= mode == 2'd2;
+                        end
+                        always @(posedge clk) begin
                             if (add) begin
                                 t0 <= b0 + (load ? 22'sd0 : t0);
                                 t1 <= b1 + (load ? 22'sd0 : t1);
@@ -148,7 +152,7 @@ module mx_array_dsp #(parameter PACK = 1, WA = 12) (
     generate
         for (j = 0; j < 4; j = j + 1) begin : away
             (* keep *) reg [1:0] now;            // the phase, once more for every pixel
-            always @(posedge clk)
+            (* keep *) always @(posedge clk)
                 if (pre) now <= 2'd0;
                 else if (run) now <= now + 2'd1;
             always @(*)

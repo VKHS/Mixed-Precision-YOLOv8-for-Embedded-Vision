@@ -10,6 +10,9 @@
 //     mode 0: 8 weights of eight bits    mode 2: 16 of four bits    mode 3: 32 of two bits
 //
 // and the inputs may have eight bits in every mode.
+//
+// "keep" marks copies of one register for loads that lie far apart. It stands twice, because Yosys looks for it at the process and Vivado at the register;
+// without it the synthesis would find that the copies are equal, and leave one.
 module mx_array_lut #(parameter WA = 12) (
     input  wire          clk, rst,
     input  wire [1:0]    mode,
@@ -44,7 +47,7 @@ module mx_array_lut #(parameter WA = 12) (
     generate
         for (i = 0; i < 8; i = i + 1) begin : input_
             (* keep *) reg [WA-1:0] ra;
-            always @(posedge clk) ra <= wa[4];
+            (* keep *) always @(posedge clk) ra <= wa[4];
             wire [63:0] q;
             mx_weights #(WA) u_low  (.clk(clk), .we(we && wb == i), .wa(wt), .wd(wd[31:0]),  .ra(ra), .q(q[31:0]));
             mx_weights #(WA) u_high (.clk(clk), .we(we && wb == i), .wa(wt), .wd(wd[63:32]), .ra(ra), .q(q[63:32]));
@@ -63,7 +66,7 @@ module mx_array_lut #(parameter WA = 12) (
             for (s = 0; s < 4; s = s + 1) begin : block                    // a copy of the pixel and of its four sums of pairs for sixteen columns
                 (* keep *) reg [63:0] c;
                 (* keep *) reg [35:0] p;
-                always @(posedge clk) begin
+                (* keep *) always @(posedge clk) begin
                     c <= x[64*j +: 64];
                     for (k = 0; k < 4; k = k + 1) p[9*k +: 9] <= x[64*j + 16*k +: 8] + x[64*j + 16*k + 8 +: 8];
                 end
@@ -88,13 +91,13 @@ module mx_array_lut #(parameter WA = 12) (
     generate
         for (j = 0; j < 4; j = j + 1) begin : merge
             (* keep *) reg [5:1] v, f;           // the flags once per pixel, close to its adders
-            always @(posedge clk) begin
+            (* keep *) always @(posedge clk) begin
                 v <= {v[4:1], valid && !rst};
                 f <= {f[4:1], first};
             end
             for (n = 0; n < 8; n = n + 1) begin : byte_
                 (* keep *) reg [1:0] mode_;
-                always @(posedge clk) mode_ <= mode;
+                (* keep *) always @(posedge clk) mode_ <= mode;
                 reg  signed [13:0] d [0:3];      // two bits each
                 reg  signed [15:0] h [0:1];      // four bits
                 reg  signed [19:0] g;            // eight bits
@@ -108,9 +111,11 @@ module mx_array_lut #(parameter WA = 12) (
                     localparam B = s == 0 ? 25 : s == 1 ? 22 : 20;     // 1,152 products with 127, 7 and 1
                     reg  signed [B-1:0] acc;
                     (* keep *) reg add, load;
-                    always @(posedge clk) begin
+                    (* keep *) always @(posedge clk) begin
                         add  <= mode_ == 2'd3 ? v[3] : mode_ == 2'd2 ? v[4] : v[5];
                         load <= mode_ == 2'd3 ? f[3] : mode_ == 2'd2 ? f[4] : f[5];
+                    end
+                    always @(posedge clk) begin
                         if (add) acc <= $signed({{(B-19){add_[19]}}, add_[18:0]}) + $signed(acc & {B{!load}});
                     end
                     wire signed [24:0] wide = acc;
@@ -147,16 +152,14 @@ module mx_array_lut #(parameter WA = 12) (
         for (j = 0; j < 4; j = j + 1) begin : away
             for (s = 0; s < 4; s = s + 1) begin : wait_
                 (* keep *) reg open;             // the clock of phase 0
-                always @(posedge clk) begin
-                    open <= pre;
-                    if (open) hold[(32*j + 8*s)*22 +: 176] <= sums[(32*j + 8*s)*22 +: 176];
-                end
+                (* keep *) always @(posedge clk) open <= pre;
+                always @(posedge clk) if (open) hold[(32*j + 8*s)*22 +: 176] <= sums[(32*j + 8*s)*22 +: 176];
                 if (s == 0) begin : tall
                     always @(posedge clk) if (open) hover[24*j +: 24] <= over[24*j +: 24];
                 end
             end
             (* keep *) reg [2:0] now;            // the phase, once more for every pixel
-            always @(posedge clk)
+            (* keep *) always @(posedge clk)
                 if (pre) now <= 3'd0;
                 else if (run) now <= now + 3'd1;
             for (n = 0; n < 4; n = n + 1) begin : lane
@@ -196,8 +199,8 @@ module mx_tree (
     endfunction
     reg [9:0] e, f;
     (* keep *) reg [7:0] s;
+    (* keep *) always @(posedge clk) s <= w;
     always @(posedge clk) begin
-        s <= w;
         e <= pick(x[7:0],   x[15:8],  p[8:0],   s[1:0]) + pick(x[23:16], x[31:24], p[17:9],  s[3:2]);
         f <= pick(x[39:32], x[47:40], p[26:18], s[5:4]) + pick(x[55:48], x[63:56], p[35:27], s[7:6]);
         y <= e + f;

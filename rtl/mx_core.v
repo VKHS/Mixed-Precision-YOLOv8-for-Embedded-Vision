@@ -44,19 +44,17 @@ module mx_core #(parameter ARRAY = 1, FA = 11, WA = 12, CA = 9) (
     generate
         for (k = 0; k < 4; k = k + 1) begin : write
             (* keep *) reg stream;
-            always @(posedge clk) begin
-                stream <= writing;
-                wd[64*k +: 64] <= stream ? cwd : bwd[64*k +: 64];
-            end
+            (* keep *) always @(posedge clk) stream <= writing;
+            always @(posedge clk) wd[64*k +: 64] <= stream ? cwd : bwd[64*k +: 64];
         end
         for (k = 0; k < 8; k = k + 1) begin : read
             (* keep *) reg stream;
-            always @(posedge clk) stream <= reading;
+            (* keep *) always @(posedge clk) stream <= reading;
             assign ra[FA*k +: FA] = stream ? rda : ba[FA*k +: FA];
         end
     endgenerate
     (* keep *) reg away;
-    always @(posedge clk) away <= reading;
+    (* keep *) always @(posedge clk) away <= reading;
     mx_features #(FA) u_features (.clk(clk), .we(we), .wa(wa), .wd(wd), .ra(ra), .q(q));
     mx_window #(ARRAY == 1) u_window (.clk(clk), .q(q), .lo(away ? rbank : lo), .wide(wide && !away), .half(half), .four(cfg[6]), .pair(cfg[9:8] == 2'd2), .out(out), .zero(cfg[128+24 +: 8]), .raw(raw), .x(x));
 

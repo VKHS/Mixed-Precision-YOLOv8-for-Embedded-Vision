@@ -1,7 +1,8 @@
 // Behind the array: sixteen lanes turn sums into codes, add the input of a bottleneck, and write four pixels x eight channels at a time. The maximum
 // filter has its own short way into the same write port.
 //
-// Registers with many loads exist once per pixel. The settings of a layer rest while it runs, so their copies may come a clock later.
+// Registers with many loads exist once per pixel ("keep"; for Yosys it stands at the process, for Vivado at the register). The settings of a layer rest while
+// it runs, so their copies may come a clock later.
 module mx_back #(parameter FA = 11, CA = 9) (
     input  wire          clk, rst, go,
     input  wire [255:0]  cfg,
@@ -86,8 +87,9 @@ module mx_back #(parameter FA = 11, CA = 9) (
             (* keep *) reg [1:0] now;            // phase
             (* keep *) reg       skip, out4;
             wire [63:0] head = queue[rp];
-            always @(posedge clk) begin
-                if (push) begin queue[wp] <= raw[64*j +: 64]; wp <= wp + 4'd1; end
+            always @(posedge clk) if (push) queue[wp] <= raw[64*j +: 64];
+            (* keep *) always @(posedge clk) begin
+                if (push) wp <= wp + 4'd1;
                 if (pop) rp <= rp + 4'd1;
                 if (rst || go) begin wp <= 0; rp <= 0; end
                 now  <= ph[7][1:0];
@@ -109,12 +111,12 @@ module mx_back #(parameter FA = 11, CA = 9) (
         for (j = 0; j < 4; j = j + 1) begin : sum
             (* keep *) reg [7:0] zero;
             (* keep *) reg       out4, open;
-            always @(posedge clk) begin
+            (* keep *) always @(posedge clk) begin
                 zero <= c_skip ? c_zero : 8'd0;
                 out4 <= c_out4;
                 open <= !ph[10][0];
-                if (open) hold[32*j +: 32] <= z[32*j +: 32];
             end
+            always @(posedge clk) if (open) hold[32*j +: 32] <= z[32*j +: 32];
             for (c = 0; c < 4; c = c + 1) begin : lane
                 reg [8:0] s;
                 wire signed [9:0] d = $signed({1'b0, s}) - $signed({2'b0, zero});
@@ -171,11 +173,8 @@ module mx_back #(parameter FA = 11, CA = 9) (
             (* keep *) reg maxi, out4;
             wire [63:0] b = maxi ? m[64*j +: 64] : {z[32*j +: 32], hold[32*j +: 32]};
             wire [31:0] n = {b[59:56], b[51:48], b[43:40], b[35:32], b[27:24], b[19:16], b[11:8], b[3:0]};
-            always @(posedge clk) begin
-                maxi <= c_max;
-                out4 <= c_out4;
-                wd[64*j +: 64] <= out4 ? {n, n} : b;
-            end
+            (* keep *) always @(posedge clk) begin maxi <= c_max; out4 <= c_out4; end
+            always @(posedge clk) wd[64*j +: 64] <= out4 ? {n, n} : b;
         end
     endgenerate
 endmodule

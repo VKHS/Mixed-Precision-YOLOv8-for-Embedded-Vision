@@ -3,7 +3,8 @@
 // x[64 j + 8 i +: 8]: channel i of pixel j. Four-bit values stand in the lower half of their byte. For the packed multipliers (pair = 1) the second pixel
 // of a pair stands in the upper half: there it is already at bit 20 of the multiplier.
 //
-// Every pixel has its own copies of the registers that many of its bits listen to. The settings of a layer rest while it runs, so a clock more does not matter.
+// Every pixel has its own copies of the registers that many of its bits listen to ("keep"; for Yosys it stands at the process, for Vivado at the register).
+// The settings of a layer rest while it runs, so a clock more does not matter.
 module mx_window #(parameter PAIR = 0) (
     input  wire          clk,
     input  wire [511:0]  q,                      // valid one clock behind sel
@@ -26,18 +27,16 @@ module mx_window #(parameter PAIR = 0) (
         for (j = 0; j < 4; j = j + 1) begin : pixel
             for (i = 0; i < 4; i = i + 1) begin : part
                 (* keep *) reg [2:0] sel;
-                always @(posedge clk) begin
-                    sel <= lo + (wide ? 2 * j : j);
-                    raw[64*j + 16*i +: 16] <= q[64*sel + 16*i +: 16];
-                end
+                (* keep *) always @(posedge clk) sel <= lo + (wide ? 2 * j : j);
+                always @(posedge clk) raw[64*j + 16*i +: 16] <= q[64*sel + 16*i +: 16];
             end
             (* keep *) reg       four_, half_;
             (* keep *) reg [7:0] zero_;
-            always @(posedge clk) begin four_ <= four; half_ <= h1; zero_ <= zero; end
+            (* keep *) always @(posedge clk) begin four_ <= four; half_ <= h1; zero_ <= zero; end
             wire high;
             if (PAIR && j % 2 == 1) begin : upper
                 (* keep *) reg up;
-                always @(posedge clk) up <= pair;
+                (* keep *) always @(posedge clk) up <= pair;
                 assign high = up;
             end else begin : lower
                 assign high = 1'b0;
