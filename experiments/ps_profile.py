@@ -84,7 +84,7 @@ if __name__ == "__main__":
     build(True)
     (B / "dis.txt").write_text(subprocess.run(["arm-linux-gnueabihf-objdump", "-d", "-C", "--no-show-raw-insn", str(B / "y8ps_arm")], check=True, capture_output=True, text=True).stdout)
     CODE = read_disassembly(B / "dis.txt")
-    res = dict(clock_hz=CLK, l2_ns=L2_NS, ddr_ns=DDR_NS, two_core_speedup=THREADS2, engine={}, sections={}, python={},
+    res = dict(clock_hz=CLK, l2_ns=L2_NS, ddr_ns=DDR_NS, two_core_speedup=THREADS2, engine={}, sections={}, head={}, python={},
                inner_loop={k: inner_loop(*CODE, f) for k, f in (("8", "kernel_w8"), ("4", "sum_w4"))})
 
     def show(k, r):
@@ -106,6 +106,10 @@ if __name__ == "__main__":
                 rows.append(engine(net, "neon", i[0], i[-1] + 1))
             res["sections"][f"{task} {precision}"] = rows
             print(task, precision, "sections, ms on one core:", [[round(v, 2) for v in r["ms"]] for r in rows], flush=True)
+    for task in ("mnist", "cifar10", "imagenette"):                          # average and linear layer: what stays on the processor in every version
+        net = vectors.network(task, "8/8", 1)
+        res["head"][task] = engine(net, "neon", len(net.ops), len(net.ops))["ms"]
+        print(task, "classes, ms on one core:", res["head"][task], flush=True)
     if "ARM_ROOT" in os.environ:
         python_version("loops", "8")                                      # leaves the compiled modules behind
         a, b = python_version("loops", "8"), python_version("loops", "264")

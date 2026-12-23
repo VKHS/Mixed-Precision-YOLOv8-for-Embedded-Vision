@@ -838,5 +838,19 @@
    "subs\tr3, r3, #1",
    "bne\t117b4 <y8::sum_w4(signed char const* const*, signed char const* const*, signed char const*, int, int, int*, int*)+0x34>"
   ]
+ },
+ "head": {
+  "mnist": [
+   0.00683285,
+   0.00755189
+  ],
+  "cifar10": [
+   0.0287566,
+   0.0287566
+  ],
+  "imagenette": [
+   0.0268278,
+   0.0269447
+  ]
  }
 }

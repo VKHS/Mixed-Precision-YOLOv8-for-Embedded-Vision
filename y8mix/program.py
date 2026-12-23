@@ -325,8 +325,9 @@ class Program:
             r.slot = before = slots.index(t)
 
     @staticmethod
-    def _walk(op, p):
-        return pack((op, 0, 4), (p.base, 4, 11), (p.row, 15, 11), (p.pitch, 26, 7), (p.pitch, 33, 7), (p.size, 40, 8), (p.size, 48, 8))
+    def _walk(op, p, first=0, words=None):
+        """A map, or `words` words of every pixel from word `first` on."""
+        return pack((op, 0, 4), (p.base + first, 4, 11), (p.row, 15, 11), (p.pitch, 26, 7), (words or p.pitch, 33, 7), (p.size, 40, 8), (p.size, 48, 8))
 
     # -------------------------------------------------------------- one picture
     def pixels(self, picture):
