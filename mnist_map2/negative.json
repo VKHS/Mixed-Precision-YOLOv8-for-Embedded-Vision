@@ -1,0 +1,38 @@
+[
+ {
+  "change": "nothing",
+  "words": 2944,
+  "different": 0,
+  "predicted": 0
+ },
+ {
+  "change": "lowest bit of a weight in the first layer",
+  "words": 2944,
+  "different": 1801,
+  "predicted": 1801
+ },
+ {
+  "change": "lowest bit of a weight in a bottleneck",
+  "words": 2944,
+  "different": 955,
+  "predicted": 955
+ },
+ {
+  "change": "lowest bit of a weight in SPPF",
+  "words": 2944,
+  "different": 3,
+  "predicted": 3
+ },
+ {
+  "change": "bit 9 of one offset",
+  "words": 2944,
+  "different": 840,
+  "predicted": 840
+ },
+ {
+  "change": "lowest bit of one code in a SiLU table",
+  "words": 2944,
+  "different": 786,
+  "predicted": 786
+ }
+]
