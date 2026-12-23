@@ -1,0 +1,100 @@
+# Builds the bitstreams for the PYNQ-Z2 on GitHub's runners, with open-source tools only: Yosys, nextpnr, Project X-Ray. overlay/jobs.json lists what to build; a push
+# that changes it, or "Run workflow", starts all builds side by side. The .bit and .hwh files are artifacts of the run.
+name: overlay
+on:
+  workflow_dispatch:
+  push:
+    paths: [overlay/jobs.json]
+permissions:
+  contents: write
+jobs:
+  tools:
+    name: place-and-route tool
+    runs-on: ubuntu-24.04
+    outputs:
+      jobs: ${{ steps.read.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: read
+        run: echo "jobs=$(jq -c . overlay/jobs.json)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: ~/nextpnr
+          key: nextpnr-0989c9d-${{ hashFiles('overlay/nextpnr.patch') }}
+      - uses: actions/checkout@v5
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          repository: openXC7/prjxray-db
+          ref: 8d6875ce04dbc9917aae791811e2fa4a72217ab4
+          path: prjxray-db
+      - name: Build nextpnr for the XC7Z020
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libboost-all-dev libeigen3-dev python3-dev
+          git clone -q https://github.com/YosysHQ/nextpnr && cd nextpnr
+          git checkout -q 0989c9d && git submodule update -q --init --recursive
+          git apply ../overlay/nextpnr.patch
+          cmake . -B build -G Ninja -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx -DHIMBAECHEL_PRJXRAY_DB=$GITHUB_WORKSPACE/prjxray-db -DHIMBAECHEL_XILINX_DEVICES=xc7z020 -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$HOME/nextpnr
+          cmake --build build
+          cmake --install build
+  build:
+    name: ${{ matrix.job.design }}, ${{ matrix.job.mhz }} MHz, seed ${{ matrix.job.seed }}
+    needs: tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.tools.outputs.jobs) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v5
+        with:
+          path: ~/nextpnr
+          key: nextpnr-0989c9d-${{ hashFiles('overlay/nextpnr.patch') }}
+          fail-on-cache-miss: true
+      - uses: actions/checkout@v5
+        with:
+          repository: openXC7/prjxray-db
+          ref: 8d6875ce04dbc9917aae791811e2fa4a72217ab4
+          path: prjxray-db
+      - name: Install Yosys and NumPy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y yosys libboost-program-options1.83.0 libboost-iostreams1.83.0 libpython3.12
+          pip install numpy
+      - name: Verilog to bitstream
+        env:
+          NEXTPNR: /home/runner/nextpnr/bin/nextpnr-himbaechel
+          SPREAD: ${{ matrix.job.spread }}
+        run: PRJXRAY_DB=$PWD/prjxray-db overlay/build.sh ${{ matrix.job.design }} ${{ matrix.job.mhz }} ${{ matrix.job.seed }}
+      - name: Reports
+        if: always()
+        run: |
+          tail -40 build/overlay/*/pnr.log || true
+          gzip -9 -k build/overlay/*/placed.json || true
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: overlay-${{ matrix.job.design }}-${{ matrix.job.mhz }}-${{ matrix.job.seed }}-${{ matrix.job.spread }}
+          path: |
+            build/overlay/*/*.bit
+            build/overlay/*/*.hwh
+            build/overlay/*/*.log
+            build/overlay/*/stat.txt
+            build/overlay/*/report.json
+            build/overlay/*/placed.json.gz
+      - name: Results into the branch "runs"
+        if: always()
+        run: |
+          cd build/overlay
+          for d in */; do
+            ../../.github/keep.sh overlay_${{ matrix.job.design }}_${{ matrix.job.mhz }}_${{ matrix.job.seed }}_${{ matrix.job.spread }} $d/*.bit $d/*.hwh $d/pnr.log $d/stat.txt $d/report.json $d/placed.json.gz
+          done

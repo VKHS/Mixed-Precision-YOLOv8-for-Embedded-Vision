@@ -235,8 +235,8 @@ class Model(nn.Module):
 
 
 @torch.no_grad()
-def calibrate(net, x, batch=125):
-    """Steps of all maps from pictures x [n, h, w, c] of bytes: the step with the smallest squared error on a sample of the values."""
+def samples(net, x, batch=125):
+    """A sample of the values of every map in floating point, from pictures x [n, h, w, c] of bytes."""
     text = net.text
     net.set_precision("")
     net.eval()
@@ -245,17 +245,29 @@ def calibrate(net, x, batch=125):
     for k in range(0, len(x), batch):
         net(picture(x[k:k + batch]))
     net.set_precision(text)
-    for m in net.maps.values():
-        v, m.seen = torch.cat(m.seen), None
-        bits = m.bits or 8
-        best = None
-        for f in torch.linspace(0.12, 1.1, 60).tolist():
-            s = float(v.max()) * f / (2 ** bits - 1)
-            z = round(LOWEST / s)
-            e = float((((v / s).round() + z).clamp(0, 2 ** bits - 1).sub(z).mul(s) - v).square().sum())
-            if best is None or e < best[0]:
-                best = e, s
-        m.log_s.copy_(torch.tensor(best[1]).log())
+    out = {}
+    for n, m in net.maps.items():
+        out[n], m.seen = torch.cat(m.seen), None
+    return out
+
+
+def best_step(v, bits):
+    """The step with the smallest squared error on the values v."""
+    best = None
+    for f in torch.linspace(0.12, 1.1, 60).tolist():
+        s = float(v.max()) * f / (2 ** bits - 1)
+        z = round(LOWEST / s)
+        e = float((((v / s).round() + z).clamp(0, 2 ** bits - 1).sub(z).mul(s) - v).square().sum())
+        if best is None or e < best[0]:
+            best = e, s
+    return best[1]
+
+
+@torch.no_grad()
+def calibrate(net, x):
+    """Steps of all maps for the present precision."""
+    for n, v in samples(net, x).items():
+        net.maps[n].log_s.copy_(torch.tensor(best_step(v, net.maps[n].bits or 8)).log())
 
 
 def picture(x):

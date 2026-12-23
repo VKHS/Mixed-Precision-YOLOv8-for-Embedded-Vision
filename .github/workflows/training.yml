@@ -1,12 +1,13 @@
-# Trains networks on the processors of GitHub's runners. The list of jobs is train/jobs.json: a push that changes it, or "Run workflow", starts all of them side by
-# side. Every job keeps its checkpoints and the course of its training as an artifact. A job may continue from the artifact of an earlier run ("from").
+# Trains networks and asks how many bits they need, on the processors of GitHub's runners. The list of jobs is train/jobs.json: a push that changes it, or "Run
+# workflow", starts all of them side by side. Every job keeps its checkpoints and results as an artifact and in the branch "runs". A job may continue from
+# the artifacts of earlier runs ("from").
 name: training
 on:
   workflow_dispatch:
   push:
     paths: [train/jobs.json]
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   list:
@@ -26,6 +27,8 @@ jobs:
       fail-fast: false
       matrix:
         job: ${{ fromJson(needs.list.outputs.jobs) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -37,23 +40,33 @@ jobs:
           pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
           lscpu | head -20
       - name: Keep the pictures between runs
+        if: matrix.job.task
         uses: actions/cache@v5
         with:
           path: data
           key: pictures-${{ matrix.job.task }}-1
       - name: Pictures
+        if: matrix.job.task
         run: python -m y8mix.data ${{ matrix.job.task }}
-      - name: Checkpoint of an earlier run
+      - name: Checkpoints of earlier runs
         if: matrix.job.from
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh run download ${{ matrix.job.from.run }} --name trained-${{ matrix.job.from.name }} --dir build/train
-      - name: Train
-        run: python ${{ matrix.job.run }} --threads $(nproc)
+        run: |
+          echo '${{ toJson(matrix.job.from) }}' | jq -r '.[] | [.run, .name] | @tsv' | while read -r run name; do
+            gh run download "$run" --name "$name" --dir .
+          done
+          find build weights -name "*.pt" -o -name "*.npz" | head -50
+      - name: Run
+        run: |
+          mkdir -p results
+          export THREADS=$(nproc)
+          ${{ matrix.job.run }}
       - uses: actions/upload-artifact@v6
+        if: always()
         with:
           name: trained-${{ matrix.job.name }}
           path: |
             build/train/*.pt
             weights/*.npz
             results/*.json
+      - name: Results into the branch "runs"
+        run: .github/keep.sh ${{ matrix.job.name }} build/train/*.pt weights/*.npz results/*.json

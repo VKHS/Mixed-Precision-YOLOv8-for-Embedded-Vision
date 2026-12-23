@@ -249,11 +249,11 @@ class Program:
         self.resident = total <= weight_rows_available and channels <= CONSTANT_ROWS
         for o in net.ops:
             s, d = self.places[o.src.name], self.places[o.dst.name]
-            common = dict(section=o.section, src=s, dst=d, stride=o.stride, k=o.k, src_at=o.src_at // 8, skip_at=(o.skip_at or 0) // 8, zero_in=0 if o.kind == "max" else net.zero(o.src),
+            common = dict(section=o.section, src=s, dst=d, stride=o.stride, k=o.k, src_at=o.src_at // 8, zero_in=0 if o.kind == "max" else net.zero(o.src),
                           zero_out=0 if o.kind == "max" else net.zero(o.dst))
             if o.kind == "max":
                 g = o.c1 // 8
-                self.runs.append(Run(o.name, max=True, gi=1, go=g, gw=g, mode=0, dst_at=o.dst_at // 8, skip=False, **common))
+                self.runs.append(Run(o.name, max=True, gi=1, go=g, gw=g, mode=0, dst_at=o.dst_at // 8, skip_at=0, skip=False, **common))
                 blocks.append(None), tables.append(None)
                 continue
             m = mode(array, o.wbits, o.src.bits)
@@ -265,7 +265,7 @@ class Program:
                 n = min(part, groups - g)
                 c2 = min(o.c2, (g + n) * po) - g * po
                 name = o.name if part == groups else f"{o.name}, outputs {g * po} to {g * po + c2 - 1}"
-                self.runs.append(Run(name, max=False, gi=-(-o.c1 // 8), go=n, gw=-(-c2 // 8), mode=m, dst_at=(o.dst_at + g * po) // 8, skip=o.skip_at is not None, rows=n * per,
+                self.runs.append(Run(name, max=False, gi=-(-o.c1 // 8), go=n, gw=-(-c2 // 8), mode=m, dst_at=(o.dst_at + g * po) // 8, skip_at=((o.skip_at or 0) + g * po) // 8, skip=o.skip_at is not None, rows=n * per,
                                      macs=o.macs * c2 // o.c2, **common))
                 cut = slice(g * po, g * po + c2)
                 from .integers import Constants
