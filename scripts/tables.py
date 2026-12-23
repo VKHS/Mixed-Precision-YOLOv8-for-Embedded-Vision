@@ -305,7 +305,7 @@ def t_overlays():
         if d in b:
             r = b[d]
             rows.append([f"`y8mix_{d}.bit`", f"{num(r['lut'])} ({100 * r['lut'] / 53200:.0f} %)", f"{num(r['ff'])} ({100 * r['ff'] / 106400:.0f} %)", f"{r['dsp']} ({100 * r['dsp'] / 220:.0f} %)", f"{r['bram36']:g} ({100 * r['bram36'] / 140:.0f} %)", f"{int(r['mhz'])} MHz", "100 MHz"])
-    return table(["file", "look-up tables", "flip-flops", "DSP slices", "block memories", "possible clock", "clock used"], rows, ["---"] + ["---:"] * 6)
+    return table(["file", "look-up tables", "flip-flops", "DSP slices", "block memories", "possible clock", "clock used"], whole(rows), ["---"] + ["---:"] * 6)
 
 
 def t_template():

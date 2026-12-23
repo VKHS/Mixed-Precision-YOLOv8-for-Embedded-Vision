@@ -12,9 +12,9 @@ All three run every network of the repository and answer with the same integers.
 <!-- table:overlays -->
 | file | look-up tables | flip-flops | DSP slices | block memories | possible clock | clock used |
 |---|---:|---:|---:|---:|---:|---:|
-| `y8mix_fixed.bit` | 8,895 (17 %) | 9,928 (9 %) | 144 (65 %) | 107 (76 %) | 158 MHz | 100 MHz |
-| `y8mix_packed.bit` | 10,752 (20 %) | 12,075 (11 %) | 144 (65 %) | 107 (76 %) | 150 MHz | 100 MHz |
-| `y8mix_planes.bit` | 25,858 (49 %) | 27,506 (26 %) | 16 (7 %) | 107 (76 %) | 134 MHz | 100 MHz |
+| `y8mix_fixed.bit` | 8,895&nbsp;(17&nbsp;%) | 9,928&nbsp;(9&nbsp;%) | 144&nbsp;(65&nbsp;%) | 107&nbsp;(76&nbsp;%) | 158&nbsp;MHz | 100&nbsp;MHz |
+| `y8mix_packed.bit` | 10,752&nbsp;(20&nbsp;%) | 12,075&nbsp;(11&nbsp;%) | 144&nbsp;(65&nbsp;%) | 107&nbsp;(76&nbsp;%) | 150&nbsp;MHz | 100&nbsp;MHz |
+| `y8mix_planes.bit` | 25,858&nbsp;(49&nbsp;%) | 27,506&nbsp;(26&nbsp;%) | 16&nbsp;(7&nbsp;%) | 107&nbsp;(76&nbsp;%) | 134&nbsp;MHz | 100&nbsp;MHz |
 <!-- end -->
 
 | file | content |

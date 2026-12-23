@@ -160,6 +160,16 @@ Or an adder tree for every bit of the weights:
 
 ### On the chip
 
+Each overlay is complete, with registers, DMA and engine, and was built from the Verilog here with Yosys and nextpnr:
+
+<!-- table:overlays -->
+| file | look-up tables | flip-flops | DSP slices | block memories | possible clock | clock used |
+|---|---:|---:|---:|---:|---:|---:|
+| `y8mix_fixed.bit` | 8,895&nbsp;(17&nbsp;%) | 9,928&nbsp;(9&nbsp;%) | 144&nbsp;(65&nbsp;%) | 107&nbsp;(76&nbsp;%) | 158&nbsp;MHz | 100&nbsp;MHz |
+| `y8mix_packed.bit` | 10,752&nbsp;(20&nbsp;%) | 12,075&nbsp;(11&nbsp;%) | 144&nbsp;(65&nbsp;%) | 107&nbsp;(76&nbsp;%) | 150&nbsp;MHz | 100&nbsp;MHz |
+| `y8mix_planes.bit` | 25,858&nbsp;(49&nbsp;%) | 27,506&nbsp;(26&nbsp;%) | 16&nbsp;(7&nbsp;%) | 107&nbsp;(76&nbsp;%) | 134&nbsp;MHz | 100&nbsp;MHz |
+<!-- end -->
+
 <p align="center"><a href="docs/13-results.md#136-the-three-overlays"><img src="figures/diagrams/floorplan.png" width="100%" alt="The three placed designs on the chip, cell by cell, with a colour for each part of the engine"></a></p>
 
 ## Checked from the training to the bits in the file
