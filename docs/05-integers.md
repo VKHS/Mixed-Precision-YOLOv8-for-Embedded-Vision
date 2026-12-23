@@ -56,6 +56,10 @@ The training model computes with rounded real numbers, the hardware with integer
 | MNIST | 4 / 4 | 99.50 % | 99.51 % |
 | Fashion-MNIST | 8 / 8 | 93.18 % | 93.20 % |
 | Fashion-MNIST | 4 / 4 | 92.44 % | 92.36 % |
+| CIFAR-10 | 8 / 8 | 92.51 % | 92.49 % |
+| CIFAR-10 | 4 / 4 | 91.92 % | 91.90 % |
+| Imagenette | 8 / 8 | 93.48 % | 93.43 % |
+| Imagenette | 4 / 4 | 92.66 % | 92.41 % |
 <!-- end -->
 
 From here on there is no "almost". All versions compute the same integers, and every test in this repository compares for equality.

@@ -25,15 +25,18 @@ twice as fast as the separate operations of PyTorch.
 |---|---:|---:|---:|
 | MNIST | 16 | 99.50 | 99.57 |
 | Fashion-MNIST | 40 | 92.92 | 93.21 |
+| CIFAR-10 | 48 | 92.58 | 92.64 |
+| Imagenette, from the published backbone | 60 | 93.80 | 93.55 |
 <!-- end -->
 
 **Photographs start from the published weights.** The backbone of YOLOv8n was trained on COCO, with boxes of 80 kinds of objects. Its features carry over: with a linear classifier behind the frozen backbone, 87.6 % of the Imagenette test pictures are right, before a single convolution has been trained. After 60 epochs of training everything together it is
-<!-- v:float.imagenette_published --><!-- /v --> %. The same network from random weights reaches less, with four times as many epochs:
+<!-- v:float.imagenette_published -->93.6<!-- /v --> %. The same network from random weights reaches less, with four times as many epochs:
 
 <!-- table:published -->
 | Imagenette | epochs | test pictures, % |
 |---|---:|---:|
 | published backbone, only the classifier trained | – | 87.64 |
+| published backbone, everything trained | 60 | 93.55 |
 <!-- end -->
 
 The files of the published weights are licensed under AGPL-3.0, so networks derived from them are not stored in this repository. `python train/train.py imagenette --published` downloads the original file, checks it, and trains them on your computer in about half an hour. The Imagenette networks in `weights/` start from random numbers.
@@ -54,8 +57,9 @@ pictures, with the rounding switched on. No weight changes and no label is neede
 | held-out pictures, % | floating point | 4 / 8 bits: rounded → statistics measured again | 4 / 4 bits: rounded → statistics measured again |
 |---|---:|---:|---:|
 | MNIST | 99.5 | 99.5 → **99.5** | 99.4 → **99.4** |
-| Fashion-MNIST | 92.9 | 92.2 → **92.6** | 88.8 → **91.4** |
-| Imagenette | 93.8 | 79.7 → **93.0** | 67.8 → **91.9** |
+| Fashion-MNIST | 92.7 | 92.2 → **92.5** | 88.8 → **91.6** |
+| CIFAR-10 | 92.5 | 89.4 → **92.0** | 87.7 → **90.6** |
+| Imagenette | 93.8 | 79.9 → **93.1** | 67.8 → **91.3** |
 <!-- end -->
 
 This step alone turns a useless four-bit network into a good one, in seconds. Any experiment that compares numbers of bits without it measures mostly the shifted statistics.
@@ -71,6 +75,12 @@ This step alone turns a useless four-bit network into a good one, in seconds. An
 | Fashion-MNIST | 8 / 8 | 93.2 | 93.2 | **93.2** |
 |  | 4 / 4 | 93.2 | 88.9 | **92.4** |
 |  | 2 / 4 | 93.2 | 14.6 | **90.0** |
+| CIFAR-10 | 8 / 8 | 92.6 | 91.9 | **92.5** |
+|  | 4 / 4 | 92.6 | 87.5 | **91.9** |
+|  | 2 / 4 | 92.6 | 11.7 | **90.9** |
+| Imagenette | 8 / 8 | 93.6 | 93.4 | **93.5** |
+|  | 4 / 4 | 93.6 | 69.9 | **92.7** |
+|  | 2 / 4 | 93.6 | 10.4 | **90.4** |
 <!-- end -->
 
 With eight bits there is nothing to repair. With four bits, 8 to 16 epochs bring back most of the loss. With two bits the network does not work at all before the second phase and comes within a few points of the original after it: three values per weight, −1, 0 and 1 times the step of the channel, are enough for most of what the network has

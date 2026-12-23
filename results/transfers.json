@@ -691,6 +691,29 @@
   },
   {
    "task": "cifar10",
+   "array": "packed",
+   "precision": "4/8 4/8 4/4 4/4 4/4",
+   "clocks": 146788,
+   "sections": [
+    4905,
+    47795,
+    43526,
+    34184,
+    14832
+   ],
+   "macs": 49725440,
+   "resident": true,
+   "weight_rows": 3062,
+   "weight_bytes": 195544,
+   "words_in": 3320,
+   "words_picture": 1024,
+   "words_out": 513,
+   "setup_words": 25512,
+   "full": 0.890754012589585,
+   "waited": 136615
+  },
+  {
+   "task": "cifar10",
    "array": "planes",
    "precision": "8/8 8/8 8/8 8/8 8/8",
    "clocks": 214560,
@@ -803,6 +826,29 @@
    "setup_words": 13440,
    "full": 0.697230318606688,
    "waited": 61526
+  },
+  {
+   "task": "cifar10",
+   "array": "planes",
+   "precision": "4/8 4/8 2/8 2/8 2/8",
+   "clocks": 76155,
+   "sections": [
+    2596,
+    24217,
+    17638,
+    17382,
+    12264
+   ],
+   "macs": 49725440,
+   "resident": true,
+   "weight_rows": 1581,
+   "weight_bytes": 100824,
+   "words_in": 3320,
+   "words_picture": 1024,
+   "words_out": 1025,
+   "setup_words": 13664,
+   "full": 0.7979515461886941,
+   "waited": 67522
   },
   {
    "task": "imagenette",
@@ -950,6 +996,30 @@
   },
   {
    "task": "imagenette",
+   "array": "packed",
+   "precision": "8/8 4/4 4/4 4/4 4/4 4/4",
+   "clocks": 311993,
+   "sections": [
+    26039,
+    51787,
+    53464,
+    63864,
+    74081,
+    29548
+   ],
+   "macs": 100761600,
+   "resident": false,
+   "weight_rows": null,
+   "weight_bytes": 634368,
+   "words_in": 96904,
+   "words_picture": 12800,
+   "words_out": 401,
+   "setup_words": 0,
+   "full": 0.7077081857605779,
+   "waited": 201686
+  },
+  {
+   "task": "imagenette",
    "array": "planes",
    "precision": "8/8 8/8 8/8 8/8 8/8 8/8",
    "clocks": 550194,
@@ -1067,6 +1137,30 @@
    "setup_words": 0,
    "full": 0.5739717797208304,
    "waited": 105781
+  },
+  {
+   "task": "imagenette",
+   "array": "planes",
+   "precision": "4/8 4/8 4/8 2/8 2/8 2/8",
+   "clocks": 207718,
+   "sections": [
+    13170,
+    37753,
+    53813,
+    32390,
+    37938,
+    19044
+   ],
+   "macs": 100761600,
+   "resident": false,
+   "weight_rows": null,
+   "weight_bytes": 337024,
+   "words_in": 59714,
+   "words_picture": 12800,
+   "words_out": 801,
+   "setup_words": 0,
+   "full": 0.7125044531528322,
+   "waited": 139326
   }
  ],
  "cuts": [

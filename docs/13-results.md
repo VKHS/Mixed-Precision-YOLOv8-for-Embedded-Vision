@@ -9,9 +9,9 @@ Every number in this chapter is computed from the files in [`results/`](../resul
 Up means more right answers, left means faster. The three arrays compute the same network with the same result, so a network appears at the same height three times.
 
 <!-- note:pareto -->
-* **Four bits everywhere** cost between 0.1 and 0.8 points (Fashion-MNIST) and make `packed` 1.5 to 1.5 times faster.
-* **The mixed assignments for `planes`** lose 0.1 to 0.3 points against eight bits and are 1.8 to 1.8 times faster. Their weights have two bits only in the sections that tolerate them.
-* **Two-bit weights in every section** are hardly faster than the mixed assignment, because the first sections cannot fill 32 outputs, and lose 0.3 to 3.0 points.
+* **Four bits everywhere** cost between 0.1 and 1.0 points (Imagenette) and make `packed` 1.5 to 1.9 times faster.
+* **The mixed assignments for `planes`** lose 0.1 to 0.5 points against eight bits and are 1.8 to 2.8 times faster. Their weights have two bits only in the sections that tolerate them.
+* **Two-bit weights in every section** are hardly faster than the mixed assignment, because the first sections cannot fill 32 outputs, and lose 0.3 to 3.4 points.
 * **`fixed` stays where it is.** For it the network with four bits is only less accurate, not faster.
 <!-- end -->
 
@@ -26,9 +26,15 @@ Up means more right answers, left means faster. The three arrays compute the sam
 | Fashion-MNIST | 8 / 8 | 93.2 % | 0.82 to 0.90 ms | `packed` | **0.11 ms** | 9,249 | 8 × |
 |  | `4/8 4/4 4/4 4/4` | 92.6 % |  | `packed` | **0.076 ms** | 13,092 | 11 to 12 × |
 |  | `4/8 4/8 2/8 2/4` | 92.9 % |  | `planes` | **0.059 ms** | 17,044 | 14 to 15 × |
+| CIFAR-10 | 8 / 8 | 92.5 % | 15.8 to 17.8 ms | `packed` | **2.15 ms** | 466 | 7 to 8 × |
+|  | `4/8 4/8 4/4 4/4 4/4` | 92.3 % |  | `packed` | **1.47 ms** | 681 | 11 to 12 × |
+|  | `4/8 4/8 2/8 2/8 2/8` | 92.0 % |  | `planes` | **0.76 ms** | 1,313 | 21 to 23 × |
+| Imagenette | 8 / 8 | 93.4 % | 33.6 to 41.0 ms | `packed` | **5.50 ms** | 182 | 6 to 7 × |
+|  | `8/8 4/4 4/4 4/4 4/4 4/4` | 92.8 % |  | `packed` | **3.12 ms** | 321 | 11 to 13 × |
+|  | `4/8 4/8 4/8 2/8 2/8 2/8` | 93.3 % |  | `planes` | **2.08 ms** | 481 | 16 to 20 × |
 <!-- end -->
 
-The processor column is the best version of [chapter 6](06-processor.md), hand-written NEON code on both cores. The logic is 8 to 16 times faster, with a clock that is six times slower. With 100 to 1,000 pictures per second there is room for larger pictures, and the processor is free while the engine works.
+The processor column is the best version of [chapter 6](06-processor.md), hand-written NEON code on both cores. With eight bits the logic is 6 to 8 times faster, although its clock is six times slower. With bits chosen for every section it is up to 23 times faster. Even photographs leave room at more than 300 pictures per second, for larger pictures or for the rest of a detector, and the processor is free while the engine works.
 
 ## 13.3 All networks
 
@@ -48,6 +54,20 @@ The processor column is the best version of [chapter 6](06-processor.md), hand-w
 |  | 2 / 4 | 90.16 | 22 KB | – | – | 5,843 |
 |  | `4/8 4/4 4/4 4/4` | 92.58 | 45 KB | – | 7,638 | – |
 |  | `4/8 4/8 2/8 2/4` | 92.88 | 25 KB | – | – | 5,867 |
+| CIFAR-10 | 8 / 8 | 92.49 | 391 KB | 214,680 | 214,680 | 214,560 |
+|  | 4 / 8 | 92.25 | 196 KB | 211,142 | 211,142 | 112,467 |
+|  | 4 / 4 | 91.90 | 196 KB | 210,630 | 113,776 | 111,320 |
+|  | 2 / 8 | 91.74 | 98 KB | – | – | 71,045 |
+|  | 2 / 4 | 90.75 | 98 KB | – | – | 69,647 |
+|  | `4/8 4/8 4/4 4/4 4/4` | 92.28 | 196 KB | – | 146,788 | – |
+|  | `4/8 4/8 2/8 2/8 2/8` | 91.99 | 101 KB | – | – | 76,155 |
+| Imagenette | 8 / 8 | 93.43 | 1268 KB | 550,350 | 550,350 | 550,194 |
+|  | 4 / 8 | 93.27 | 634 KB | 509,907 | 509,907 | 286,072 |
+|  | 4 / 4 | 92.41 | 634 KB | 509,507 | 297,531 | 284,558 |
+|  | 2 / 8 | 90.98 | 317 KB | – | – | 173,345 |
+|  | 2 / 4 | 90.06 | 317 KB | – | – | 171,437 |
+|  | `8/8 4/4 4/4 4/4 4/4 4/4` | 92.76 | 634 KB | – | 311,993 | – |
+|  | `4/8 4/8 4/8 2/8 2/8 2/8` | 93.32 | 337 KB | – | – | 207,718 |
 <!-- end -->
 
 ## 13.4 How well the array is used
@@ -111,7 +131,7 @@ between.
 Read together, the results answer the question of [chapter 1](01-task.md#12-the-question):
 
 <!-- note:answer -->
-1. **Weights and maps of four bits are enough** for all four datasets, if the network has been trained with them: the loss is 0.1 to 0.8 points.
+1. **Weights and maps of four bits are enough** for all four datasets, if the network has been trained with them: the loss is 0.1 to 1.0 points.
 2. **The first sections deserve the bits, the deep ones can save them.** This holds for every dataset, and more clearly for weights than for maps.
 3. **Without measuring the statistics of the normalisation again, every such study is misleading.** For photographs at four bits this single step, which trains nothing, brings back more than twenty points.
 4. **The saving must be built into the arithmetic.** The same four-bit network runs at the speed of eight bits on one array and nearly twice as fast on two others.
