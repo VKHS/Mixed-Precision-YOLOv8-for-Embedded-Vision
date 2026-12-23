@@ -2,8 +2,8 @@
 //
 // kernel_w8   weights of eight bits. vmull and vmlal put two products into 16 bits (2 * 127 * 128 < 2^15), vpadal folds them into 32 bits:
 //             24 instructions for 128 products.
-// kernel_w4   weights of four bits. 36 products fit into 16 bits (36 * 7 * 128 < 2^15), so the folds leave the inner loop: 16 instructions.
-// kernel_w2a4 weights of two bits, pixels of four: eight products fit into 8 bits (8 * 15 < 2^7), and one instruction multiplies sixteen: 8 instructions.
+// kernel_w4   weights of up to four bits. 36 products fit into 16 bits (36 * 7 * 128 < 2^15), or 312 if the pixels have four bits as well. So the folds leave
+//             the inner loop: 16 instructions. Fewer bits would not help any more, because the loads take a growing share of the time.
 //
 // The orders of the instructions are written for the Cortex-A9: one NEON instruction per clock, in order; a product is ready after six clocks, and
 // something else is always there to do in the meantime. The portable versions compute the same numbers and serve for tests on other machines.
@@ -80,34 +80,22 @@ __attribute__((noinline)) static void kernel_w8(const int8_t *const a0[], const 
         : "cc", "memory", "q0", "q1", "q2", "q3", "q4", "q5", "q6", "q8", "q9", "q10", "q11", "q12", "q13", "q14", "q15");
 }
 
-// Eight sums of 16 bits (q8 ... q15) are folded into 32-bit sums in memory after at most `block` bytes.
-#define Y8_FOLD                                                                                                                       \
-    "mov %[n], %[t]\n"                                                                                                                \
-    "vld1.32 {d0-d3}, [%[n]:128]!\n vld1.32 {d4-d7}, [%[n]:128]!\n vld1.32 {d8-d11}, [%[n]:128]!\n vld1.32 {d12-d15}, [%[n]:128]\n"    \
-    "vpadal.s16 q0, q8\n vpadal.s16 q1, q9\n vpadal.s16 q2, q10\n vpadal.s16 q3, q11\n"                                                \
-    "vpadal.s16 q4, q12\n vpadal.s16 q5, q13\n vpadal.s16 q6, q14\n vpadal.s16 q7, q15\n"                                              \
-    "mov %[n], %[t]\n"                                                                                                                \
-    "vst1.32 {d0-d3}, [%[n]:128]!\n vst1.32 {d4-d7}, [%[n]:128]!\n vst1.32 {d8-d11}, [%[n]:128]!\n vst1.32 {d12-d15}, [%[n]:128]\n"
-
-static inline void finish(const int32_t *t, int32_t s0[4], int32_t s1[4]) {
-    for (int p = 0; p < 2; p++) {
-        const int32x4_t a = vld1q_s32(t + 16 * p), b = vld1q_s32(t + 16 * p + 4), c = vld1q_s32(t + 16 * p + 8), d = vld1q_s32(t + 16 * p + 12);
-        const int32x2_t e = vpadd_s32(vget_low_s32(a), vget_high_s32(a)), f = vpadd_s32(vget_low_s32(b), vget_high_s32(b));
-        const int32x2_t g = vpadd_s32(vget_low_s32(c), vget_high_s32(c)), h = vpadd_s32(vget_low_s32(d), vget_high_s32(d));
-        vst1q_s32(p ? s1 : s0, vcombine_s32(vpadd_s32(e, f), vpadd_s32(g, h)));
-    }
-}
-
-__attribute__((noinline)) static void sum_w4(const int8_t *x, const int8_t *y, const int8_t *&w, int len, int32_t *t) {
-    int n = len;
+// At most 288 inputs, or 2,496 if the pixels have four bits: the 16-bit sums cannot overflow.
+__attribute__((noinline)) static void sum_w4(const int8_t *const a0[], const int8_t *const a1[], const int8_t *w, int runs, int len, int32_t s0[4], int32_t s1[4]) {
+    const int8_t *x, *y;
+    int n;
     __asm__ volatile(
         "vmov.i32 q8, #0\n vmov.i32 q9, #0\n vmov.i32 q10, #0\n vmov.i32 q11, #0\n"
         "vmov.i32 q12, #0\n vmov.i32 q13, #0\n vmov.i32 q14, #0\n vmov.i32 q15, #0\n"
+        "1:\n"
+        "ldr %[x], [%[a0]], #4\n"
+        "ldr %[y], [%[a1]], #4\n"
+        "mov %[n], %[len]\n"
         "2:\n"
         "vld1.8 {d0-d1}, [%[x]]!\n"
         "vld1.8 {d2-d3}, [%[y]]!\n"
-        "vld1.8 {d4-d7}, [%[w]:128]!\n"     // filters 0 and 1
         "subs %[n], %[n], #16\n"
+        "vld1.8 {d4-d7}, [%[w]:128]!\n"     // filters 0 and 1
         "vmlal.s8 q8, d4, d0\n"
         "vmlal.s8 q12, d4, d2\n"
         "vmlal.s8 q9, d6, d0\n"
@@ -126,53 +114,38 @@ __attribute__((noinline)) static void sum_w4(const int8_t *x, const int8_t *y, c
         "vmlal.s8 q14, d9, d3\n"
         "vmlal.s8 q11, d11, d1\n"
         "vmlal.s8 q15, d11, d3\n"
-        "bne 2b\n" Y8_FOLD
-        : [x] "+r"(x), [y] "+r"(y), [w] "+r"(w), [n] "+r"(n)
-        : [t] "r"(t)
-        : "cc", "memory", "q0", "q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10", "q11", "q12", "q13", "q14", "q15");
-}
-
-static void kernel_w4(const int8_t *const a0[], const int8_t *const a1[], const int8_t *w, int runs, int len, int32_t s0[4], int32_t s1[4]) {
-    int32_t t[32] __attribute__((aligned(16))) = {0};
-    for (int r = 0; r < runs; r++)
-        for (int at = 0; at < len; at += 288) sum_w4(a0[r] + at, a1[r] + at, w, std::min(288, len - at), t);
-    finish(t, s0, s1);
-}
-
-__attribute__((noinline)) static void sum_w2(const int8_t *x, const int8_t *y, const int8_t *&w, int len, int32_t *t) {
-    int n;
-    __asm__ volatile(
-        "vmov.i32 q8, #0\n vmov.i32 q9, #0\n vmov.i32 q10, #0\n vmov.i32 q11, #0\n"
-        "vmov.i32 q12, #0\n vmov.i32 q13, #0\n vmov.i32 q14, #0\n vmov.i32 q15, #0\n"
-        "mov %[n], %[len]\n"
-        "2:\n"
-        "vld1.8 {d0-d1}, [%[x]]!\n"
-        "vld1.8 {d2-d3}, [%[y]]!\n"
-        "vld1.8 {d4-d7}, [%[w]:128]!\n"
-        "subs %[n], %[n], #16\n"
-        "vmla.i8 q8, q2, q0\n"
-        "vmla.i8 q12, q2, q1\n"
-        "vld1.8 {d8-d11}, [%[w]:128]!\n"
-        "vmla.i8 q9, q3, q0\n"
-        "vmla.i8 q13, q3, q1\n"
-        "vmla.i8 q10, q4, q0\n"
-        "vmla.i8 q14, q4, q1\n"
-        "vmla.i8 q11, q5, q0\n"
-        "vmla.i8 q15, q5, q1\n"
         "bne 2b\n"
-        "vpaddl.s8 q8, q8\n vpaddl.s8 q9, q9\n vpaddl.s8 q10, q10\n vpaddl.s8 q11, q11\n"
-        "vpaddl.s8 q12, q12\n vpaddl.s8 q13, q13\n vpaddl.s8 q14, q14\n vpaddl.s8 q15, q15\n" Y8_FOLD
-        : [x] "+r"(x), [y] "+r"(y), [w] "+r"(w), [n] "=&r"(n)
-        : [len] "r"(len), [t] "r"(t)
-        : "cc", "memory", "q0", "q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10", "q11", "q12", "q13", "q14", "q15");
+        "subs %[runs], %[runs], #1\n"
+        "bne 1b\n"
+        "vpaddl.s16 q8, q8\n vpaddl.s16 q9, q9\n vpaddl.s16 q10, q10\n vpaddl.s16 q11, q11\n"
+        "vpaddl.s16 q12, q12\n vpaddl.s16 q13, q13\n vpaddl.s16 q14, q14\n vpaddl.s16 q15, q15\n"
+        "vpadd.s32 d16, d16, d17\n vpadd.s32 d18, d18, d19\n vpadd.s32 d20, d20, d21\n vpadd.s32 d22, d22, d23\n"
+        "vpadd.s32 d24, d24, d25\n vpadd.s32 d26, d26, d27\n vpadd.s32 d28, d28, d29\n vpadd.s32 d30, d30, d31\n"
+        "vpadd.s32 d0, d16, d18\n vpadd.s32 d1, d20, d22\n vpadd.s32 d2, d24, d26\n vpadd.s32 d3, d28, d30\n"
+        "vst1.32 {d0-d1}, [%[s0]]\n"
+        "vst1.32 {d2-d3}, [%[s1]]\n"
+        : [x] "=&r"(x), [y] "=&r"(y), [n] "=&r"(n), [a0] "+r"(a0), [a1] "+r"(a1), [w] "+r"(w), [runs] "+r"(runs)
+        : [len] "r"(len), [s0] "r"(s0), [s1] "r"(s1)
+        : "cc", "memory", "q0", "q1", "q2", "q3", "q4", "q5", "q8", "q9", "q10", "q11", "q12", "q13", "q14", "q15");
 }
 
-static void kernel_w2a4(const int8_t *const a0[], const int8_t *const a1[], const int8_t *w, int runs, int len, int32_t s0[4], int32_t s1[4]) {
-    int32_t t[32] __attribute__((aligned(16))) = {0};
+// Weights of four bits, pixels of eight: longer sums in parts of at most 288 inputs.
+static void kernel_w4(const int8_t *const a0[], const int8_t *const a1[], const int8_t *w, int runs, int len, int32_t s0[4], int32_t s1[4]) {
+    if (runs * len <= 288) return sum_w4(a0, a1, w, runs, len, s0, s1);
+    int32x4_t p = vdupq_n_s32(0), q = p;
     for (int r = 0; r < runs; r++)
-        for (int at = 0; at < len; at += 128) sum_w2(a0[r] + at, a1[r] + at, w, std::min(128, len - at), t);
-    finish(t, s0, s1);
+        for (int at = 0; at < len; at += 288) {
+            const int n = std::min(288, len - at);
+            const int8_t *x = a0[r] + at, *y = a1[r] + at;
+            sum_w4(&x, &y, w, 1, n, s0, s1);
+            w += 4 * n;
+            p = vaddq_s32(p, vld1q_s32(s0));
+            q = vaddq_s32(q, vld1q_s32(s1));
+        }
+    vst1q_s32(s0, p);
+    vst1q_s32(s1, q);
 }
+static constexpr Kernel kernel_w4a4 = sum_w4;
 #else
 static inline void kernel_any(const int8_t *const a0[], const int8_t *const a1[], const int8_t *w, int runs, int len, int32_t s0[4], int32_t s1[4]) {
     for (int o = 0; o < 4; o++) s0[o] = s1[o] = 0;
@@ -188,7 +161,7 @@ static inline void kernel_any(const int8_t *const a0[], const int8_t *const a1[]
                 s1[o] += q;
             }
 }
-static constexpr Kernel kernel_w8 = kernel_any, kernel_w4 = kernel_any, kernel_w2a4 = kernel_any;
+static constexpr Kernel kernel_w8 = kernel_any, kernel_w4 = kernel_any, kernel_w4a4 = kernel_any;
 #endif
 
 // t = clamp(((s + b) m) >> shift, 0, 1023) for four outputs. q = m 2^(31 - shift - e), and the sum is moved up by e places: then the upper half of the

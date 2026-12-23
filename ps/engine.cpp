@@ -4,7 +4,7 @@
 //   - the rows of a window are copied into lines with a border, so a window is one to three runs of bytes, at the edges too;
 //   - two pixels and four filters at a time: every register that is loaded is used several times;
 //   - codes of eight bits are stored as x - 128, because the Cortex-A9 cannot multiply signed by unsigned bytes. The offsets b absorb the difference;
-//   - weights of four or two bits have kernels of their own, which fold their sums less often (kernels.h).
+//   - weights of up to four bits have a kernel of their own, which folds its sums less often (kernels.h).
 #include "engine.h"
 
 #include <atomic>
@@ -115,7 +115,7 @@ void Engine::rows(const Op &o, const Layer &l, int r0, int r1, int8_t *lines) {
     const int k = o.k, first = k == 1 ? 0 : 1, c1 = o.src_c, n = o.src_n, m = o.dst_n;
     const size_t line = size_t(n + 2) * c1 + 64;
     const int8_t *src = mem_ + o.src + o.src_at, border = int8_t(o.zero_in - o.src_off);
-    const Kernel kernel = o.wbits > 4 ? kernel_w8 : o.wbits > 2 || o.src_off ? kernel_w4 : kernel_w2a4;
+    const Kernel kernel = o.wbits > 4 ? kernel_w8 : o.src_off || o.src_c * k * k > 2496 ? kernel_w4 : kernel_w4a4;
     const size_t block = size_t(k) * l.len * 4;
     int have[3] = {-9, -9, -9};
     for (int r = r0; r < r1; r++) {
