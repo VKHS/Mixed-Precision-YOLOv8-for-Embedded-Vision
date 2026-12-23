@@ -21,7 +21,7 @@ index 0f3cbb26..c7258fee 100644
          // Main simulated annealing loop
          for (int iter = 1;; iter++) {
 diff --git a/himbaechel/uarch/xilinx/xilinx.cc b/himbaechel/uarch/xilinx/xilinx.cc
-index 16ae8ab5..57ea2f29 100644
+index 16ae8ab5..2087765d 100644
 --- a/himbaechel/uarch/xilinx/xilinx.cc
 +++ b/himbaechel/uarch/xilinx/xilinx.cc
 @@ -18,6 +18,8 @@
@@ -33,7 +33,7 @@ index 16ae8ab5..57ea2f29 100644
  #include <queue>
  
  #include "himbaechel_api.h"
-@@ -69,6 +71,18 @@ po::options_description XilinxImpl::getUArchOptions()
+@@ -69,6 +71,23 @@ po::options_description XilinxImpl::getUArchOptions()
      po::options_description specific("Xilinx specific options");
      specific.add_options()("fasm", po::value<std::string>(), "fasm bitstream output file");
      specific.add_options()("xdc", po::value<std::string>(), "name of constraints file");
@@ -43,16 +43,34 @@ index 16ae8ab5..57ea2f29 100644
 +                           "file with lines 'prefix x0 y0 x1 y1 [type ...]': cells whose name starts with the prefix stay inside the rectangle");
 +    specific.add_options()("spread", po::value<double>(),
 +                           "area of a LUT and of a flip-flop in the static placer, as a multiple of the usual one");
++    specific.add_options()("dense", po::value<std::string>(),
++                           "part of a name: only cells with it in their name get the area of 'spread', all others that of 'loose'");
++    specific.add_options()("loose", po::value<double>(), "see 'dense'");
 +    specific.add_options()("chains", po::value<double>(),
 +                           "area of the LUTs in carry chains in the static placer, as a multiple of the usual one");
 +    specific.add_options()("anneal", po::value<double>(),
 +                           "temperature with which the refinement of a legal placement starts, moves up to 30 tiles");
 +    specific.add_options()("estimate", po::value<double>(),
 +                           "weight of the estimated rest of a way in the router: larger is faster and less thorough");
++    specific.add_options()("margin", po::value<int>(),
++                           "tiles by which the way of a net may leave the box around its pins (3 without this option)");
      return specific;
  }
  
-@@ -297,6 +311,51 @@ void XilinxImpl::prePlace()
+@@ -82,6 +101,12 @@ void XilinxImpl::init(Context *ctx)
+ {
+     h.init(ctx);
+     HimbaechelAPI::init(ctx);
++    if (ctx->args.options.count("estimate"))
++        ctx->settings[ctx->id("router2/estimateWeight")] = std::to_string(ctx->args.options["estimate"].as<double>());
++    if (ctx->args.options.count("margin")) {
++        ctx->settings[ctx->id("router2/bbMargin/x")] = std::to_string(ctx->args.options["margin"].as<int>());
++        ctx->settings[ctx->id("router2/bbMargin/y")] = std::to_string(ctx->args.options["margin"].as<int>());
++    }
+ 
+     tile_status.resize(ctx->chip_info->tile_insts.size());
+     for (int i = 0; i < ctx->chip_info->tile_insts.ssize(); i++) {
+@@ -297,6 +322,51 @@ void XilinxImpl::prePlace()
      assign_cell_tags();
      index_control_sets();
      cell_tags_set = true;
@@ -104,23 +122,27 @@ index 16ae8ab5..57ea2f29 100644
  }
  
  void XilinxImpl::postPlace()
-@@ -391,28 +450,39 @@ void XilinxImpl::configurePlacerStatic(PlacerStaticCfg &cfg)
+@@ -391,28 +461,43 @@ void XilinxImpl::configurePlacerStatic(PlacerStaticCfg &cfg)
          comb.bel_area[id_DSP48E1_DSP48E1] = StaticRect(1.0f, 3.0f);
          comb.spacer_rect = StaticRect(1.0f, 3.0f);
      }
 -    cfg.get_cell_area_override = [this](Context *ctx, const CellInfo *ci) -> std::optional<StaticRect> {
 +    // A design that uses a small part of the logic collapses into a small part of the chip, and the wires there run out
-+    const float spread = ctx->args.options.count("spread") ? float(ctx->args.options["spread"].as<double>()) : 1.0f;
-+    cfg.cell_groups.at(0).cell_area[id_SLICE_LUTX] = StaticRect(1.0f, 0.125f * spread);
-+    cfg.cell_groups.at(1).cell_area[id_SLICE_FFX] = StaticRect(1.0f, 0.0875f * spread);
++    const float tight = ctx->args.options.count("spread") ? float(ctx->args.options["spread"].as<double>()) : 1.0f;
++    cfg.cell_groups.at(0).cell_area[id_SLICE_LUTX] = StaticRect(1.0f, 0.125f * tight);
++    cfg.cell_groups.at(1).cell_area[id_SLICE_FFX] = StaticRect(1.0f, 0.0875f * tight);
 +    const float chains = ctx->args.options.count("chains") ? float(ctx->args.options["chains"].as<double>()) : 1.0f;
 +    if (ctx->args.options.count("anneal")) {
 +        ctx->settings[ctx->id("placer1/refineTemp")] = std::to_string(ctx->args.options["anneal"].as<double>());
 +        ctx->settings[ctx->id("placer1/refineDiameter")] = std::string("30");
 +    }
-+    if (ctx->args.options.count("estimate"))
-+        ctx->settings[ctx->id("router2/estimateWeight")] = std::to_string(ctx->args.options["estimate"].as<double>());
-+    cfg.get_cell_area_override = [this, spread, chains](Context *ctx, const CellInfo *ci) -> std::optional<StaticRect> {
++    const std::string dense = ctx->args.options.count("dense") ? ctx->args.options["dense"].as<std::string>() : "";
++    const float loose = ctx->args.options.count("loose") ? float(ctx->args.options["loose"].as<double>()) : tight;
++    cfg.get_cell_area_override = [this, tight, loose, dense, chains](Context *ctx, const CellInfo *ci) -> std::optional<StaticRect> {
++        const bool other = !dense.empty() && ci->name.str(ctx).find(dense) == std::string::npos;
++        const float spread = other ? loose : tight;
++        if (ci->type == id_SLICE_FFX && other)
++            return {StaticRect(1.0f, 0.0875f * spread)};
          if (ci->type != id_SLICE_LUTX)
              return {};
          auto tags = get_tags(ci);
@@ -152,7 +174,7 @@ index 16ae8ab5..57ea2f29 100644
              default:
                  NPNR_ASSERT_FALSE("unhandled LUT input count");
              }
-@@ -804,4 +874,41 @@ struct XilinxArch : HimbaechelArch
+@@ -804,4 +889,41 @@ struct XilinxArch : HimbaechelArch
  } xilinxArch;
  } // namespace
  
