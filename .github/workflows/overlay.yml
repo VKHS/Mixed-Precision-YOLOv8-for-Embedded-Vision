@@ -48,7 +48,7 @@ jobs:
             case $DESIGN in every*) jobs=$all ;; *) jobs=$(one "$DESIGN" "$MHZ" "$SEED") ;; esac
           else
             git cat-file -e "$BEFORE" 2>/dev/null || BEFORE=HEAD~1
-            changed=$(git diff --name-only "$BEFORE" HEAD -- overlay rtl | grep -v '\.md$')
+            changed=$(git diff --name-only "$BEFORE" HEAD -- overlay rtl | grep -v '\.md$' || true)
             if [ "$changed" = rtl/mx_array_own.v ]; then jobs=$(jq -c 'map(select(.design == "own"))' <<< "$all"); else jobs=$all; fi
           fi
           echo "$jobs"
